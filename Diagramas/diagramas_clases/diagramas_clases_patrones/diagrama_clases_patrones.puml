@@ -1,0 +1,945 @@
+@startuml
+' =====================================================
+'  DIAGRAMA DE CLASES · Sistema de facturación y cobros de Turbine
+'  Versión definitiva alineada con Componentes, ER, CUs y Patrones
+' =====================================================
+
+title Sistema de facturación y cobros de Turbine · Diagrama de clases
+
+' ---------- Aspecto (colores y espacios) ----------
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #BBBBBB
+skinparam packageFontSize 15
+skinparam packageFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #C9B458
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #BBBBBB
+hide circle
+hide stereotype
+
+' ---------- Líneas más ordenadas ----------
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 90
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #333333
+
+skinparam class {
+  BorderThickness 1.3
+  BackgroundColor<<B1>> #DCEBFA
+  BorderColor<<B1>>     #2F6DB5
+  BackgroundColor<<B2>> #E9E4F5
+  BorderColor<<B2>>     #6A4FB0
+  BackgroundColor<<B3>> #DFF2E1
+  BorderColor<<B3>>     #2E8B57
+  BackgroundColor<<B4>> #FDE9D3
+  BorderColor<<B4>>     #D9822B
+  BackgroundColor<<B5>> #FBE0E0
+  BorderColor<<B5>>     #C0392B
+  BackgroundColor<<B6>> #FFF4C9
+  BorderColor<<B6>>     #B8960C
+  BackgroundColor<<EN>> #ECECEC
+  BorderColor<<EN>>     #7F7F7F
+}
+
+legend left
+  |= Color |= Bloque (y color de sus líneas) |
+  |<#DCEBFA>     | 1 · Usuarios, accesos y trabajo diario |
+  |<#E9E4F5>     | 2 · Configuración, auditoría y datos |
+  |<#DFF2E1>     | 3 · Clientes y suscripciones |
+  |<#FDE9D3>     | 4 · Facturación, presupuestos y aprobaciones |
+  |<#FBE0E0>     | 5 · Cobros, impagos e incidencias |
+  |<#FFF4C9>     | 6 · Informes, paquetes y operaciones masivas |
+  |<#ECECEC>     | Enumeraciones (22 listas de valores posibles) |
+endlegend
+
+' =====================================================
+'  BLOQUE 1 · USUARIOS, ACCESOS Y TRABAJO DIARIO
+' =====================================================
+package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
+
+  interface IMensajeria <<B1>> {
+    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+  }
+  note top of IMensajeria : <<Adapter>>\nAísla Email y WhatsApp (NFR6)
+
+  class EmailAdapter <<B1>> {
+    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+  }
+
+  class WhatsAppAdapter <<B1>> {
+    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+  }
+
+  class Usuario <<B1>> {
+    - int idUsuario
+    - String nombre
+    - String correoCorporativo
+    - String passwordHash
+    - RolUsuario rol
+    - bool puedeGestionarUsuarios
+    - bool activo
+    - int intentosFallidos
+    - DateTime bloqueadoHasta
+    - List<CanalNotificacion> canalesPreferidos
+    + Sesion iniciarSesion(String correo, String pass)
+    + void cerrarSesion()
+    + void recuperarPassword()
+    + bool enviarInvitacion()
+    + void reactivarCuenta()
+    + void desactivarCuenta(String motivo)
+    + void invalidarSesionesActivas()
+    + void configurarCanales(List<CanalNotificacion> canales)
+  }
+
+  class Sesion <<B1>> {
+    - String idSesion
+    - String token
+    - DateTime fechaInicio
+    - DateTime ultimaActividad
+    - String direccionIP
+    - String dispositivo
+    - bool activa
+    + bool esValida()
+    + void invalidar()
+  }
+
+  class DelegacionTemporal <<B1>> {
+    - int idDelegacion
+    - Date fechaInicio
+    - Date fechaFin
+    - bool activa
+    + void activarDelegacion()
+    + void cancelarDelegacion()
+    + bool estaVigente(Date fecha)
+  }
+
+  class Notificacion <<B1>> {
+    - int idNotificacion
+    - String mensaje
+    - DateTime fechaCreacion
+    - EstadoNotificacion estado
+    - CanalNotificacion canal
+    + void marcarComoLeida()
+    + void marcarComoAtendida()
+    + bool enviar(IMensajeria servicio)
+  }
+
+  class AlertaCorporativa <<B1>> {
+    - int idAlerta
+    - String nombre
+    - String condicionEvaluacion
+    - CanalNotificacion canal
+    - bool activa
+    + bool evaluarCondicion(Object contexto)
+    + void dispararAlerta()
+  }
+
+  class Comentario <<B1>> {
+    - int idComentario
+    - String texto
+    - DateTime fechaCreacion
+    - bool restringidoSoloAdmin
+    + void publicar()
+    + void notificarMencionados()
+  }
+
+  class DocumentoAdjunto <<B1>> {
+    - int idDocumento
+    - String nombreArchivo
+    - FormatoArchivo formato
+    - long tamanoBytes
+    - String rutaAlmacenamiento
+    - DateTime fechaSubida
+    + bool validarFormatoYTamano()
+    + File descargar()
+  }
+}
+
+' =====================================================
+'  BLOQUE 2 · CONFIGURACIÓN, AUDITORÍA Y DATOS
+' =====================================================
+package "2 · Configuración, auditoría y datos" #F7F4FC {
+
+  class ConfiguracionSistema <<B2>> {
+    {static} - ConfiguracionSistema instancia
+    - int plazoPagoDefecto
+    - List<int> diasRecordatorio
+    - double impuestoDefecto
+    - String monedaBase
+    - double umbralAprobacionInferior
+    - double umbralAprobacionSuperior
+    - int periodicidadCopias
+    - String datosEmisor
+    - String datosSoporte
+    - ConfiguracionSistema()
+    {static} + ConfiguracionSistema obtenerInstancia()
+    + bool actualizarParametros()
+    + bool validarUmbrales()
+    + TarifaRango obtenerRangoPara(double facturacionAnual)
+  }
+  note top of ConfiguracionSistema : <<Singleton>>
+
+  class ConexionPasarelaCobro <<B2>> {
+    - int idConexion
+    - ProveedorPasarela proveedor
+    - String apiKeyCifrada
+    - String webhookSecretCifrado
+    - bool activa
+    - EntornoPasarela entorno
+    + bool guardarCredencialesCifradas(String apiKey, String secret)
+    + bool probarConexion()
+    + Object obtenerClienteAPI()
+  }
+
+  class PlantillaMensaje <<B2>> {
+    - int idPlantilla
+    - String nombre
+    - TipoEvento tipoEvento
+    - String idioma
+    - CanalNotificacion canal
+    - String asunto
+    - String cuerpo
+    - List<String> variablesDisponibles
+    + String previsualizar(Map<String, String> datosPrueba)
+    + bool enviarPrueba(String destinatarioTest)
+    + String renderizar(Map<String, String> datos)
+  }
+
+  class CalendarioLaboral <<B2>> {
+    - int anio
+    - String region
+    + bool esLaborable(Date fecha)
+    + Date obtenerSiguienteDiaLaborable(Date fecha)
+    + void agregarFestivo(DiaFestivo festivo)
+  }
+
+  class DiaFestivo <<B2>> {
+    - Date fecha
+    - String descripcion
+    - bool esNacional
+  }
+
+  class TarifaRango <<B2>> {
+    - int idTarifaRango
+    - String nombreRango
+    - double facturacionMinima
+    - double facturacionMaxima
+    - double cuotaBaseAsociada
+    + bool contiene(double facturacionAnual)
+  }
+
+  class SerieFacturacion <<B2>> {
+    - String codigoSerie
+    - TipoSerie tipoSerie
+    - int anio
+    - int ultimoNumeroAsignado
+    + String siguienteNumeroCorrelativo()
+  }
+
+  class RegistroAuditoria <<B2>> {
+    - int idRegistro
+    - DateTime fechaHora
+    - String tipoOperacion
+    - String entidadAfectada
+    - String valorAnterior
+    - String valorNuevo
+    + void alCambiarEstado(Factura f)
+    {static} + RegistroAuditoria registrarEvento(Usuario u, String tipoOperacion, String entidad, String valorAnterior, String valorNuevo)
+    {static} + List<RegistroAuditoria> consultar(Usuario usuario, String tipoOperacion, String entidad, Date desde, Date hasta)
+  }
+
+  class PeriodoContable <<B2>> {
+    - String idPeriodo
+    - TipoPeriodo tipo
+    - Date fechaInicio
+    - Date fechaFin
+    - bool cerrado
+    - DateTime fechaCierre
+    - String motivoReapertura
+    + List<String> obtenerAvisosPendientes()
+    + bool cerrarPeriodo(Usuario admin)
+    + bool reabrirPeriodo(Usuario superadmin, String motivo)
+    + bool contieneFecha(Date fecha)
+  }
+
+  class EjecucionProceso <<B2>> {
+    - int idEjecucion
+    - TipoProceso tipoProceso
+    - DateTime fechaHoraInicio
+    - DateTime fechaHoraFin
+    - String estadoSalud
+    - int totalGeneradas
+    - int totalOmitidas
+    - int totalErrores
+    - List<String> detalleErrores
+    + void registrarResultado()
+  }
+
+  class CopiaSeguridad <<B2>> {
+    - int idCopia
+    - DateTime fechaCreacion
+    - String rutaArchivo
+    - long tamanoBytes
+    - bool verificadaCompleta
+    + bool generarCopia()
+    + bool verificarIntegridad()
+    + File descargar()
+    + bool restaurar(Usuario superadmin)
+  }
+}
+
+' =====================================================
+'  BLOQUE 3 · CLIENTES Y SUSCRIPCIONES
+' =====================================================
+package "3 · Clientes y suscripciones" #F4FBF5 {
+
+  class Cliente <<B3>> {
+    - int idCliente
+    - String nombreComercial
+    - String razonSocial
+    - String nif
+    - String direccionFiscal
+    - String pais
+    - String moneda
+    - String sector
+    - List<String> etiquetas
+    - EstadoCliente estado
+    - Date fechaBaja
+    - bool eliminadoLogico
+    + bool darDeAlta()
+    + void reactivar()
+    + void modificarDatosFiscales()
+    + void asignarResponsable(Usuario u)
+    + void desasignarResponsable()
+    + RevisionRango iniciarRevisionRango(double importe, String fuente, Date fecha)
+    + List<Factura> obtenerFacturasPendientes()
+    + double calcularDeudaTotal()
+    + void darDeBaja(Date fechaEfectiva)
+    + void borradoLogico(String motivo)
+  }
+
+  class RevisionRango <<B3>> {
+    - int idRevision
+    - Date fechaRevision
+    - double facturacionAnualRegistrada
+    - String fuenteDato
+    - Date fechaEfecto
+    - String motivoCorreccion
+    + SolicitudAprobacion solicitarAprobacionCambio()
+    + void aplicarCambioRango()
+  }
+
+  class ContactoCliente <<B3>> {
+    - int idContacto
+    - String nombre
+    - String email
+    - String telefono
+    - String funcion
+    - String idioma
+    - bool consienteWhatsApp
+    - bool activo
+    + CanalNotificacion obtenerCanalEnvio()
+    + void anonimizarDatos()
+    + void eliminarDatos()
+  }
+
+  class ImportacionClientes <<B3>> {
+    - int idImportacion
+    - String nombreArchivo
+    - DateTime fechaEjecucion
+    - Map<String, String> mapeoColumnas
+    - int totalFilas
+    - int filasExitosas
+    - int filasConError
+    - int filasDuplicadas
+    - List<String> erroresDetalle
+    + bool cargarArchivo(File archivo)
+    + void definirMapeo(Map<String, String> mapeo)
+    + bool validarFilas()
+    + List<Cliente> procesarImportacion()
+    + String obtenerResumen()
+  }
+
+  class Suscripcion <<B3>> {
+    - int idSuscripcion
+    - String plan
+    - double cuotaMensual
+    - int diaVencimientoPactado
+    - Date fechaInicio
+    - Date fechaFin
+    - EstadoSuscripcion estado
+    - String motivoPausa
+    - Date fechaInicioPausa
+    - Date fechaReactivacionPrevista
+    + void activar()
+    + double calcularProrrateo(Date fechaAlta)
+    + void pausar(Date fechaInicio, Date fechaReactivacion, String motivo)
+    + void reactivar()
+    + void cancelar(Date fechaEfectiva)
+    + void actualizarTarifa(TarifaRango nuevoRango, Date fechaEfecto)
+    + void agregarExcepcion(ExcepcionComercial e)
+    + List<ExcepcionComercial> obtenerExcepcionesVigentes(Date mes)
+    + double calcularImporteMensual(Date mes)
+    + Factura generarFacturaMensual(Date mes, IFabricaFactura fabrica)
+  }
+
+  class ExcepcionComercial <<B3>> {
+    - int idExcepcion
+    - TipoExcepcion tipo
+    - double valor
+    - String motivo
+    - Date fechaInicio
+    - Date fechaFin
+    - bool vigente
+    + SolicitudAprobacion solicitarAprobacion()
+    + double aplicarEnCuota(double importeBase)
+  }
+}
+
+' =====================================================
+'  BLOQUE 4 · FACTURACIÓN, PRESUPUESTOS Y APROBACIONES
+' =====================================================
+package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
+
+  interface IFabricaFactura <<B4>> {
+    + Factura crearFactura(Cliente c)
+  }
+  note top of IFabricaFactura : <<Factory Method>>
+
+  class FabricaFacturaPuntual <<B4>> {
+    + Factura crearFactura(Cliente c)
+  }
+
+  class FabricaFacturaRecurrente <<B4>> {
+    + Factura crearFactura(Cliente c)
+  }
+
+  class FabricaFacturaRectificativa <<B4>> {
+    + Factura crearFactura(Cliente c)
+  }
+
+  interface IObservadorFactura <<B4>> {
+    + void alCambiarEstado(Factura f)
+  }
+  note top of IObservadorFactura : <<Observer>>
+
+  interface IEstadoFactura <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool editar(Factura f)
+    + bool emitir(Factura f)
+    + bool anular(Factura f, String motivo)
+  }
+  note top of IEstadoFactura : <<State>>
+
+  class EstadoBorrador <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool editar(Factura f)
+    + bool emitir(Factura f)
+    + bool anular(Factura f, String motivo)
+  }
+
+  class EstadoEmitida <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool editar(Factura f)
+    + bool emitir(Factura f)
+    + bool anular(Factura f, String motivo)
+  }
+
+  class EstadoPagada <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool editar(Factura f)
+    + bool emitir(Factura f)
+    + bool anular(Factura f, String motivo)
+  }
+
+  class ProductoCatalogo <<B4>> {
+    - int idProducto
+    - String codigoSKU
+    - String nombre
+    - String descripcion
+    - double precioUnitarioBase
+    - double porcentajeImpuestoDefecto
+    - bool activo
+    + void actualizarPrecio(double nuevoPrecio)
+  }
+
+  class Presupuesto <<B4>> {
+    - String idPresupuesto
+    - Date fechaCreacion
+    - EstadoPresupuesto estado
+    + double calcularTotal()
+    + bool enviar(IMensajeria servicio)
+    + void aceptar(DocumentoAdjunto evidencia)
+    + void rechazar(DocumentoAdjunto evidencia)
+    + Factura convertirEnFactura()
+  }
+
+  class Factura <<B4>> {
+    - int idFactura
+    - String numeroFactura
+    - TipoFactura tipo
+    - Date fechaEmision
+    - Date fechaVencimiento
+    - String mesFacturado
+    - String moneda
+    - String centroCoste
+    - double baseImponible
+    - double totalImpuestos
+    - double importeTotal
+    - double saldoPendiente
+    - IEstadoFactura estadoActual
+    - bool enDisputa
+    + EstadoFactura obtenerEstado()
+    + void suscribirObservador(IObservadorFactura obs)
+    + void notificarObservadores()
+    + void calcularTotales()
+    + void agregarLineaDesdeCatalogo(ProductoCatalogo p, int cantidad, double dto)
+    + bool modificarBorrador()
+    + bool eliminarBorrador()
+    + bool emitir()
+    + DocumentoAdjunto generarPdf()
+    + DocumentoAdjunto obtenerPdf()
+    + bool enviarAlCliente()
+    + void marcarComoPagada(Cobro c)
+    + int calcularDiasRetraso()
+    + bool requiereRecordatorio(Date fecha)
+    + Factura crearRectificativa(String motivo)
+    + bool anular(String motivo)
+    + void declararIncobrable(String motivo)
+  }
+
+  class LineaFactura <<B4>> {
+    - int numeroLinea
+    - String concepto
+    - int cantidad
+    - double precioUnitario
+    - double porcentajeDescuento
+    - double porcentajeImpuesto
+    + double calcularSubtotal()
+  }
+
+  class EnvioFactura <<B4>> {
+    - int idEnvio
+    - DateTime fechaHoraEnvio
+    - CanalNotificacion canalUtilizado
+    - String destinatario
+    - bool exitoso
+    - String detalleErrorRebote
+    + bool enviar(IMensajeria servicio)
+    + bool reintentarEnvio(IMensajeria servicio)
+  }
+
+  class SolicitudAprobacion <<B4>> {
+    - int idSolicitud
+    - TipoAprobacion tipoOperacion
+    - double importeAfectado
+    - String motivoSolicitud
+    - String comentarioResolucion
+    - DateTime fechaSolicitud
+    - DateTime fechaResolucion
+    - EstadoAprobacion estado
+    + bool requiereSuperadmin()
+    + bool aprobar(Usuario aprobador, String comentario)
+    + void rechazar(Usuario aprobador, String comentario)
+    + void reasignar(Usuario suplente)
+  }
+}
+
+' =====================================================
+'  BLOQUE 5 · COBROS, IMPAGOS E INCIDENCIAS
+' =====================================================
+package "5 · Cobros, impagos e incidencias" #FEF6F6 {
+
+  interface IPasarela <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+  note top of IPasarela : <<Adapter>>\nAlineado con Componentes (NFR6)
+
+  class StripeAdapter <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+
+  class RevolutAdapter <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+
+  class Cobro <<B5>> {
+    - int idCobro
+    - String referenciaExterna
+    - Date fechaCobro
+    - double importe
+    - OrigenCobro origen
+    - bool conciliado
+    + bool procesarCobroAutomatico()
+    + bool conciliarManualmente(Factura f, DocumentoAdjunto justificante)
+    + void deshacerConciliacion(String motivo)
+  }
+
+  class RecordatorioImpago <<B5>> {
+    - int idRecordatorio
+    - DateTime fechaEnvio
+    - int numeroIntento
+    - CanalNotificacion canal
+    - bool enviadoConExito
+    + bool enviarRecordatorio(IMensajeria servicio)
+  }
+
+  class Incidencia <<B5>> {
+    - int idIncidencia
+    - String descripcion
+    - Prioridad prioridad
+    - DateTime fechaApertura
+    - bool esDisputaFactura
+    - Date fechaRevision
+    - String resolucion
+    - bool resuelta
+    + void abrirIncidencia()
+    + void pausarSeguimientoImpago(String motivo, Date fechaRevision)
+    + void reanudarSeguimientoImpago()
+    + void resolverYCerrar(String resolucion)
+  }
+}
+
+' =====================================================
+'  BLOQUE 6 · INFORMES, PAQUETES Y OPERACIONES MASIVAS
+' =====================================================
+package "6 · Informes, paquetes y operaciones masivas" #FFFDF0 {
+
+  interface IComandoMasivo <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+  note top of IComandoMasivo : <<Command>>\nSin undo(): envío externo irreversible
+
+  class ReasignarClientesCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class EnvioMasivoFacturasCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class ExportarSeleccionCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class Informe <<B6>> {
+    - int idInforme
+    - Date fechaDesde
+    - Date fechaHasta
+    - EstadoFactura filtroEstado
+    - TipoFactura filtroTipo
+    - String filtroPais
+    - String filtroMoneda
+    - FormatoArchivo formatoExportacion
+    - EstadoInforme estado
+    - DateTime fechaGeneracion
+    + DocumentoAdjunto generar()
+    + void notificarListo()
+  }
+
+  class PaqueteGestoria <<B6>> {
+    - int idPaquete
+    - DateTime fechaGeneracion
+    - int totalFacturasIncluidas
+    + DocumentoAdjunto compilarPaquete()
+    + File descargarZip()
+  }
+
+  class AccionMasiva <<B6>> {
+    - int idAccionMasiva
+    - TipoAccionMasiva tipoAccion
+    - bool confirmada
+    - DateTime fechaEjecucion
+    - int totalProcesados
+    - int totalExitosos
+    - int totalFallidos
+    - Map<String, bool> resultadosPorElemento
+    - Map<String, String> erroresDetalle
+    + int previsualizarAfectados(List<Object> elementos)
+    + bool esSensible()
+    + void confirmar()
+    + void ejecutarComando(IComandoMasivo comando)
+    + String obtenerInformeResultados()
+  }
+}
+
+' =====================================================
+'  ENUMERACIONES (22 enumeraciones tipadas)
+' =====================================================
+package "Enumeraciones · Valores posibles" #F9F9F9 {
+  enum RolUsuario <<EN>> {
+    LECTOR
+    ADMINISTRADOR
+    SUPERADMINISTRADOR
+  }
+  enum CanalNotificacion <<EN>> {
+    INTERNO
+    EMAIL
+    WHATSAPP
+  }
+  enum EstadoNotificacion <<EN>> {
+    NO_LEIDA
+    LEIDA
+    ATENDIDA
+  }
+  enum FormatoArchivo <<EN>> {
+    PDF
+    CSV
+    PNG
+    JPG
+    ZIP
+  }
+  enum ProveedorPasarela <<EN>> {
+    STRIPE
+    REVOLUT
+  }
+  enum EntornoPasarela <<EN>> {
+    SANDBOX
+    PRODUCCION
+  }
+  enum TipoEvento <<EN>> {
+    EMISION_FACTURA
+    RECORDATORIO_IMPAGO
+    ENVIO_PRESUPUESTO
+    INVITACION_USUARIO
+    RECUPERACION_PASSWORD
+    NOTIFICACION_GENERAL
+  }
+  enum TipoSerie <<EN>> {
+    ORDINARIA
+    RECTIFICATIVA
+  }
+  enum TipoPeriodo <<EN>> {
+    MENSUAL
+    TRIMESTRAL
+  }
+  enum TipoProceso <<EN>> {
+    GENERACION_MENSUAL
+    RECORDATORIOS_IMPAGO
+    CONSULTA_COBROS
+    REVISION_ANUAL
+    COPIA_SEGURIDAD
+    ACCIONES_PROGRAMADAS
+  }
+  enum EstadoCliente <<EN>> {
+    PENDIENTE_ACTIVACION
+    ACTIVO
+    PAUSADO
+    BAJA_SOLICITADA
+    INACTIVO
+    BLOQUEADO
+  }
+  enum EstadoSuscripcion <<EN>> {
+    PROGRAMADA
+    ACTIVA
+    PAUSADA
+    CANCELADA
+  }
+  enum TipoExcepcion <<EN>> {
+    DESCUENTO
+    MES_GRATIS
+    PRECIO_PACTADO
+    NO_PRORRATEAR
+  }
+  enum EstadoPresupuesto <<EN>> {
+    PENDIENTE
+    ENVIADO
+    ACEPTADO
+    RECHAZADO
+  }
+  enum TipoFactura <<EN>> {
+    PUNTUAL
+    RECURRENTE
+    RECTIFICATIVA
+  }
+  enum EstadoFactura <<EN>> {
+    BORRADOR
+    PENDIENTE_APROBACION
+    EMITIDA
+    PAGADA
+    VENCIDA
+    RECTIFICADA
+    ANULADA
+    INCOBRABLE
+  }
+  enum TipoAprobacion <<EN>> {
+    IMPORTE_MANUAL
+    DESCUENTO_FACTURA
+    EXCEPCION_COMERCIAL
+    VENCIMIENTO_ESPECIAL
+    FACTURA_IMPORTE_ALTO
+    CAMBIO_RANGO
+    RECTIFICATIVA
+    INCOBRABLE
+  }
+  enum EstadoAprobacion <<EN>> {
+    PENDIENTE
+    APROBADA
+    RECHAZADA
+  }
+  enum OrigenCobro <<EN>> {
+    STRIPE
+    REVOLUT
+    MANUAL
+  }
+  enum Prioridad <<EN>> {
+    BAJA
+    MEDIA
+    ALTA
+  }
+  enum EstadoInforme <<EN>> {
+    EN_PROCESO
+    LISTO
+    ERROR
+  }
+  enum TipoAccionMasiva <<EN>> {
+    REASIGNAR_CLIENTES
+    EXPORTAR_SELECCION
+    CAMBIAR_SECTOR
+    GENERAR_INFORMES
+    ENVIO_MASIVO_FACTURAS
+  }
+}
+
+' =====================================================
+'  RELACIONES ESTRUCTURALES Y PATRONES
+' =====================================================
+
+' ---------- Realizaciones de Interfaces (Patrones) ----------
+EmailAdapter ..|> IMensajeria
+WhatsAppAdapter ..|> IMensajeria
+
+FabricaFacturaPuntual ..|> IFabricaFactura
+FabricaFacturaRecurrente ..|> IFabricaFactura
+FabricaFacturaRectificativa ..|> IFabricaFactura
+
+RegistroAuditoria ..|> IObservadorFactura
+
+EstadoBorrador ..|> IEstadoFactura
+EstadoEmitida ..|> IEstadoFactura
+EstadoPagada ..|> IEstadoFactura
+
+StripeAdapter ..|> IPasarela
+RevolutAdapter ..|> IPasarela
+
+ReasignarClientesCommand ..|> IComandoMasivo
+EnvioMasivoFacturasCommand ..|> IComandoMasivo
+ExportarSeleccionCommand ..|> IComandoMasivo
+
+' ---------- Bloque 1 (azul): usuarios, accesos y trabajo diario ----------
+Usuario "1" *-[#2F6DB5]- "0..*" Sesion : -sesionesActivas
+Usuario "1" -[#2F6DB5]-> "0..*" Notificacion : -notificaciones
+Usuario "0..1" -[#2F6DB5]-> "0..*" Cliente : -clientesAsignados
+Usuario "0..*" -[#2F6DB5]-> "0..*" Cliente : -favoritos
+DelegacionTemporal "0..*" -[#2F6DB5]-> "1" Usuario : -titular
+DelegacionTemporal "0..*" -[#2F6DB5]-> "1" Usuario : -sustituto
+DelegacionTemporal "0..*" -[#2F6DB5]-> "0..*" Cliente : -clientesDelegados
+AlertaCorporativa "0..*" -[#2F6DB5]-> "0..*" Usuario : -destinatarios
+Comentario "0..*" -[#2F6DB5]-> "1" Usuario : -autor
+Comentario "0..*" -[#2F6DB5]-> "0..*" Usuario : -mencionados
+Comentario "0..*" -[#2F6DB5]-> "0..1" Cliente
+Comentario "0..*" -[#2F6DB5]-> "0..1" Factura
+Comentario "0..*" -[#2F6DB5]-> "0..1" Incidencia
+note bottom of Comentario : {xor} sobre un cliente,\nuna factura o una incidencia
+DocumentoAdjunto "0..*" -[#2F6DB5]-> "1" Usuario : -subidoPor
+Cliente "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
+Factura "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
+Incidencia "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
+
+' ---------- Bloque 2 (morado): configuración, auditoría y datos ----------
+ConfiguracionSistema "1" -[#6A4FB0]-> "0..*" ConexionPasarelaCobro : -pasarelasConfiguradas
+ConfiguracionSistema "1" -[#6A4FB0]-> "0..*" PlantillaMensaje : -plantillasNotificacion
+ConfiguracionSistema "1" -[#6A4FB0]-> "1..*" CalendarioLaboral : -calendarios
+ConfiguracionSistema "1" -[#6A4FB0]-> "1..*" TarifaRango : -tablaTarifas
+ConfiguracionSistema "1" -[#6A4FB0]-> "1..*" SerieFacturacion : -seriesConfiguradas
+CalendarioLaboral "1" *-[#6A4FB0]- "0..*" DiaFestivo : -festivos
+RegistroAuditoria "0..*" -[#6A4FB0]-> "0..1" Usuario : -autor
+CopiaSeguridad "0..*" -[#6A4FB0]-> "0..1" EjecucionProceso : -ejecucionOrigen
+CopiaSeguridad "0..*" -[#6A4FB0]-> "0..1" Usuario : -restauradaPor
+
+' ---------- Bloque 3 (verde): clientes y suscripciones ----------
+Cliente "1" *-[#2E8B57]- "1..*" ContactoCliente
+Cliente "0..*" -[#2E8B57]-> "1" TarifaRango : -rangoActual
+Cliente "1" -[#2E8B57]-> "0..*" RevisionRango : -historialRevisiones
+RevisionRango "0..*" -[#2E8B57]-> "1" TarifaRango : -rangoAnterior
+RevisionRango "0..*" -[#2E8B57]-> "1" TarifaRango : -rangoNuevo
+ImportacionClientes "0..*" -[#2E8B57]-> "1" Usuario : -ejecutadoPor
+Cliente "1" -[#2E8B57]-> "0..*" Suscripcion : -suscripciones
+Suscripcion "1" -[#2E8B57]-> "0..*" ExcepcionComercial : -excepciones
+Suscripcion "0..1" -[#2E8B57]-> "0..*" Factura : -facturasGeneradas
+Cliente "1" -[#2E8B57]-> "0..*" Presupuesto : -presupuestos
+Cliente "1" -[#2E8B57]-> "0..*" Factura : -facturas
+
+' ---------- Bloque 4 (naranja): facturación, presupuestos y aprobaciones ----------
+Presupuesto "0..1" *-[#D9822B]- "1..*" LineaFactura
+Factura "0..1" *-[#D9822B]- "1..*" LineaFactura
+note bottom of LineaFactura : {xor} cada línea pertenece\na una Factura o a un Presupuesto
+Presupuesto "0..1" -[#D9822B]-> "0..1" DocumentoAdjunto : -evidencia
+Presupuesto "0..1" -[#D9822B]-> "0..1" Factura : -facturaGenerada
+LineaFactura "0..*" -[#D9822B]-> "0..1" ProductoCatalogo : -productoOrigen
+Factura "0..*" -[#D9822B]-> "0..1" SerieFacturacion : -serie
+Factura "0..1" -[#D9822B]-> "0..1" DocumentoAdjunto : -pdfEmitido
+Factura "0..*" -[#D9822B]-> "0..1" Factura : -facturaOriginal
+Factura "1" -[#D9822B]-> "0..*" EnvioFactura : -historialEnvios
+Factura "0..*" -[#D9822B]-> "0..*" IObservadorFactura : -observadores
+Factura "1" *-[#D9822B]- "1" IEstadoFactura : -estadoActual
+EnvioFactura "0..*" -[#D9822B]-> "1" PlantillaMensaje : -plantillaUsada
+SolicitudAprobacion "0..*" -[#D9822B]-> "1" Usuario : -solicitante
+SolicitudAprobacion "0..*" -[#D9822B]-> "0..1" Usuario : -aprobador
+SolicitudAprobacion "0..*" -[#D9822B]-> "0..1" Usuario : -asignadoA
+RevisionRango "0..1" -[#D9822B]-> "0..1" SolicitudAprobacion
+ExcepcionComercial "0..1" -[#D9822B]-> "0..1" SolicitudAprobacion
+Factura "0..1" -[#D9822B]-> "0..*" SolicitudAprobacion
+Suscripcion "0..1" -[#D9822B]-> "0..*" SolicitudAprobacion
+note bottom of SolicitudAprobacion : {xor} objeto pendiente de aprobar:\nRevisionRango, Excepcion, Factura o Suscripcion
+
+' ---------- Bloque 5 (rojo): cobros, impagos e incidencias ----------
+Factura "0..1" -[#D9822B]-> "0..*" Cobro : -cobros
+Cobro "0..*" -[#C0392B]-> "0..1" IPasarela : -pasarelaOrigen
+Cobro "0..1" -[#C0392B]-> "0..1" DocumentoAdjunto : -justificante
+Factura "1" -[#D9822B]-> "0..*" RecordatorioImpago : -recordatorios
+RecordatorioImpago "0..*" -[#C0392B]-> "1" PlantillaMensaje : -plantillaUsada
+Incidencia "0..*" -[#C0392B]-> "0..1" Cliente
+Incidencia "0..*" -[#C0392B]-> "0..1" Factura
+Incidencia "0..*" -[#C0392B]-> "1" Usuario : -responsable
+note bottom of Incidencia : {xor} sobre un cliente\no sobre una factura
+
+' ---------- Bloque 6 (amarillo): informes, paquetes y operaciones masivas ----------
+Informe "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
+Informe "0..*" -[#B8960C]-> "0..1" Cliente : -filtroCliente
+Informe "0..*" -[#B8960C]-> "0..1" Usuario : -filtroResponsable
+Informe "0..1" -[#B8960C]-> "0..1" DocumentoAdjunto : -archivoGenerado
+PaqueteGestoria "0..*" -[#B8960C]-> "1" PeriodoContable : -periodoAsociado
+PaqueteGestoria "0..1" -[#B8960C]-> "0..1" DocumentoAdjunto : -archivoZip
+PaqueteGestoria "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
+AccionMasiva "0..*" -[#B8960C]-> "1" Usuario : -ejecutadoPor
+AccionMasiva "0..1" -[#B8960C]-> "0..*" Informe : -informesGenerados
+AccionMasiva "1" o-[#B8960C]- "1..*" IComandoMasivo : -comandos
+
+' ---------- Dependencias de uso (<<uses>>) ----------
+Suscripcion .[#2E8B57].> IFabricaFactura : <<uses>>
+Factura .[#D9822B].> PeriodoContable : <<uses>>
+Factura .[#D9822B].> ConfiguracionSistema : <<uses>>
+EnvioFactura .[#D9822B].> IMensajeria : <<uses>>
+RecordatorioImpago .[#C0392B].> IMensajeria : <<uses>>
+RecordatorioImpago .[#C0392B].> CalendarioLaboral : <<uses>>
+Notificacion .[#2F6DB5].> IMensajeria : <<uses>>
+SolicitudAprobacion .[#D9822B].> ConfiguracionSistema : <<uses>>
+RevisionRango .[#2E8B57].> ConfiguracionSistema : <<uses>>
+
+@enduml
