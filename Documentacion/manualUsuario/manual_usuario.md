@@ -485,7 +485,7 @@ La factura se guarda como **borrador** mientras trabajas. Al emitirla recibe su 
 | No se puede emitir la factura: faltan datos fiscales | Al cliente le falta un dato imprescindible (por ejemplo, dirección fiscal o código postal). | Pulsa **Completar datos del cliente** (ver el ejemplo de [10](#10-mensajes-de-error)). |
 | Las facturas de más de X € necesitan aprobación | El total supera el umbral configurado. | Pulsa **Solicitar aprobación**. Cuando se apruebe, podrás emitirla. |
 | El importe es muy distinto del habitual de este cliente | El total se sale mucho de lo que suele facturar el cliente. | Revisa las líneas; si es correcto, confirma. |
-| No se ha podido enviar la factura | El email rebotó o el contacto no es válido. | La factura **sí está emitida**. Corrige el contacto y pulsa **Reenviar al cliente**: se envía la misma factura, sin crear otra ni consumir otro número. |
+| No se ha podido enviar la factura | El email rebotó o el contacto no es válido. | La factura **sí está emitida**, pero no consta como notificada y se abre una incidencia de entrega. Corrige el contacto (o usa otro contacto de facturación) y pulsa **Reenviar al cliente**: se envía la misma factura, sin crear otra ni consumir otro número. |
 | El periodo está cerrado | La fecha de la factura cae en un mes o trimestre cerrado. | Usa una fecha del periodo abierto o pide a un superadministrador que lo reabra. |
 
 ### 5.3 Editar o eliminar un borrador
@@ -559,7 +559,7 @@ Con **Anular o declarar incobrable** puedes anular una factura cuando legalmente
 
 ## 6. Aprobaciones
 
-*(Administrador y superadministrador)*
+*(Resolver solicitudes: administrador y superadministrador. Los usuarios solo consultan las suyas.)*
 
 Las operaciones sensibles no se aplican hasta que alguien las aprueba: descuentos y condiciones especiales (incluido no prorratear el primer mes), cambios de rango, facturas de importe alto, importes manuales, vencimientos especiales, rectificativas y deudas incobrables.
 
@@ -579,7 +579,7 @@ En la pestaña **Resueltas** consultas las decisiones de los últimos 30 días.
 > - Las facturas mensuales que salen de una suscripción ya aprobada **no necesitan aprobación**.
 > - Al aprobar, la operación se aplica en ese momento. Al rechazar, no se aplica nada.
 > - Al pasar una solicitud a un suplente, se mueve a su bandeja, se le avisa y queda registrado.
-> - Si eres **usuario**, no resuelves solicitudes, pero recibes un aviso con la decisión y el comentario del aprobador de las que tú has pedido.
+> - Si eres **usuario**, no resuelves solicitudes, pero en **Aprobaciones** puedes consultar el estado de las que has pedido (pendiente, aprobada o rechazada) y el comentario del aprobador. Además, recibes un aviso cuando se resuelven.
 
 **Posibles mensajes**
 
