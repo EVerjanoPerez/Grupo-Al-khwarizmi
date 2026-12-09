@@ -9,3 +9,7 @@ En el directorio `requisitos` se detallan los requisitos funcionales y no funcio
 ## 2. Casos de uso
 
 En el directorio `casosDeUso` se recogen los casos de uso que va a tener nuestra aplicación.
+
+## 3. Manual de usuario
+
+En el directorio `manualUsuario` se encuentra el manual de usuario de la aplicación (`manual_usuario.md`), con las instrucciones de las principales operaciones y las capturas de las pantallas asociadas (carpeta `capturas`).
