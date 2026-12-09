@@ -34,8 +34,8 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 | 17 | Revisión del diagrama de componentes | Francis, Esperanza y Álvaro | 18/11/2026 | 22/11/2026 | Revisado |
 | 18 | Presentación para la exposición | Juan y Marcondes | 18/11/2026 | 22/11/2026 | Revisado |
 | 19 | Cierre de la segunda entrega | Francis, Álvaro, Juan, Marcondes y Esperanza | 22/11/2026 | 22/11/2026 | Revisado |
-| 20 | Diseño de la interfaz gráfica | Marcondes y Francis | 25/11/2026 | 13/12/2026 | Asignado |
-| 21 | Documento de patrones de diseño y nuevo diagrama de clases con los patrones incorporados | Esperanza, Juan y Álvaro | 25/11/2026 | 13/12/2026 | Asignado |
+| 20 | Diseño de la interfaz gráfica | Marcondes y Francis | 25/11/2026 | 13/12/2026 | En progreso |
+| 21 | Documento de patrones de diseño y nuevo diagrama de clases con los patrones incorporados | Esperanza, Juan y Álvaro | 25/11/2026 | 13/12/2026 | Hecho |
 | 22 | Manual de usuario con capturas de la interfaz gráfica | Francis y Marcondes | 25/11/2026 | 13/12/2026 | Asignado |
 | 23 | Extra (opcional): posible implementación con IA | Francis, Álvaro, Juan, Marcondes y Esperanza | 25/11/2026 | 13/12/2026 | Opcional |
 | 24 | Cierre de la tercera entrega | Francis, Álvaro, Juan, Marcondes y Esperanza | 13/12/2026 | 13/12/2026 | Asignado |
@@ -45,6 +45,8 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 > Fechas acordadas en la reunión del 28/10/2026 ([acta_28_10_2026.md](../Actas/acta_28_10_2026.md)) y actualizadas en la reunión del 04/11/2026 ([acta_04_11_2026.md](../Actas/acta_04_11_2026.md)): la revisión del diagrama de clases y del ER físico se pospone al 08/11/2026, la entrega del diagrama de secuencia al 11/11/2026 y el diagrama de componentes se retrasa a la espera del feedback del stakeholder. La semana del 16/11 al 22/11 el equipo la tuvo comprometida, por lo que en la reunión del 18/11/2026 ([acta_18_11_2026.md](../Actas/acta_18_11_2026.md)) se fijó el domingo 22/11/2026 como fecha límite para la revisión del diagrama de secuencia, el diagrama de componentes y su revisión, y la presentación de la exposición; la segunda entrega se cerró ese día y todas sus tareas están completadas.
 >
 > Tercera entrega: en la reunión del 25/11/2026 ([acta_25_11_2026.md](../Actas/acta_25_11_2026.md)) el equipo se divide en dos bloques independientes para ahorrar tiempo: diseño de la interfaz (Francis y Marcondes) y patrones de diseño (Esperanza, Juan y Álvaro). Todas las tareas de la tercera entrega están planificadas para terminar el 13/12/2026.
+>
+> Estado a 09/12/2026 ([acta_09_12_2026.md](../Actas/acta_09_12_2026.md)): el documento de patrones de diseño y el nuevo diagrama de clases están hechos; la interfaz gráfica solo necesita pulirse (pantalla de carga y pantalla de errores) y falta el manual de usuario. Se mantiene la planificación actual.
 >
 > Entregables de la tercera entrega: diseño de la interfaz gráfica; documento con los patrones de diseño aplicados y nuevo diagrama de clases con los patrones incorporados; manual de usuario con capturas de la interfaz; y, como extra, una posible implementación con IA (todo el equipo).
 
@@ -71,8 +73,8 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 | 17 | Revisión del diagrama de componentes | | | | | | | | 🟩🟩 | | | |
 | 18 | Presentación para la exposición | | | | | | | | 🟩🟩 | | | |
 | 19 | Cierre de la segunda entrega | | | | | | | | 🟩 | | | |
-| 20 | Diseño de la interfaz gráfica | | | | | | | | | 🟦🟦🟦 | 🟦🟦 | 🟦🟦 |
-| 21 | Patrones de diseño y nuevo diagrama de clases | | | | | | | | | 🟦🟦🟦 | 🟦🟦 | 🟦🟦 |
+| 20 | Diseño de la interfaz gráfica | | | | | | | | | 🟨🟨🟨 | 🟨🟨 | 🟨🟨 |
+| 21 | Patrones de diseño y nuevo diagrama de clases | | | | | | | | | 🟪🟪🟪 | 🟪🟪 | 🟪 |
 | 22 | Manual de usuario con capturas | | | | | | | | | 🟦🟦🟦 | 🟦🟦 | 🟦🟦 |
 | 23 | Extra (opcional): implementación con IA | | | | | | | | | ⬜⬜⬜ | ⬜⬜ | ⬜⬜ |
 | 24 | Cierre de la tercera entrega | | | | | | | | | | | 🟦 |
@@ -106,8 +108,8 @@ gantt
     Revisión diagrama de componentes :done, rco, 2026-11-18, 2026-11-22
     Presentación de la exposición    :done, pres, 2026-11-18, 2026-11-22
     section Tercera entrega
-    Diseño de la interfaz gráfica    :ui, 2026-11-25, 2026-12-13
-    Patrones de diseño y nuevo diagrama de clases :pd, 2026-11-25, 2026-12-13
+    Diseño de la interfaz gráfica    :active, ui, 2026-11-25, 2026-12-13
+    Patrones de diseño y nuevo diagrama de clases :done, pd, 2026-11-25, 2026-12-13
     Manual de usuario con capturas   :mu, 2026-11-25, 2026-12-13
     Extra opcional: implementación con IA :opt, 2026-11-25, 2026-12-13
     section Entregas
