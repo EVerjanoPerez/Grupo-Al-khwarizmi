@@ -1,0 +1,5 @@
+# Datos generados en ejecución: base de datos, documentos, correos simulados y copias
+var/
+.env
+__pycache__/
+*.pyc

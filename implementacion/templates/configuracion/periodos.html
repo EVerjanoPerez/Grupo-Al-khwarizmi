@@ -1,0 +1,29 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Cierre de periodos{% endblock %}
+{% block h1 %}Cierre de periodos{% endblock %}{% block sub %}Para que lo declarado no cambie{% endblock %}
+{% block ajustes %}
+<div class="relleno cols-520">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Periodos</h2></div>
+    <div class="lista-tarjetas scroll">{% for p in lista %}<a class="tarjeta-mini {% if sel and p.pk == sel.pk %}sel{% endif %}" href="?p={{ p.pk }}" style="display:flex;justify-content:space-between;align-items:center">
+      <span><b style="font-weight:500">{{ p.nombre }}</b><span class="suave peq" style="display:block">{% if p.cerrado %}Cerrado el {{ p.fecha_cierre|fecha }}{% if p.cerrado_por %} por {{ p.cerrado_por }}{% endif %}{% else %}{{ p.fecha_inicio|fecha }} – {{ p.fecha_fin|fecha }}{% endif %}{% if p.motivo_reapertura %} · reabierto: {{ p.motivo_reapertura }}{% endif %}</span></span>
+      {% if p.cerrado %}{% pill 'Cerrado' %}{% else %}{% pill 'Abierto' %}{% endif %}</a>{% endfor %}</div>
+  </section>
+  {% if sel %}
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>{% if sel.cerrado %}{{ sel.nombre }}{% else %}Cerrar {{ sel.nombre|lower }}{% endif %}</h2></div>
+    <div class="kv"><span>Facturado</span><span class="serif">{{ r.facturado|euros }}</span></div>
+    <div class="kv"><span>Cobrado</span><span class="serif">{{ r.cobrado|euros }}</span></div>
+    <div class="kv"><span>Rectificativas</span><span>{{ r.rectificativas }}</span></div><hr>
+    {% if r.borradores %}<div class="falta">{% icono 'aviso' 18 %} {{ r.borradores }} factura{{ r.borradores|pluralize }} en borrador o pendiente{{ r.borradores|pluralize }}</div>{% endif %}
+    {% if r.sin_conciliar %}<div class="falta">{% icono 'aviso' 18 %} {{ r.sin_conciliar }} cobro{{ r.sin_conciliar|pluralize }} sin conciliar</div><a class="med" href="{% url 'cobros:panel' %}">Resolver antes</a>{% endif %}
+    {% if not r.borradores and not r.sin_conciliar %}<div class="ok">{% icono 'check' 18 %} No hay nada pendiente en este periodo</div>{% endif %}
+    <p class="texto-suave" style="margin-top:14px">Al cerrar no se permiten cambios ordinarios en elementos económicos. Solo un superadministrador puede reabrirlo, con motivo.</p>
+    <form method="post" class="apilado" style="gap:10px;margin-top:auto">{% csrf_token %}<input type="hidden" name="periodo" value="{{ sel.pk }}">
+      {% if sel.cerrado %}{% if user.es_superadmin %}<div class="campo"><label for="motivo">Motivo de la reapertura</label><input id="motivo" type="text" name="motivo" required></div><button class="btn btn-peligro" name="accion" value="reabrir">Reabrir el periodo</button>{% else %}<div class="aviso azul">{% icono 'candado' 18 %}<span>Solo un superadministrador puede reabrirlo.</span></div>{% endif %}
+      {% else %}<button class="btn btn-primario" name="accion" value="cerrar" {% if not user.es_admin %}disabled{% endif %}>{% if r.borradores or r.sin_conciliar %}Cerrar el periodo igualmente{% else %}Cerrar el periodo{% endif %}</button>{% endif %}
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

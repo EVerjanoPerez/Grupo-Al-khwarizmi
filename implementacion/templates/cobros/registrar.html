@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar pago{% endblock %}
+{% block contenido %}
+<form method="post" enctype="multipart/form-data" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Registrar pago</h1><p class="sub">Para pagos que el sistema no detecta solo</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% if f %}{% url 'facturacion:detalle' f.pk %}{% else %}{% url 'cobros:panel' %}{% endif %}">Cancelar</a><button class="btn btn-primario" type="submit">Marcar como pagada</button></div>
+</div>
+{% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Pago</h3>
+        <div class="fila-campos n1"><div class="campo"><label for="factura">Factura</label>
+          <select id="factura" name="factura" onchange="location.search='?factura='+this.value" required><option value="">Elige una factura pendiente</option>{% for x in abiertas %}<option value="{{ x.pk }}" {% if f and x.pk == f.pk %}selected{% endif %}>{{ x.numero_completo }} · {{ x.cliente.nombre }} · {{ x.pendiente|euros:x.moneda }}</option>{% endfor %}</select></div></div>
+        <div class="fila-campos n3"><div class="campo"><label for="fecha">Fecha del pago</label><input id="fecha" type="date" name="fecha" value="{{ hoy|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}"></div>
+          <div class="campo"><label for="importe">Importe</label><input id="importe" type="text" name="importe" inputmode="decimal" value="{% if f %}{{ f.pendiente|numcorto }}{% endif %}" required></div>
+          <div class="campo"><label for="medio">Medio</label><select id="medio" name="medio">{% for m in medios %}<option>{{ m }}</option>{% endfor %}</select></div></div>
+      </div>
+      <div class="form-seccion"><h3>Justificante</h3>
+        <label class="subida">{% icono 'subir' 22 %}<b style="font-weight:500">Arrastra el justificante o haz clic</b><input type="file" name="justificante" accept=".pdf,.png,.jpg,.jpeg" required><small>PDF, JPG o PNG · máx. 10 MB</small></label>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Otras facturas pendientes del cliente</h2></div>
+      <div class="filas">{% for x in otras %}<a class="fila" href="?factura={{ x.pk }}"><span><span class="t">{{ x.numero_completo }}</span><span class="s">{% if x.estado == 'VENCIDA' %}Vencida{% else %}Vence el {{ x.fecha_vencimiento|fecha }}{% endif %}</span></span><span class="importe">{{ x.pendiente|euros:x.moneda }}</span></a>{% empty %}<p class="vacio">{% if f %}No tiene más facturas pendientes.{% else %}Elige una factura.{% endif %}</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Factura</h2></div>
+      {% if f %}<div class="cifra"><span class="serif">{{ f.pendiente|euros:f.moneda }}</span><small>{{ f.numero_completo }} · {% if f.estado == 'VENCIDA' %}vencida hace {{ f.dias_vencida }} días{% else %}vence el {{ f.fecha_vencimiento|fecha }}{% endif %}</small></div>
+      <div class="kv"><span>Cliente</span><span>{{ f.cliente.nombre }}</span></div>{% else %}<p class="texto-suave">Elige la factura que se ha pagado.</p>{% endif %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Al registrarlo</h2></div>
+      <div class="ok">{% icono 'check' 18 %} La factura queda pagada si el importe cuadra</div>
+      <div class="ok">{% icono 'check' 18 %} Se detienen sus recordatorios</div>
+      <div class="ok">{% icono 'check' 18 %} Se avisa al responsable</div>
+      <div class="aviso ambar" style="margin-top:12px">{% icono 'aviso' 18 %}<span>Sin justificante no se puede registrar el pago.</span></div>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

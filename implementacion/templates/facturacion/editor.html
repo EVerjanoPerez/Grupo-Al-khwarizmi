@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block titulo %}{% if es_presupuesto %}Nuevo presupuesto{% elif f %}Borrador{% else %}Nueva factura{% endif %}{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" novalidate>{% csrf_token %}
+<div class="cabecera">
+  <div>
+    <div class="miga">{% if es_presupuesto %}<a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a>{% else %}<a href="{% url 'facturacion:lista' %}">Facturas</a>{% endif %}</div>
+    <h1>{% if es_presupuesto %}Nuevo presupuesto{% else %}Nueva factura{% endif %} {% if f %}{% pill f.get_estado_display %}{% else %}{% pill 'Borrador' %}{% endif %}</h1>
+    <p class="sub">{% if es_presupuesto %}Se convierte en factura cuando el cliente lo acepta{% elif f %}Borrador guardado {{ f.fecha_creacion|hace }} · no consume número hasta emitirse{% else %}Se guarda como borrador hasta que la emitas{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuestos' %}{% else %}{% url 'facturacion:lista' %}{% endif %}">Cancelar</a>
+    {% if es_presupuesto %}
+    <button class="btn btn-secundario" name="accion" value="guardar">Guardar</button>
+    <button class="btn btn-primario" name="accion" value="enviar">{% icono 'mail' 18 %} Enviar al cliente</button>
+    {% else %}
+    <button class="btn btn-secundario" name="accion" value="guardar">Guardar borrador</button>
+    <button class="btn btn-secundario" name="accion" value="previa">Vista previa</button>
+    <button class="btn btn-primario" name="accion" value="emitir" id="boton-emitir">Emitir factura</button>
+    {% endif %}
+  </div>
+</div>
+<div class="relleno-libre cols-760">
+  <section class="tarjeta formulario">
+    {% if errores %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{% for e in errores %}{{ e }} {% endfor %}</span></div>{% endif %}
+    <div class="fila-campos n3">
+      <div class="campo"><label for="cliente">Cliente</label>
+        <select id="cliente" name="cliente" required><option value="">Elige un cliente</option>{% for c in clientes %}<option value="{{ c.pk }}" {% if cliente and c.pk == cliente.pk %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}"></div>
+      {% if es_presupuesto %}<div class="campo"><label for="valido">Válido hasta</label><input id="valido" type="date" name="valido_hasta" value="{{ vence|date:'Y-m-d' }}"></div>
+      {% else %}<div class="campo"><label for="vence">Vence</label><input id="vence" type="date" name="vence" value="{{ vence|date:'Y-m-d' }}"></div>{% endif %}
+    </div>
+    {% if not es_presupuesto %}
+    <div class="fila-campos">
+      <div class="campo"><label>Serie</label><input type="text" readonly value="{{ serie }} (general)"></div>
+      <div class="campo"><label for="centro">Centro de coste</label><input id="centro" type="text" name="centro_coste" list="centros" value="{{ f.centro_coste|default:'' }}" placeholder="Opcional"><datalist id="centros">{% for c in centros %}<option value="{{ c }}">{% endfor %}</datalist></div>
+    </div>
+    {% endif %}
+    <div data-lineas data-moneda="{{ cliente.moneda|default:'EUR' }}" data-umbral="{% if not es_presupuesto %}{{ umbral }}{% endif %}">
+      <table class="lineas">
+        <thead><tr><th>Concepto</th><th class="der" style="width:84px">Cantidad</th><th class="der" style="width:110px">Precio</th><th class="der" style="width:76px">Dto. %</th><th style="width:96px">IVA</th><th class="der" style="width:110px">Total</th><th style="width:34px"></th></tr></thead>
+        <tbody>
+          {% for l in lineas %}
+          <tr class="linea">
+            <td><input type="text" name="concepto" value="{{ l.concepto }}" aria-label="Concepto"><input type="hidden" name="producto" value="{{ l.producto_id|default:'' }}"></td>
+            <td class="der"><input type="text" name="cantidad" value="{{ l.cantidad|numcorto }}" inputmode="decimal" aria-label="Cantidad"></td>
+            <td class="der"><input type="text" name="precio" value="{{ l.precio_unitario|numcorto }}" inputmode="decimal" aria-label="Precio unitario"></td>
+            <td class="der"><input type="text" name="descuento" value="{{ l.porcentaje_descuento|numcorto }}" inputmode="decimal" aria-label="Descuento"></td>
+            <td><select name="impuesto" aria-label="Impuesto">{% for i in impuestos %}<option value="{{ i.porcentaje|numcorto }}" {% if i.porcentaje == l.porcentaje_impuesto %}selected{% endif %}>{{ i.porcentaje|numcorto }} %</option>{% endfor %}</select></td>
+            <td class="total-linea">—</td>
+            <td><button class="boton-icono quitar" type="button" aria-label="Quitar línea">{% icono 'cruz' 16 %}</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="acciones" style="margin-top:14px;gap:20px">
+        <button class="btn-enlace" type="button" id="anadir-linea">{% icono 'mas' 16 %} Añadir línea</button>
+        <select id="anadir-catalogo" style="width:auto;height:32px;font-size:13px" aria-label="Añadir desde el catálogo"><option value="">Añadir desde el catálogo…</option>{% for p in productos %}<option value="{{ p.pk }}">{{ p.nombre }} · {{ p.precio_unitario|euros }}</option>{% endfor %}</select>
+      </div>
+      <div class="totales">
+        <div class="kv"><span>Base imponible</span><span class="serif" id="total-base">—</span></div>
+        <div class="kv"><span>Impuestos</span><span class="serif" id="total-impuestos">—</span></div>
+        <div class="kv total"><span>Total</span><span class="serif" id="total-total">—</span></div>
+      </div>
+      {% if not es_presupuesto %}<div class="aviso ambar oculto" id="aviso-umbral" style="margin-top:14px">{% icono 'aviso' 18 %}<span>Las facturas desde {{ umbral|euros0 }} necesitan aprobación antes de emitirse.</span></div>{% endif %}
+    </div>
+    <div class="campo" style="margin-top:18px"><label for="notas">{% if es_presupuesto %}Notas para el cliente{% else %}Notas internas{% endif %}</label><textarea id="notas" name="notas" rows="2" placeholder="{% if es_presupuesto %}Plazo de ejecución, condiciones…{% else %}Opcional{% endif %}">{{ f.notas|default:'' }}</textarea></div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Envío</h2></div>
+      {% if cliente %}{% with k=cliente.contacto_principal %}
+        {% if k and k.email %}<p class="texto-suave">{% if es_presupuesto %}Se enviará el PDF a {{ k.email }} para que el cliente lo acepte o lo rechace.{% else %}Al emitirla se enviará por email a {{ k.email }}, en {{ k.get_idioma_display|lower }}, con el PDF adjunto.{% if k.consiente_whatsapp %} También por WhatsApp.{% endif %}{% endif %}</p>
+        {% else %}<div class="aviso ambar">{% icono 'aviso' 18 %}<span>{{ cliente.nombre }} no tiene contacto de facturación con email.</span></div>{% endif %}
+      {% endwith %}{% else %}<p class="texto-suave">Elige un cliente para ver a quién se enviará.</p>{% endif %}
+    </section>
+    {% if anomalia %}<div class="aviso ambar">{% icono 'aviso' 18 %}<span>{{ anomalia }}</span></div>{% endif %}
+    {% if motivos %}<section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Necesita aprobación</h2></div>{% for t, m in motivos %}<p class="texto-suave">{{ m }}</p>{% endfor %}</section>{% endif %}
+    <section class="tarjeta marco-pdf">
+      {% if f and not es_presupuesto %}
+      <div class="titulo-tarjeta" style="width:100%"><h2>Vista previa</h2><a href="{% url 'facturacion:pdf' f.pk %}">Ampliar</a></div>
+      <iframe class="hoja-pdf" src="{% descarga 'factura' f.pk True %}#toolbar=0&view=FitH" title="Vista previa del PDF" style="min-height:300px"></iframe>
+      {% else %}
+      <div class="titulo-tarjeta" style="width:100%"><h2>Vista previa</h2></div>
+      <p class="texto-suave" style="margin:auto;text-align:center">Guarda el borrador para ver el PDF tal y como lo recibirá el cliente.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+</form>
+<template id="plantilla-linea"><tr class="linea">
+  <td><input type="text" name="concepto" aria-label="Concepto"><input type="hidden" name="producto" value=""></td>
+  <td class="der"><input type="text" name="cantidad" value="1" inputmode="decimal" aria-label="Cantidad"></td>
+  <td class="der"><input type="text" name="precio" inputmode="decimal" aria-label="Precio unitario"></td>
+  <td class="der"><input type="text" name="descuento" value="0" inputmode="decimal" aria-label="Descuento"></td>
+  <td><select name="impuesto" aria-label="Impuesto">{% for i in impuestos %}<option value="{{ i.porcentaje|numcorto }}" {% if i.porcentaje == impuesto_defecto %}selected{% endif %}>{{ i.porcentaje|numcorto }} %</option>{% endfor %}</select></td>
+  <td class="total-linea">—</td>
+  <td><button class="boton-icono quitar" type="button" aria-label="Quitar línea">{% icono 'cruz' 16 %}</button></td>
+</tr></template>
+<script id="catalogo-json" type="application/json">{{ catalogo_json|safe }}</script>
+{% endblock %}

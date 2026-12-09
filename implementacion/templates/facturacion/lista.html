@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Facturas{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Facturas y presupuestos</h1><p class="sub">{{ mes|date:"F Y"|capfirst }} · {{ n_filtradas }} factura{{ n_filtradas|pluralize }} visibles para ti</p></div>
+  <div class="acciones">
+    <a class="btn btn-secundario" href="{% url 'facturacion:nuevo_presupuesto' %}">{% icono 'mas' 18 %} Nuevo presupuesto</a>
+    <a class="btn btn-primario" href="{% url 'facturacion:nueva' %}">{% icono 'mas' 18 %} Nueva factura</a>
+  </div>
+</div>
+<form class="barra" method="get">
+  <div class="segmentado"><a class="activo" href="{% url 'facturacion:lista' %}">Facturas</a><a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a></div>
+  <label class="campo-icono" style="width:300px;max-width:100%">{% icono 'buscar' 18 %}<input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar factura o cliente" aria-label="Buscar facturas"></label>
+  {% for e in sel_estados %}<input type="hidden" name="estado" value="{{ e }}">{% endfor %}{% for t in sel_tipos %}<input type="hidden" name="tipo" value="{{ t }}">{% endfor %}
+  <button class="btn btn-secundario" type="button" data-abrir="panel-filtros">{% icono 'filtro' 18 %} Filtros{% if filtros_activos %} · {{ filtros_activos }}{% endif %}</button>
+  <button class="btn btn-secundario derecha" type="button" data-abrir="dialogo-exportar">{% icono 'descarga' 18 %} Exportar</button>
+</form>
+<div class="tabla-marco" style="flex:1 1 0;min-height:320px">
+  <div class="scroll">
+  <table class="tabla">
+    <thead><tr><th>Nº factura</th><th>Cliente</th><th class="ocultar-movil">Vencimiento</th><th class="ocultar-movil">Tipo</th><th class="der">Importe</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for f in pagina %}
+      <tr class="enlace" data-href="{% url 'facturacion:detalle' f.pk %}" tabindex="0">
+        <td style="font-weight:500" class="{% if not f.numero %}suave{% endif %}">{{ f.numero_completo }}</td>
+        <td>{{ f.cliente.nombre }}</td><td class="ocultar-movil">{{ f.fecha_vencimiento|fecha }}</td><td class="ocultar-movil">{{ f.get_tipo_display }}</td>
+        <td class="der num">{{ f.importe_total|euros:f.moneda }}</td><td>{% pill f.estado_visible %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="vacio">No hay facturas con estos filtros.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% with t=total_filtrado|euros %}{% include "parciales/paginacion.html" with pie_extra="total filtrado "|add:t %}{% endwith %}
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="lateral" id="panel-filtros">
+  <form method="get">
+    <div class="lateral-cuerpo">
+      <h2>Filtros</h2>
+      <input type="hidden" name="q" value="{{ request.GET.q|default:'' }}">
+      <div class="fila-campos" style="margin:0"><div class="campo"><label for="f-desde">Desde</label><input id="f-desde" type="date" name="desde" value="{{ request.GET.desde|default:'' }}"></div>
+        <div class="campo"><label for="f-hasta">Hasta</label><input id="f-hasta" type="date" name="hasta" value="{{ request.GET.hasta|default:'' }}"></div></div>
+      <div class="grupo"><span class="etiqueta-campo">Estado</span>{% for v, t in estados %}<label class="check"><input type="checkbox" name="estado" value="{{ v }}" {% if v|esta_en:sel_estados %}checked{% endif %}> {{ t }}</label>{% endfor %}</div>
+      <div class="grupo"><span class="etiqueta-campo">Tipo</span>{% for v, t in tipos %}<label class="check"><input type="checkbox" name="tipo" value="{{ v }}" {% if v|esta_en:sel_tipos %}checked{% endif %}> {{ t }}</label>{% endfor %}</div>
+      <div class="campo"><label for="f-resp">Responsable</label><select id="f-resp" name="responsable"><option value="">Todos</option>{% for u in responsables %}<option value="{{ u.pk }}" {% if request.GET.responsable == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="f-moneda">Moneda</label><select id="f-moneda" name="moneda"><option value="">Todas</option>{% for m in monedas %}<option {% if request.GET.moneda == m.codigo %}selected{% endif %}>{{ m.codigo }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="f-pais">País del cliente</label><select id="f-pais" name="pais"><option value="">Todos</option><option value="ES" {% if request.GET.pais == 'ES' %}selected{% endif %}>España</option><option value="PT" {% if request.GET.pais == 'PT' %}selected{% endif %}>Portugal</option><option value="FR">Francia</option><option value="GB">Reino Unido</option></select></div>
+    </div>
+    <div class="modal-pie"><a class="btn btn-secundario" href="{% url 'facturacion:lista' %}">Limpiar</a><button class="btn btn-primario" type="submit">Ver facturas</button></div>
+  </form>
+</dialog>
+<dialog class="modal" id="dialogo-exportar">
+  <form method="post" action="{% url 'facturacion:exportar' %}">{% csrf_token %}
+    {% for k, v in request.GET.lists %}{% if k != 'pagina' %}{% for x in v %}<input type="hidden" name="{{ k }}" value="{{ x }}">{% endfor %}{% endif %}{% endfor %}
+    <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+    <div class="modal-cuerpo">
+      <h2>Exportar facturas</h2>
+      <p class="suave">Se exportarán las {{ n_filtradas }} facturas que cumplen los filtros actuales.</p>
+      <div class="opciones" style="flex-direction:column;gap:10px"><label class="check"><input type="radio" name="formato" value="CSV" checked> CSV (para hojas de cálculo)</label><label class="check"><input type="radio" name="formato" value="PDF"> PDF (informe para imprimir)</label></div>
+      <div class="aviso azul">{% icono 'alerta' 18 %}<span>Se prepara en segundo plano: te avisaremos cuando esté lista. La exportación queda registrada.</span></div>
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">{% icono 'descarga' 18 %} Exportar</button></div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Revisión anual de rango{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div><h1>Revisión anual de rango</h1><p class="sub">{{ pendientes|length }} cliente{{ pendientes|length|pluralize }} pendiente{{ pendientes|length|pluralize }} de revisar en {{ anio }}</p></div>
+</div>
+<div class="relleno cols-400">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Pendientes</h2></div>
+    <div class="lista-tarjetas scroll">
+      {% for p in pendientes %}
+      <a class="tarjeta-mini {% if c and p.pk == c.pk %}sel{% endif %}" href="?cliente={{ p.pk }}"><div class="medio" style="margin:0"><b>{{ p.nombre }}</b></div><div class="arriba" style="margin-top:4px"><span>Rango {{ p.tarifa_rango }} · {{ p.tarifa_rango.descripcion }}</span></div></a>
+      {% empty %}<p class="vacio">{% icono 'check' 24 'verde' %}<br>Todos los clientes están revisados este año.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="tarjeta formulario">
+    {% if c %}
+    <form method="post" style="display:flex;flex-direction:column;flex:1">{% csrf_token %}
+      <h2 class="serif" style="font-size:26px">{{ c.nombre }}</h2>
+      <p class="suave" style="margin:6px 0 18px">Rango actual {{ c.tarifa_rango }} · {{ c.tarifa_rango.descripcion }}{% if historial %} · última revisión {{ historial.0.fecha_revision|date:"Y" }}{% endif %}</p>
+      {% include "parciales/errores_form.html" %}
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.facturacion %}{% include "parciales/campo.html" with campo=form.fuente %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.fecha_dato %}{% include "parciales/campo.html" with campo=form.fecha_efecto %}</div>
+      <div class="acciones" style="margin-bottom:10px"><button class="btn btn-secundario btn-sm" name="accion" value="calcular">Calcular rango</button><a class="btn btn-secundario btn-sm" href="?cliente={{ c.pk }}&simular=1">Obtener dato simulado</a></div>
+      {% if propuesta %}
+      <div class="caja-numeros">
+        <div><small>Rango que corresponde</small><span class="serif">{{ propuesta.rango }}</span></div>
+        <div><small>Nueva cuota</small><span class="serif">{{ propuesta.cuota|euros }}</span></div>
+        <div><small>Diferencia</small><span class="serif">{% if propuesta.diferencia > 0 %}+{% endif %}{{ propuesta.diferencia|euros }} al mes</span></div>
+      </div>
+      <div class="aviso azul">{% icono 'alerta' 18 %}<span>{% if propuesta.cambia %}Las facturas anteriores no cambian. El nuevo rango se aplica desde la fecha de efecto, tras la aprobación.{% else %}El rango no cambia: la revisión se registra sin necesidad de aprobación.{% endif %}</span></div>
+      {% endif %}
+      <div class="fila-campos n1" style="margin-top:16px">{% include "parciales/campo.html" with campo=form.motivo_correccion %}</div>
+      {% if historial %}<p class="suave peq">Historial: {% for r in historial %}{{ r.fecha_revision|date:"Y" }} {{ r.tarifa_rango_anterior }}→{{ r.tarifa_rango_nueva }} ({{ r.fuente_dato }}){% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      <div class="tarjeta-pie" style="margin:auto -28px -28px;padding:16px 28px;justify-content:flex-end">
+        <button class="btn btn-secundario" name="accion" value="sin_cambio" formnovalidate>El rango no cambia</button>
+        <button class="btn btn-primario" name="accion" value="guardar">{% if propuesta and not propuesta.cambia %}Registrar revisión{% else %}Enviar a aprobación{% endif %}</button>
+      </div>
+    </form>
+    {% else %}<p class="vacio">No hay ningún cliente seleccionado.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

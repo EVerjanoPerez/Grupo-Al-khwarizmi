@@ -1,0 +1,26 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Invitar usuario{% endblock %}
+{% block h1 %}Invitar usuario{% endblock %}{% block sub %}Recibirá un email para crear su contraseña{% endblock %}
+{% block acciones %}<a class="btn btn-secundario" href="{% url 'configuracion:usuarios' %}">Cancelar</a><button class="btn btn-primario" form="form-invitar">{% icono 'mail' 18 %} Enviar invitación</button>{% endblock %}
+{% block ajustes %}
+<div class="relleno-libre" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="columna">
+  <form class="tarjeta formulario" method="post" id="form-invitar" style="flex:0 0 auto">{% csrf_token %}
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Persona</h3><div class="fila-campos">{% include "parciales/campo.html" with campo=form.nombre %}{% include "parciales/campo.html" with campo=form.correo %}</div>
+      <p class="texto-suave peq">Solo se admiten correos @{{ dominio }}. No hay autorregistro: solo se entra por invitación.</p></div>
+    <div class="form-seccion"><h3>Rol</h3>{% include "parciales/campo.html" with campo=form.rol sin_label=True %}<div style="margin-top:10px">{% include "parciales/campo.html" with campo=form.puede_gestionar_usuarios %}</div></div>
+  </form>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Invitaciones pendientes</h2></div>
+    <div class="filas">{% for u in pendientes %}<div class="fila"><span><span class="t">{{ u }}</span><span class="s">{{ u.get_rol_display }} · enviada el {{ u.fecha_invitacion|fecha }}</span></span>
+      <form method="post" action="{% url 'configuracion:gestionar_usuario' u.pk %}">{% csrf_token %}<button class="btn-enlace" name="accion" value="reenviar">Reenviar</button></form></div>
+    {% empty %}<p class="vacio">No hay invitaciones pendientes.</p>{% endfor %}</div>
+  </section>
+  </div>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Qué puede hacer</h2></div>
+    <p class="texto-suave"><b>Usuario:</b> ve y gestiona sus clientes y sus facturas.</p>
+    <p class="texto-suave"><b>Administrador:</b> lo anterior sobre todos los clientes, y además aprueba, concilia, cierra periodos y ve los informes.</p>
+    <p class="texto-suave"><b>Superadministrador:</b> configura el sistema. Solo lo asigna otro superadministrador.</p>
+  </section>
+</div>
+{% endblock %}

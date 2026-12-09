@@ -1,0 +1,24 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Alertas corporativas{% endblock %}
+{% block h1 %}Alertas corporativas{% endblock %}{% block sub %}Avisos que llegan a varias personas cuando se cumple una condición{% endblock %}
+{% block ajustes %}
+<div class="relleno cols-520">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Alertas</h2><span class="extra azul">{{ activas }} activa{{ activas|pluralize }}</span></div>
+    <div class="filas scroll">{% for a in lista %}<div class="fila fila-grande"><span><span class="t">{{ a.nombre }}</span><span class="s">{{ a.get_condicion_display|cut:'N '|default:'' }} · umbral {{ a.valor_umbral|numcorto }} · {% for d in a.destinatarios.all %}{{ d.nombre_corto }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ a.canales|join:', '|lower }}</span></span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ a.pk }}"><input type="hidden" name="accion" value="alternar"><input class="interruptor" type="checkbox" {% if a.activa %}checked{% endif %} onchange="this.form.submit()" aria-label="Activar {{ a.nombre }}"></form></div>
+    {% empty %}<p class="vacio">No hay alertas configuradas.</p>{% endfor %}</div>
+  </section>
+  <form class="tarjeta formulario" method="post">{% csrf_token %}<input type="hidden" name="accion" value="crear">
+    <div class="form-seccion"><h3>Nueva alerta</h3>
+      {% include "parciales/errores_form.html" %}
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.nombre %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.condicion %}{% include "parciales/campo.html" with campo=form.valor_umbral %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.destinatarios %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.canales %}</div>
+    </div>
+    <p class="texto-suave peq">Las condiciones son un conjunto cerrado y parametrizable. Se evalúan cada día; cada aviso llega una sola vez al día.</p>
+    <div class="botones-form"><button class="btn btn-primario btn-bloque">Crear alerta</button></div>
+  </form>
+</div>
+{% endblock %}

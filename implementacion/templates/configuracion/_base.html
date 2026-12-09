@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'configuracion:inicio' %}">Configuración</a></div><h1>{% block h1 %}{% endblock %}</h1><p class="sub">{% block sub %}{% endblock %}</p></div>
+  <div class="acciones">{% block acciones %}{% endblock %}</div>
+</div>
+<div class="relleno" style="grid-template-columns:236px minmax(0,1fr)">
+  <nav class="tarjeta menu-config" aria-label="Ajustes">
+    <h4>Equipo</h4>
+    <a href="{% url 'configuracion:usuarios' %}" class="{% if clave == 'usuarios' %}activo{% endif %}">Usuarios</a>
+    <a href="{% url 'configuracion:delegaciones' %}" class="{% if clave == 'delegaciones' %}activo{% endif %}">Delegaciones</a>
+    <h4>Facturación</h4>
+    <a href="{% url 'configuracion:facturacion' %}" class="{% if clave == 'facturacion' %}activo{% endif %}">Series, impuestos y monedas</a>
+    <a href="{% url 'configuracion:tarifas' %}" class="{% if clave == 'tarifas' %}activo{% endif %}">Tarifas y umbrales</a>
+    <a href="{% url 'configuracion:plazos' %}" class="{% if clave == 'plazos' %}activo{% endif %}">Plazos y recordatorios</a>
+    <a href="{% url 'configuracion:plantillas' %}" class="{% if clave == 'plantillas' %}activo{% endif %}">Plantillas</a>
+    <a href="{% url 'configuracion:emisor' %}" class="{% if clave == 'emisor' %}activo{% endif %}">Datos del emisor</a>
+    <h4>Cobros</h4>
+    <a href="{% url 'configuracion:cobros' %}" class="{% if clave == 'cobros' %}activo{% endif %}">Cuenta de cobros</a>
+    <h4>Sistema</h4>
+    <a href="{% url 'configuracion:alertas' %}" class="{% if clave == 'alertas' %}activo{% endif %}">Alertas corporativas</a>
+    <a href="{% url 'configuracion:periodos' %}" class="{% if clave == 'periodos' %}activo{% endif %}">Cierre de periodos</a>
+    <a href="{% url 'configuracion:datos' %}" class="{% if clave == 'datos' %}activo{% endif %}">Datos personales</a>
+    {% if user.es_superadmin %}<a href="{% url 'configuracion:auditoria' %}" class="{% if clave == 'auditoria' %}activo{% endif %}">Auditoría</a>{% endif %}
+    <a href="{% url 'configuracion:procesos' %}" class="{% if clave == 'procesos' %}activo{% endif %}">Copias y procesos</a>
+  </nav>
+  <div style="min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px">
+    {% block solo_super %}{% endblock %}
+    {% block ajustes %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Datos del emisor{% endblock %}
+{% block h1 %}Datos del emisor{% endblock %}{% block sub %}Aparecen en todas las facturas y mensajes{% endblock %}
+{% block acciones %}{% if user.es_superadmin %}<button class="btn btn-primario" form="form-emisor">Guardar cambios</button>{% endif %}{% endblock %}
+{% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
+{% block ajustes %}
+<div class="relleno-libre" style="grid-template-columns:minmax(0,1fr) 300px">
+  <form class="tarjeta formulario" method="post" id="form-emisor">{% csrf_token %}
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Empresa</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.emisor_razon_social %}{% include "parciales/campo.html" with campo=form.emisor_nif %}</div>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.emisor_direccion %}{% include "parciales/campo.html" with campo=form.emisor_codigo_postal %}{% include "parciales/campo.html" with campo=form.emisor_ciudad %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.emisor_pais %}{% include "parciales/campo.html" with campo=form.emisor_iban %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.emisor_email %}{% include "parciales/campo.html" with campo=form.dominio_correo %}</div>
+    </div>
+    <div class="form-seccion"><h3>Soporte</h3>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.soporte_email %}{% include "parciales/campo.html" with campo=form.soporte_telefono %}{% include "parciales/campo.html" with campo=form.soporte_horario %}</div>
+      <p class="texto-suave peq">Todas las comunicaciones al cliente incluyen estos datos de soporte. La aplicación no tiene chat ni acceso para clientes.</p>
+    </div>
+  </form>
+  <form class="tarjeta" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="titulo-tarjeta"><h2>Logotipo</h2></div>
+    <div style="display:flex;justify-content:center;padding:18px;background:#fff;border-radius:10px;margin-bottom:14px">{% if cfg.logo %}<img src="{% descarga 'logo' 1 True %}" alt="Logotipo" style="max-width:100%;max-height:80px">{% else %}{% simbolo 64 %}{% endif %}</div>
+    <p class="texto-suave">Se usa en la cabecera de los PDF. Cambiarlo no altera las facturas ya emitidas.</p>
+    {% if user.es_superadmin %}<input type="file" name="logo" accept=".png,.jpg,.jpeg,.svg" required style="margin:10px 0"><button class="btn btn-secundario btn-bloque">{% icono 'subir' 18 %} Cambiar logotipo</button>{% endif %}
+  </form>
+</div>
+{% endblock %}

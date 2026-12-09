@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Configuración</h1><p class="sub">Cómo funciona la facturación de TurbineH</p></div></div>
+<section class="tarjeta bienvenida" style="padding:24px 28px">
+  {% simbolo 56 %}
+  <div><h1 style="font-size:26px">{{ cfg.emisor_razon_social }}</h1><p class="suave" style="margin-top:6px">{{ cfg.emisor_nif }} · {{ cfg.emisor_ciudad }} · {{ cfg.emisor_email }} · soporte {{ cfg.soporte_telefono }}</p></div>
+  <a class="btn btn-secundario" style="margin-left:auto" href="{% url 'configuracion:emisor' %}">Datos del emisor</a>
+</section>
+<div class="relleno cols-3">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Equipo</h2><span class="extra azul">{{ n_equipo }} persona{{ n_equipo|pluralize }}</span></div>
+    <div class="filas scroll">{% for u in equipo %}<div class="fila">{% avatar u.nombre 32 %}<span style="flex:1"><span class="t">{{ u }}</span><span class="s">{{ u.get_rol_display }} · {{ u.n }} cliente{{ u.n|pluralize }}</span></span></div>{% endfor %}</div>
+    <div class="apilado" style="gap:10px;margin-top:14px">
+      <a class="btn btn-secundario btn-bloque" href="{% url 'configuracion:usuarios' %}">Gestionar usuarios</a>
+      <a class="btn btn-claro btn-bloque" href="{% url 'configuracion:invitar' %}">{% icono 'usuario_mas' 18 %} Invitar a alguien</a>
+      <a class="med" href="{% url 'configuracion:delegaciones' %}">Delegar clientes durante una ausencia</a>
+    </div>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Cómo se factura</h2></div>
+    <div class="filas scroll">{% for k, v, url in ajustes %}<a class="fila" href="{% url url %}"><span class="suave">{{ k }}</span><span class="derecha"><span class="serif" style="font-size:19px">{{ v }}</span>{% icono 'derecha' 16 'tenue' %}</span></a>{% endfor %}</div>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Estado del sistema</h2></div>
+    <div class="filas scroll">{% for k, v, url, color in estado %}<a class="fila" href="{% url url %}"><span style="display:flex;gap:12px;align-items:center"><span class="punto-azul" style="background:var(--{{ color }})"></span><span><span class="t">{{ k }}</span><span class="s">{{ v }}</span></span></span>{% icono 'derecha' 16 'tenue' %}</a>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

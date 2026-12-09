@@ -1,0 +1,48 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block h1 %}Usuarios{% endblock %}{% block sub %}Quién puede entrar y qué puede hacer{% endblock %}
+{% block acciones %}<a class="btn btn-secundario" href="{% url 'configuracion:delegaciones' %}">Delegar clientes</a>{% if puede %}<a class="btn btn-primario" href="{% url 'configuracion:invitar' %}">{% icono 'usuario_mas' 18 %} Invitar usuario</a>{% endif %}{% endblock %}
+{% block ajustes %}
+<div class="tabla-marco" style="flex:1 1 0">
+  <div class="scroll"><table class="tabla">
+    <thead><tr><th>Persona</th><th>Rol</th><th class="der">Clientes</th><th class="ocultar-movil">Último acceso</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for u in lista %}
+      <tr><td class="dos"><span class="persona">{% avatar u.nombre 32 %}<span><b>{{ u }}</b><small>{{ u.correo_corporativo }}</small></span></span></td>
+        <td>{{ u.get_rol_display }}{% if u.puede_gestionar_usuarios and u.rol != 'SUPERADMIN' %} <span class="suave peq">· gestiona usuarios</span>{% endif %}</td>
+        <td class="der" style="font-weight:500">{{ u.n }}</td>
+        <td class="ocultar-movil">{% if u.last_login %}{{ u.last_login|hace }}{% else %}—{% endif %}</td>
+        <td>{% if not u.activo %}{% pill 'Desactivado' %}{% elif u.invitacion_pendiente %}{% pill 'Invitado' %}{% else %}{% pill 'Activo' %}{% endif %}</td>
+        <td class="der">{% if puede and u != user %}<button class="btn btn-secundario btn-sm" type="button" data-abrir="usuario-{{ u.pk }}">Gestionar</button>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="tabla-pie"><span>Desactivar a alguien no borra el registro de sus acciones.</span></div>
+</div>
+{% endblock %}
+{% block capa %}
+{% for u in lista %}{% if puede and u != user %}
+<dialog class="modal" id="usuario-{{ u.pk }}">
+  <div class="modal-cuerpo">
+    <h2>{{ u }}</h2><p class="suave">{{ u.correo_corporativo }} · {{ u.get_rol_display }}</p>
+    <form method="post" action="{% url 'configuracion:gestionar_usuario' u.pk %}" class="apilado" style="gap:10px">{% csrf_token %}<input type="hidden" name="accion" value="rol">
+      <div class="campo"><label>Rol</label><select name="rol">{% for v, t in roles %}{% if v != 'SUPERADMIN' or user.es_superadmin %}<option value="{{ v }}" {% if u.rol == v %}selected{% endif %}>{{ t }}</option>{% endif %}{% endfor %}</select></div>
+      <label class="check"><input type="checkbox" name="puede_gestionar_usuarios" {% if u.puede_gestionar_usuarios %}checked{% endif %}> Puede gestionar usuarios</label>
+      <button class="btn btn-secundario btn-sm">Guardar rol</button>
+    </form>
+    <hr style="margin:6px 0">
+    {% if u.activo %}
+    {% if u.invitacion_pendiente %}<form method="post" action="{% url 'configuracion:gestionar_usuario' u.pk %}">{% csrf_token %}<button class="btn btn-secundario btn-sm" name="accion" value="reenviar">{% icono 'mail' 16 %} Reenviar invitación</button></form>{% endif %}
+    <form method="post" action="{% url 'configuracion:gestionar_usuario' u.pk %}" class="apilado" style="gap:10px">{% csrf_token %}
+      <p class="suave">Si lo desactivas, perderá el acceso al momento y se cerrarán sus sesiones. Su historial se conserva.</p>
+      <div class="kv"><span>Clientes asignados</span><span>{{ u.n }}</span></div>
+      {% if u.n %}<a class="med" href="{% url 'clientes:lista' %}?responsable={{ u.pk }}&seleccionar=1">Reasignar sus clientes</a>{% endif %}
+      <div class="campo"><label>Motivo</label><input type="text" name="motivo" required placeholder="Por ejemplo: ha dejado la empresa"></div>
+      <button class="btn btn-rojo" name="accion" value="desactivar">Desactivar</button>
+    </form>
+    {% else %}
+    <form method="post" action="{% url 'configuracion:gestionar_usuario' u.pk %}">{% csrf_token %}<p class="suave" style="margin-bottom:10px">Desactivado{% if u.motivo_desactivacion %}: {{ u.motivo_desactivacion }}{% endif %}.</p><button class="btn btn-primario" name="accion" value="reactivar">Reactivar acceso</button></form>
+    {% endif %}
+  </div>
+  <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cerrar</button></div>
+</dialog>
+{% endif %}{% endfor %}
+{% endblock %}

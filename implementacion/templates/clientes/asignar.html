@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Asignar responsable{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}<input type="hidden" name="ids" value="{{ ids }}">
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div><h1>Asignar responsable</h1><p class="sub">{{ clientes|length }} cliente{{ clientes|length|pluralize }} seleccionado{{ clientes|length|pluralize }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:lista' %}">Cancelar</a><button class="btn btn-primario" type="submit" {% if not clientes %}disabled{% endif %}>Asignar</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Nuevo responsable</h3>
+        <div class="fila-campos n1"><div class="campo"><label for="responsable">Responsable</label><select id="responsable" name="responsable">{% for u in usuarios %}<option value="{{ u.pk }}">{{ u }} · {{ u.get_rol_display }}</option>{% endfor %}</select></div></div>
+        <div class="opciones"><label class="check"><input type="radio" name="modo" value="asignar" checked> Asignar</label><label class="check"><input type="radio" name="modo" value="quitar"> Dejar sin responsable</label></div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Responsable actual</h2></div>
+      <div class="filas scroll">{% for c in clientes %}<div class="fila"><span class="t">{{ c.nombre }}</span><span class="suave">{{ c.responsable|default:'Sin asignar' }}</span></div>{% empty %}<p class="vacio">No hay clientes sin responsable.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Se traspasan</h2></div>
+      <div class="kv"><span>Facturas pendientes</span><span>{{ n_facturas }}</span></div>
+      <div class="kv"><span>Incidencias abiertas</span><span>{{ n_incidencias }}</span></div><hr>
+      <p class="texto-suave">El nuevo responsable recibirá un aviso con sus nuevas tareas.</p>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Historial</h2></div><p class="texto-suave">Las acciones anteriores conservan a su autor original.</p></section>
+  </div>
+</div>
+</form>
+{% endblock %}

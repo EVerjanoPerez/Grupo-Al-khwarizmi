@@ -1,0 +1,17 @@
+{% extends "acceso_base.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block formulario %}
+<form method="post" class="caja">{% csrf_token %}
+  <h2>Recuperar contraseña</h2>
+  <p class="sub">Te enviaremos un enlace a tu correo.</p>
+  {% if enviado %}
+  <div class="aviso verde">{% icono 'check' 18 %}<span>Si el correo pertenece a una cuenta activa, te llegará un enlace que caduca en 1 hora.</span></div>
+  <a class="btn btn-secundario btn-bloque" href="{% url 'usuarios:login' %}">Volver a iniciar sesión</a>
+  {% else %}
+  {% include "parciales/campo.html" with campo=form.correo %}
+  <button class="btn btn-primario btn-bloque" type="submit">Enviar enlace</button>
+  <a href="{% url 'usuarios:login' %}" class="med" style="font-weight:500">Volver a iniciar sesión</a>
+  <div class="aviso azul">{% icono 'alerta' 18 %}<span>Si el correo no pertenece a una cuenta activa no se enviará nada.</span></div>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Presupuestos{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Facturas y presupuestos</h1><p class="sub">{{ abiertos }} presupuesto{{ abiertos|pluralize }} abierto{{ abiertos|pluralize }}</p></div>
+  <div class="acciones"><a class="btn btn-primario" href="{% url 'facturacion:nuevo_presupuesto' %}">{% icono 'mas' 18 %} Nuevo presupuesto</a></div>
+</div>
+<form class="barra" method="get">
+  <div class="segmentado"><a href="{% url 'facturacion:lista' %}">Facturas</a><a class="activo" href="{% url 'facturacion:presupuestos' %}">Presupuestos</a></div>
+  <label class="campo-icono" style="width:300px;max-width:100%">{% icono 'buscar' 18 %}<input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar por cliente" aria-label="Buscar presupuestos"></label>
+  <select name="estado" data-autoenviar style="width:auto" aria-label="Estado"><option value="">Todos los estados</option>{% for v, t in estados %}<option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+</form>
+<div class="tabla-marco" style="flex:1 1 0;min-height:320px">
+  <div class="scroll"><table class="tabla">
+    <thead><tr><th>Nº</th><th>Cliente</th><th class="ocultar-movil">Enviado</th><th class="ocultar-movil">Válido hasta</th><th class="der">Importe</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for p in pagina %}
+      <tr class="enlace" data-href="{% url 'facturacion:presupuesto' p.pk %}" tabindex="0"><td style="font-weight:500">{{ p.numero_completo }}</td><td>{{ p.cliente.nombre }}</td>
+        <td class="ocultar-movil">{{ p.fecha_envio|fecha }}</td><td class="ocultar-movil">{{ p.valido_hasta|fecha }}</td><td class="der num">{{ p.total|euros:p.moneda }}</td><td>{% pill p.get_estado_display %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="vacio">No hay presupuestos.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "parciales/paginacion.html" %}
+</div>
+{% endblock %}

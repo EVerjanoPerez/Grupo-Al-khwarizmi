@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }} · Contactos{% endblock %}
+{% block contenido %}
+{% include "clientes/_cabecera_ficha.html" %}
+<div class="relleno cols-3" style="grid-auto-rows:minmax(0,1fr)">
+  {% for k in contactos %}
+  <section class="tarjeta contacto-tarjeta">
+    <div class="cab">{% avatar k.nombre 48 %}{% if k.funcion == 'FACTURACION' %}<span class="etiqueta">Facturación</span>{% else %}<span class="etiqueta" style="background:var(--gris-bg);color:var(--suave)">{{ k.get_funcion_display }}</span>{% endif %}</div>
+    <h3>{{ k.nombre }}</h3>
+    <p class="suave med">{{ k.cargo|default:k.get_funcion_display }}{% if not k.activo %} · <span class="ambar">inactivo</span>{% endif %}{% if k.anonimizado %} · anonimizado{% endif %}</p>
+    <div style="margin-top:14px">
+      <div class="kv"><span>Email</span><span>{{ k.email|default:'—' }}</span></div>
+      <div class="kv"><span>Teléfono</span><span>{{ k.telefono|default:'—' }}</span></div>
+      <div class="kv"><span>Idioma</span><span>{{ k.get_idioma_display }}</span></div>
+      <div class="kv"><span>Consiente</span><span>{{ k.canales_texto }}</span></div>
+    </div>
+    {% if not c.eliminado %}<div class="tarjeta-pie" style="margin-top:auto"><a href="{% url 'clientes:contacto' c.pk k.pk %}">Editar contacto</a></div>{% endif %}
+  </section>
+  {% endfor %}
+  {% if not c.eliminado %}
+  <a class="tarjeta-discontinua" href="{% url 'clientes:contacto_nuevo' c.pk %}">
+    <span class="azul">{% icono 'mas' 28 %}</span>
+    <b style="font-weight:500;font-size:15px">Añadir contacto</b>
+    <small class="suave">Nombre, email, teléfono, idioma y consentimientos</small>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

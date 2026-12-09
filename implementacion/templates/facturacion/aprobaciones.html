@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titulo %}Aprobaciones{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Aprobaciones</h1><p class="sub">{% if user.es_admin %}Operaciones sensibles que esperan tu decisión{% else %}El estado de las solicitudes que has hecho{% endif %}</p></div>
+  <div class="segmentado"><a class="activo" href="{% url 'facturacion:aprobaciones' %}">Pendientes · {{ pendientes|length }}</a><a href="{% url 'facturacion:resueltas' %}">Resueltas</a></div>
+</div>
+<div class="relleno cols-420">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Solicitudes</h2><span class="extra azul">{{ pendientes|length }} pendiente{{ pendientes|length|pluralize }}</span></div>
+    <div class="lista-tarjetas scroll">
+      {% for s in pendientes %}
+      <a class="tarjeta-mini {% if sel and s.pk == sel.pk %}sel{% endif %}" href="?id={{ s.pk }}">
+        <div class="arriba"><span>{{ s.get_tipo_display }}</span><span class="tenue">{{ s.solicitante.nombre_corto }} · {{ s.fecha_solicitud|hace }}</span></div>
+        <div class="medio"><b>{{ s.cliente.nombre|default:'—' }}</b><span class="serif">{{ s.valor_texto }}</span></div>
+        {% if s.requiere_superadmin %}<div class="ambar peq" style="margin-top:6px">{% icono 'candado' 14 %} Solo superadministración</div>{% endif %}
+        {% if s.asignado %}<div class="azul peq" style="margin-top:6px">Asignada a {{ s.asignado }}</div>{% endif %}
+      </a>
+      {% empty %}<p class="vacio">{% icono 'check' 24 'verde' %}<br>No hay solicitudes pendientes.</p>{% endfor %}
+      {% if otras %}<p class="suave peq" style="margin-top:8px">Asignadas a otras personas</p>{% for s in otras %}<a class="tarjeta-mini {% if sel and s.pk == sel.pk %}sel{% endif %}" href="?id={{ s.pk }}" style="opacity:.75"><div class="arriba"><span>{{ s.get_tipo_display }}</span><span>{{ s.asignado }}</span></div><div class="medio"><b>{{ s.cliente.nombre|default:'—' }}</b><span class="serif">{{ s.valor_texto }}</span></div></a>{% endfor %}{% endif %}
+    </div>
+  </section>
+  <section class="tarjeta formulario">
+    {% if sel %}
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="etiqueta">{{ sel.get_tipo_display }}</span><span class="tenue peq">Solicitud {{ sel.codigo }} · {{ sel.fecha_solicitud|fecha }} {{ sel.fecha_solicitud|hora }}</span></div>
+    <h2 class="serif" style="font-size:26px;margin:18px 0 22px">{{ sel.titulo }} {% if sel.estado != 'PENDIENTE' %}{% pill sel.get_estado_display %}{% endif %}</h2>
+    <div class="cols-2" style="display:grid;gap:20px 24px">
+      <div><small class="suave">Solicitado por</small><div style="font-weight:500;font-size:15px">{{ sel.solicitante }}</div></div>
+      <div><small class="suave">Cliente</small><div style="font-weight:500;font-size:15px">{% if sel.cliente %}<a href="{% url 'clientes:ficha' sel.cliente.pk %}">{{ sel.cliente.nombre }}</a>{% else %}—{% endif %}</div></div>
+      {% if sel.tipo == 'EXCEPCION_COMERCIAL' %}
+        <div><small class="suave">Cuota actual</small><div class="serif" style="font-size:22px">{{ sel.datos.cuota|euros }}</div></div>
+        <div><small class="suave">Cuota con la condición</small><div class="serif" style="font-size:22px">{{ sel.datos.cuota_nueva|euros }}</div></div>
+        <div><small class="suave">Hasta</small><div style="font-weight:500">{{ sel.datos.hasta }}</div></div>
+      {% elif sel.tipo == 'CAMBIO_RANGO' %}
+        <div><small class="suave">Cuota actual</small><div class="serif" style="font-size:22px">{{ sel.datos.cuota_anterior|euros }}</div></div>
+        <div><small class="suave">Nueva cuota</small><div class="serif" style="font-size:22px">{{ sel.datos.cuota_nueva|euros }}</div></div>
+        <div><small class="suave">Fecha de efecto</small><div style="font-weight:500">{{ sel.revision.fecha_efecto|fecha }}</div></div>
+        <div><small class="suave">Facturación anual</small><div style="font-weight:500">{{ sel.revision.facturacion_anual|euros0 }} · {{ sel.revision.fuente_dato }}</div></div>
+      {% elif sel.factura %}
+        <div><small class="suave">Factura</small><div style="font-weight:500"><a href="{% url 'facturacion:detalle' sel.factura.pk %}?ver=1">{{ sel.factura.numero_completo }}</a></div></div>
+        <div><small class="suave">Importe</small><div class="serif" style="font-size:22px">{{ sel.importe|euros:sel.factura.moneda }}</div></div>
+      {% elif sel.importe is not None %}
+        <div><small class="suave">Importe</small><div class="serif" style="font-size:22px">{{ sel.importe|euros }}</div></div>
+      {% endif %}
+    </div>
+    <p style="font-weight:600;margin:24px 0 8px">Motivo</p>
+    <p class="suave">{{ sel.motivo }}</p>
+    {% if sel.tipo == 'EXCEPCION_COMERCIAL' and sel.datos.impacto %}<div class="aviso azul" style="margin-top:16px">{% icono 'alerta' 18 %}<span>Impacto estimado: {{ sel.datos.impacto|euros }} en {{ sel.datos.meses }} factura{{ sel.datos.meses|pluralize }}.</span></div>{% endif %}
+    {% if sel.nota_reasignacion %}<p class="texto-suave" style="margin-top:12px">Nota al reasignar: {{ sel.nota_reasignacion }}</p>{% endif %}
+    {% if sel.estado != 'PENDIENTE' %}
+      <div class="aviso {% if sel.estado == 'APROBADA' %}verde{% else %}rojo{% endif %}" style="margin-top:16px"><span>{{ sel.get_estado_display }} por {{ sel.aprobador }} el {{ sel.fecha_resolucion|fecha }}{% if sel.comentario_resolucion %}: «{{ sel.comentario_resolucion }}»{% endif %}</span></div>
+    {% elif puede %}
+    <form method="post" action="{% url 'facturacion:resolver' sel.pk %}" style="display:flex;flex-direction:column;flex:1;margin-top:18px">{% csrf_token %}
+      <div class="campo"><label for="comentario">Comentario para el solicitante</label><textarea id="comentario" name="comentario" rows="3" placeholder="Obligatorio si la rechazas"></textarea></div>
+      <div class="tarjeta-pie" style="margin:auto -28px -28px;padding:16px 28px">
+        <button class="btn-enlace" type="button" data-abrir="dialogo-suplente" style="font-size:14px">Pasar a un suplente</button>
+        <span class="acciones"><button class="btn btn-peligro" name="decision" value="rechazar">Rechazar</button><button class="btn btn-primario" name="decision" value="aprobar">{% icono 'check' 18 %} Aprobar</button></span>
+      </div>
+    </form>
+    {% else %}
+      <div class="aviso ambar" style="margin-top:18px">{% icono 'candado' 18 %}<span>{{ motivo_no }}{% if not user.es_admin %} Te avisaremos cuando se resuelva.{% endif %}</span></div>
+      {% if user.es_admin and sel.estado == 'PENDIENTE' %}<div class="tarjeta-pie" style="margin:auto -28px -28px;padding:16px 28px"><button class="btn-enlace" type="button" data-abrir="dialogo-suplente" style="font-size:14px">Pasar a un suplente</button></div>{% endif %}
+    {% endif %}
+    {% else %}
+    <div class="vacio" style="margin:auto">Elige una solicitud de la lista.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block capa %}
+{% if sel %}
+<dialog class="modal" id="dialogo-suplente">
+  <form method="post" action="{% url 'facturacion:suplente' sel.pk %}">{% csrf_token %}
+    <div class="modal-cuerpo"><h2>Pasar a un suplente</h2>
+      <p class="suave">La solicitud se moverá a la bandeja del suplente y se le avisará. Queda registrado.</p>
+      <div class="campo"><label for="suplente">Suplente</label><select id="suplente" name="suplente">{% for u in suplentes %}<option value="{{ u.pk }}">{{ u }} · {{ u.get_rol_display }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="nota">Nota</label><input id="nota" type="text" name="nota" placeholder="Por ejemplo: estoy fuera hasta el lunes"></div>
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">Pasar solicitud</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

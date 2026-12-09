@@ -1,0 +1,4 @@
+<div class="tabla-pie">
+  <span>{% if pagina.paginator.count %}{{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}{% else %}Sin resultados{% endif %}{% if pie_extra %} · {{ pie_extra }}{% endif %}</span>
+  <span class="paginas">{% if pagina.has_previous %}<a href="{% con_param pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}{% if pagina.has_next %}<a href="{% con_param pagina=pagina.next_page_number %}">Siguiente</a>{% endif %}</span>
+</div>

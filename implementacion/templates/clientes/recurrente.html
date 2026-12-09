@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Activar facturación recurrente{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:ficha' c.pk %}">{{ c.nombre }}</a></div><h1>Activar facturación recurrente</h1><p class="sub">{{ c.nombre }} · {{ c.nif }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:ficha' c.pk %}">{% if ya %}Volver{% else %}Ahora no{% endif %}</a>
+    <button class="btn btn-secundario" type="submit" name="calcular" value="1">Recalcular</button>
+    <button class="btn btn-primario" type="submit" name="confirmar" value="1" {% if p.faltan or ya %}disabled{% endif %}>Activar</button></div>
+</div>
+{% if ya %}<div class="aviso azul" style="margin-bottom:16px">{% icono 'alerta' 18 %}<span>Este cliente ya tiene una suscripción {{ ya.get_estado_display|lower }} desde el {{ ya.fecha_inicio|fecha }}.</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      {% include "parciales/errores_form.html" %}
+      <div class="form-seccion"><h3>Suscripción</h3>
+        <div class="fila-campos">{% include "parciales/campo.html" with campo=form.fecha_inicio %}{% include "parciales/campo.html" with campo=form.plan %}</div>
+        <div class="fila-campos"><div class="campo"><label>Cuota según su rango ({{ c.tarifa_rango }})</label><input type="text" readonly value="{{ p.cuota|euros }}"></div>{% include "parciales/campo.html" with campo=form.dia_vencimiento %}</div>
+        <p class="texto-suave peq">El vencimiento habitual es el día {{ dia_defecto }}. Otro día necesita aprobación.</p>
+      </div>
+      <div class="form-seccion"><h3>Primer mes</h3>{% include "parciales/campo.html" with campo=form.no_prorratear %}</div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Calendario de facturas</h2></div>
+      <div class="filas">{% for cuando, que, importe in p.calendario %}<div class="fila"><span><span class="t">{{ cuando }}</span><span class="s">{{ que }}</span></span><span class="importe">{{ importe|euros }}</span></div>{% endfor %}</div>
+      <p class="texto-suave peq" style="margin-top:10px">Regla de prorrateo: cuota × días desde el alta (incluido) hasta fin de mes ÷ días naturales del mes.</p>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Resumen</h2></div>
+      <div class="kv"><span>Rango</span><span>{{ c.tarifa_rango }} · {{ c.tarifa_rango.descripcion }}</span></div>
+      <div class="kv"><span>Cuota mensual</span><span class="serif">{{ p.cuota|euros }}</span></div><hr>
+      {% with primera=p.calendario.0 %}<div class="kv"><span>Primera factura</span><span class="serif">{{ primera.2|euros }}</span></div><p class="texto-suave peq">{{ primera.1 }}. Se emitirá en su fecha y se enviará por email.</p>{% endwith %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Comprobaciones</h2></div>
+      {% for f in p.faltan %}<div class="falta">{% icono 'aviso' 18 %} Falta: {{ f }}</div>{% empty %}<div class="ok">{% icono 'check' 18 %} Datos fiscales completos</div><div class="ok">{% icono 'check' 18 %} Contacto de facturación válido</div>{% endfor %}
+      {% if c.responsable %}<div class="ok">{% icono 'check' 18 %} Responsable: {{ c.responsable }}</div>{% else %}<div class="falta">{% icono 'aviso' 18 %} Sin responsable asignado</div>{% endif %}
+      {% if p.faltan %}<a class="btn btn-secundario btn-sm" style="margin-top:12px" href="{% url 'clientes:editar' c.pk %}">Completar datos</a>{% endif %}
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

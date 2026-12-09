@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Informes{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Informes</h1><p class="sub">Cuadro de mando · {{ k.inicio|fecha }} – {{ k.fin|fecha }} · importes en {{ moneda_base }}</p></div>
+  <div class="acciones">
+    <div class="segmentado">{% for v, t in periodos %}<a href="?periodo={{ v }}" class="{% if v == periodo %}activo{% endif %}">{{ t }}</a>{% endfor %}</div>
+    <button class="btn btn-secundario" type="button" data-abrir="dialogo-exportar">{% icono 'descarga' 18 %} Exportar</button>
+  </div>
+</div>
+<div class="kpis">
+  <a class="tarjeta kpi" href="{{ enlaces.facturado }}"><div class="cab"><span>Facturado</span><span>Ver</span></div><span class="serif">{{ k.facturado|euros0 }}</span><small>{% if k.variacion is not None %}{% if k.variacion >= 0 %}+{% endif %}{{ k.variacion|pct }} respecto al periodo anterior{% else %}{{ k.n_emitidas }} facturas emitidas{% endif %}</small></a>
+  <a class="tarjeta kpi" href="{{ enlaces.cobrado }}"><div class="cab"><span>Cobrado</span><span>Ver</span></div><span class="serif">{{ k.cobrado|euros0 }}</span><small>{{ k.pct_cobrado|pct }} de lo facturado</small></a>
+  <a class="tarjeta kpi" href="{{ enlaces.pendiente }}"><div class="cab"><span>Pendiente</span><span>Ver</span></div><span class="serif">{{ k.pendiente|euros0 }}</span><small>{{ k.n_pendientes }} factura{{ k.n_pendientes|pluralize }}</small></a>
+  <a class="tarjeta kpi" href="{{ enlaces.vencido }}"><div class="cab"><span>Vencido</span><span>Ver</span></div><span class="serif">{{ k.vencido|euros0 }}</span><small>{{ k.n_vencidas }} factura{{ k.n_vencidas|pluralize }}</small></a>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Facturado por mes</h2><span class="extra suave">Puntuales este periodo: {{ k.puntuales|euros0 }}{% if k.tiempo_medio_cobro is not None %} · tiempo medio de cobro: {{ k.tiempo_medio_cobro }} días{% endif %}</span></div>
+    <div class="grafico" role="img" aria-label="Gráfico de barras de lo facturado en los últimos seis meses">
+      <div class="eje"><span>máx.</span><span>½</span><span>0</span></div>
+      <div class="barras">
+        {% for m in serie %}<a class="barra {% if m.actual %}actual{% endif %}" href="{% url 'facturacion:lista' %}?desde={{ m.inicio|date:'Y-m-d' }}" title="{{ m.mes }}: {{ m.valor|euros }}">
+          <span class="valor">{{ m.valor|euros0 }}</span><i style="height:{{ m.pct|floatformat:'0' }}%"></i><span class="mes">{{ m.mes }}</span></a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Previsión para {{ prevision.mes }}</h2></div>
+      <div class="cifra"><span class="serif">{{ prevision.total|euros0 }}</span><small>{{ prevision.activas }} suscripci{{ prevision.activas|pluralize:'ón,ones' }} activa{{ prevision.activas|pluralize }} · {{ prevision.pausadas }} pausada{{ prevision.pausadas|pluralize }}</small></div>
+      <div class="kv"><span>Recurrente esperado este mes</span><span class="serif">{{ prevision.recurrente_mes|euros0 }}</span></div>
+    </section>
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Paquete para la gestoría</h2></div>
+      <p class="texto-suave">Facturas, rectificativas, cobros y PDF del periodo en un solo archivo.</p>
+      <a class="btn btn-claro btn-bloque" href="{% url 'informes:paquete' %}">{% icono 'descarga' 18 %} Preparar paquete</a>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Clientes con más deuda</h2></div>
+      <div class="filas scroll">
+        {% for c, deuda in deudores %}<a class="fila" href="{% url 'clientes:ficha' c.pk %}"><span class="t">{{ c.nombre }}</span><span class="importe">{{ deuda|euros:c.moneda }}</span></a>{% empty %}<p class="vacio">Nadie debe nada.</p>{% endfor %}
+        {% if mios %}<p class="suave peq" style="margin-top:12px;border:0">Tus exportaciones</p>
+        {% for i in mios %}<div class="fila"><span><span class="t">{{ i.nombre }}</span><span class="s">{{ i.formato }} · {{ i.fecha_generacion|hace }}</span></span>{% if i.estado == 'LISTO' and i.archivo %}<a href="{% descarga 'informe' i.pk %}" class="btn-enlace">{% icono 'descarga' 16 %} Descargar</a>{% else %}{% pill i.get_estado_display %}{% endif %}</div>{% endfor %}{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="modal" id="dialogo-exportar">
+  <form method="post" action="{% url 'informes:exportar' %}">{% csrf_token %}
+    <div class="modal-cuerpo"><h2>Exportar informe</h2>
+      <div class="campo"><label for="informe">Informe</label><select id="informe" name="informe">{% for v, t in informes.items %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></div>
+      <div class="opciones"><label class="check"><input type="radio" name="formato" value="CSV" checked> CSV</label><label class="check"><input type="radio" name="formato" value="PDF"> PDF</label></div>
+      <p class="texto-suave">Solo se incluyen los datos que tienes permiso para ver. La exportación queda registrada y se genera en segundo plano.</p>
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">{% icono 'descarga' 18 %} Exportar</button></div>
+  </form>
+</dialog>
+{% endblock %}

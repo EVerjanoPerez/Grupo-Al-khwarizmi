@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Pausar suscripción{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:ficha' c.pk %}">{{ c.nombre }}</a></div><h1>Pausar suscripción</h1><p class="sub">{{ c.nombre }} · {{ s.plan }} · {{ s.cuota_actual|euros }} al mes</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:ficha' c.pk %}">Cancelar</a><button class="btn btn-primario" type="submit">Pausar suscripción</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      {% include "parciales/errores_form.html" %}
+      <div class="form-seccion"><h3>Pausa</h3>
+        <div class="fila-campos">{% include "parciales/campo.html" with campo=form.desde %}{% include "parciales/campo.html" with campo=form.reactivar %}</div>
+        <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.motivo %}</div>
+      </div>
+      <div class="form-seccion"><h3>Aviso</h3>{% include "parciales/campo.html" with campo=form.aviso %}</div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Facturas que no se emitirán</h2></div>
+      <div class="filas">{% for m in meses %}<div class="fila"><span><span class="t">{{ m|date:"F Y"|capfirst }}</span><span class="s">Mensualidad {{ s.plan }}</span></span><span class="importe">{{ s.cuota_actual|euros }}</span></div>
+      {% empty %}<p class="vacio">Elige las fechas para ver qué meses no se facturan.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Durante la pausa</h2></div>
+      <div class="ok">{% icono 'check' 18 %} No se generan mensualidades</div>
+      <div class="ok">{% icono 'check' 18 %} Las facturas anteriores siguen su curso</div>
+      <div class="ok">{% icono 'check' 18 %} Se avisará para reactivarla</div><hr>
+      <div class="kv"><span>Sigue pendiente</span><span class="serif">{{ saldo.pendiente|euros:c.moneda }}</span></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Pausas anteriores</h2></div>
+      {% for p in pausas %}<div class="fila"><span><span class="t">{{ p.valor_nuevo }}</span><span class="s">{{ p.fecha_hora|fecha }} · {{ p.usuario|default:'Sistema' }}</span></span></div>
+      {% empty %}<p class="texto-suave">Este cliente no ha pausado nunca su suscripción.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Notificaciones</h1><p class="sub">{{ sin_leer }} sin leer</p></div>
+  <div class="acciones">
+    <form method="post">{% csrf_token %}<button class="btn btn-secundario" name="accion" value="leer_todas">{% icono 'check' 18 %} Marcar todas como leídas</button></form>
+    <a class="btn btn-secundario" href="{% url 'usuarios:cuenta' %}">{% icono 'campana' 18 %} Preferencias de avisos</a>
+  </div>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta sin-pad">
+    <div style="padding:20px 24px">
+      <div class="segmentado">
+        <a href="?ver=todas" class="{% if filtro == 'todas' %}activo{% endif %}">Todas</a>
+        <a href="?ver=sin_leer" class="{% if filtro == 'sin_leer' %}activo{% endif %}">Sin leer</a>
+        <a href="?ver=menciones" class="{% if filtro == 'menciones' %}activo{% endif %}">Menciones</a>
+      </div>
+    </div>
+    <div class="scroll">
+      {% for n in notis %}
+      <div class="noti {% if n.estado != 'NO_LEIDA' %}leida{% endif %}">
+        {% if n.estado == 'NO_LEIDA' %}<span class="punto" aria-label="Sin leer"></span>{% else %}<span class="sin-punto"></span>{% endif %}
+        <a class="textos" href="{% url 'usuarios:abrir_notificacion' n.pk %}" style="color:inherit;text-decoration:none">
+          <b>{{ n.mensaje }}</b>
+          <small>{{ n.fecha_creacion|hace }} · {{ n.get_categoria_display|lower }}{% if n.detalle %} · {{ n.detalle }}{% endif %}</small>
+        </a>
+        {% if n.prioridad == 'ALTA' %}{% pill 'Alta' %}{% endif %}
+        {% if n.estado == 'ATENDIDA' %}{% pill 'Atendida' %}{% else %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}"><button class="btn-enlace" name="accion" value="atendida" title="Marcar como atendida">Atendida</button></form>{% endif %}
+        <a href="{% url 'usuarios:abrir_notificacion' n.pk %}" class="tenue" aria-label="Abrir">{% icono 'derecha' 18 %}</a>
+      </div>
+      {% empty %}<p class="vacio">No hay notificaciones con estos filtros.</p>{% endfor %}
+    </div>
+  </section>
+  <div class="columna">
+    <form class="tarjeta" method="get">
+      <div class="titulo-tarjeta"><h2>Mostrar</h2></div>
+      <input type="hidden" name="ver" value="{{ filtro }}">
+      {% for c, t in categorias %}<label class="check" style="padding:6px 0"><input type="checkbox" name="cat" value="{{ c }}" {% if c in marcadas %}checked{% endif %}> {{ t }}</label>{% endfor %}
+      <button class="btn btn-secundario btn-sm" style="margin-top:14px" type="submit">Aplicar</button>
+    </form>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Leída y atendida</h2></div>
+      <p class="texto-suave">«Leída» significa que la has visto. «Atendida» significa que ya has hecho lo que pedía. Son estados distintos.</p>
+      <p class="texto-suave">Eliges por dónde te llega cada aviso en tus preferencias.</p>
+      <a class="btn btn-secundario btn-bloque" href="{% url 'usuarios:cuenta' %}">Abrir preferencias</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Editar {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" novalidate>{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:ficha' c.pk %}">{{ c.nombre }}</a></div><h1>Editar cliente</h1><p class="sub">{{ c.razon_social }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:ficha' c.pk %}">Cancelar</a><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <section class="tarjeta formulario">
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Datos fiscales</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.razon_social %}{% include "parciales/campo.html" with campo=form.nif %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.nombre_comercial %}</div>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.direccion_fiscal %}{% include "parciales/campo.html" with campo=form.codigo_postal %}{% include "parciales/campo.html" with campo=form.ciudad %}</div>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.provincia %}{% include "parciales/campo.html" with campo=form.pais %}{% include "parciales/campo.html" with campo=form.moneda %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.sector %}{% include "parciales/campo.html" with campo=form.tarifa_rango %}</div>
+    </div>
+    <div class="form-seccion"><h3>Organización</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.responsable %}{% include "parciales/campo.html" with campo=form.etiquetas %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.idioma %}<div class="campo" style="justify-content:flex-end">{% include "parciales/campo.html" with campo=form.bloqueado %}</div></div>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Cambios</h2></div>
+      <p class="texto-suave">Cada cambio queda registrado en la auditoría con su autor y fecha.</p>
+      <p class="texto-suave">El rango solo cambia con la revisión anual.</p>
+      <a href="{% url 'clientes:revision' %}?cliente={{ c.pk }}" class="med">Abrir revisión de rango</a>
+      <p class="texto-suave" style="margin-top:12px">Los contactos se editan en la pestaña <a href="{% url 'clientes:contactos' c.pk %}">Contactos</a>.</p>
+    </section>
+    {% if user.es_admin %}
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Zona de administración</h2></div>
+      <p class="texto-suave">Eliminar oculta el cliente de los listados. Sus facturas se conservan.</p>
+      <button class="btn btn-peligro btn-bloque" type="button" data-abrir="dialogo-eliminar">Eliminar cliente</button>
+    </section>
+    {% endif %}
+  </div>
+</div>
+</form>
+{% endblock %}
+{% block capa %}
+<dialog class="modal" id="dialogo-eliminar">
+  <form method="post" action="{% url 'clientes:eliminar' c.pk %}">{% csrf_token %}
+    <div class="modal-cuerpo">
+      <h2>Eliminar cliente</h2>
+      <p class="suave">{{ c.nombre }} dejará de aparecer en los listados. Sus datos y sus {{ n_facturas }} facturas se conservan lo que exige la ley.</p>
+      {% if suscripcion_viva %}<div class="falta">{% icono 'aviso' 18 %} Tiene una suscripción activa</div><a href="{% url 'clientes:baja' c.pk %}" class="med">Tramitar antes la baja</a>{% endif %}
+      <div class="campo"><label for="motivo-eliminar">Motivo</label><input id="motivo-eliminar" type="text" name="motivo" required placeholder="Escribe el motivo"></div>
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-rojo" type="submit" {% if suscripcion_viva %}disabled{% endif %}>Eliminar</button></div>
+  </form>
+</dialog>
+{% endblock %}

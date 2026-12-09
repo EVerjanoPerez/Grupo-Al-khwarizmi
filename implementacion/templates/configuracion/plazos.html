@@ -1,0 +1,29 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Plazos y recordatorios{% endblock %}
+{% block h1 %}Plazos y recordatorios{% endblock %}{% block sub %}Cuándo vencen las facturas y cuándo se recuerda{% endblock %}
+{% block acciones %}{% if user.es_superadmin %}<button class="btn btn-primario" form="form-plazos" name="accion" value="plazos">Guardar cambios</button>{% endif %}{% endblock %}
+{% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
+{% block ajustes %}
+<div class="relleno-libre" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="columna">
+  <form class="tarjeta formulario" method="post" id="form-plazos" style="flex:0 0 auto">{% csrf_token %}
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Pagos</h3><div class="fila-campos">{% include "parciales/campo.html" with campo=form.plazo_pago_defecto %}{% include "parciales/campo.html" with campo=form.hora_envios %}</div></div>
+    <div class="form-seccion"><h3>Recordatorios amistosos</h3>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.dia_primer_recordatorio %}{% include "parciales/campo.html" with campo=form.dia_segundo_recordatorio %}{% include "parciales/campo.html" with campo=form.dias_entre_recordatorios %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.recordatorios_whatsapp %}{% include "parciales/campo.html" with campo=form.mes_revision_anual %}</div>
+      <p class="texto-suave peq">El vencimiento pactado de cada cliente prevalece sobre el general. Un usuario no puede desactivar los recordatorios de sus clientes: solo pausar un caso concreto con una disputa o incidencia.</p>
+    </div>
+  </form>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Así queda una factura que vence el día {{ form.instance.plazo_pago_defecto }}</h2></div>
+    <div class="filas">{% for dia, etiqueta, tipo in ejemplo %}<div class="fila"><span class="t">{{ dia|fecha_larga }}</span><span class="suave">{{ etiqueta }}{% if forloop.counter == 2 %} · recordatorio amistoso{% endif %}</span></div>{% endfor %}
+      <div class="fila"><span class="t">…</span><span class="suave">cada {{ form.instance.dias_entre_recordatorios }} días hasta que pague o intervenga una persona</span></div></div>
+  </section>
+  </div>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Calendario laboral</h2></div>
+    <div class="filas scroll">{% for f in festivos %}<div class="fila"><span><span class="t">{{ f.fecha|fecha }}</span><span class="s">{{ f.descripcion }}</span></span>{% if user.es_superadmin %}<form method="post">{% csrf_token %}<input type="hidden" name="fecha" value="{{ f.fecha|date:'Y-m-d' }}"><button class="boton-icono" name="accion" value="quitar_festivo" aria-label="Quitar">{% icono 'cruz' 14 %}</button></form>{% endif %}</div>{% empty %}<p class="vacio">Sin festivos.</p>{% endfor %}</div>
+    {% if user.es_superadmin %}<form method="post" class="apilado" style="gap:8px;margin-top:12px">{% csrf_token %}{{ festivo.fecha }}{{ festivo.descripcion }}<button class="btn btn-secundario btn-sm" name="accion" value="festivo">Añadir festivo</button></form>{% endif %}
+    <p class="texto-suave peq" style="margin-top:10px">Si un envío o un vencimiento cae en festivo o fin de semana pasa al siguiente día laborable.</p>
+  </section>
+</div>
+{% endblock %}

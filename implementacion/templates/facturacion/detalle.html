@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titulo %}{{ f.numero_completo }}{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div>
+    <div class="miga"><a href="{% url 'facturacion:lista' %}">Facturas</a></div>
+    <h1>{{ f.numero_completo }} {% pill f.estado_visible %}</h1>
+    <p class="sub">{{ f.cliente.nombre }} · {{ f.get_tipo_display|lower }}{% if f.fecha_emision %} · emitida el {{ f.fecha_emision|fecha }}{% endif %}{% if f.fecha_vencimiento %} · {% if f.estado == 'VENCIDA' %}venció{% else %}vence{% endif %} el {{ f.fecha_vencimiento|fecha }}{% endif %}</p>
+  </div>
+  <div class="acciones">
+    {% if f.numero %}<a class="btn btn-secundario" href="{% descarga 'factura' f.pk %}">{% icono 'descarga' 18 %} Descargar PDF</a>{% else %}<a class="btn btn-secundario" href="{% url 'facturacion:pdf' f.pk %}">Vista previa</a>{% endif %}
+    {% if f.estado_actual.cobrable and f.importe_total > 0 %}<a class="btn btn-primario" href="{% url 'cobros:registrar' %}?factura={{ f.pk }}">Registrar pago</a>{% endif %}
+    {% if f.estado_actual.editable %}<a class="btn btn-primario" href="{% url 'facturacion:editar' f.pk %}">Editar borrador</a>{% endif %}
+  </div>
+</div>
+{% if f.estado == 'PENDIENTE_APROBACION' %}<div class="aviso azul" style="margin-bottom:16px">{% icono 'reloj' 18 %}<span>Esperando aprobación. {% for s in solicitudes %}{% if s.estado == 'PENDIENTE' %}{{ s.motivo }} <a href="{% url 'facturacion:aprobaciones' %}?id={{ s.pk }}">Ver solicitud {{ s.codigo }}</a>{% endif %}{% endfor %}</span></div>{% endif %}
+{% for s in solicitudes %}{% if s.estado == 'RECHAZADA' and f.estado == 'BORRADOR' %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'cruz' 18 %}<span>{{ s.aprobador }} rechazó la solicitud: «{{ s.comentario_resolucion }}»</span></div>{% endif %}{% endfor %}
+{% if disputa %}<div class="aviso azul" style="margin-bottom:16px">{% icono 'alerta' 18 %}<span>En disputa: sin recordatorios{% if disputa.fecha_revision %} hasta el {{ disputa.fecha_revision|fecha }}{% endif %}. <a href="{% url 'cobros:incidencia' disputa.pk %}">Ver incidencia</a></span></div>{% endif %}
+{% if f.diferencia_pendiente %}<div class="aviso ambar" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>Se ha recibido {{ f.cobrado|euros:f.moneda }} de {{ f.importe_total|euros:f.moneda }}: la diferencia está pendiente de revisión.</span></div>{% endif %}
+<div class="relleno cols-740">
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Detalle</h2><span class="serif" style="font-size:30px">{{ f.importe_total|euros:f.moneda }}</span></div>
+      <div class="tabla-marco" style="background:none"><table class="tabla compacta">
+        <thead><tr><th>Concepto</th><th class="der">Cantidad</th><th class="der">Precio</th><th class="der">IVA</th><th class="der">Total</th></tr></thead>
+        <tbody>{% for l in lineas %}<tr><td>{{ l.concepto }}{% if l.porcentaje_descuento %} <span class="suave peq">(−{{ l.porcentaje_descuento|numcorto }} %)</span>{% endif %}</td><td class="der">{{ l.cantidad|numcorto }}</td><td class="der">{{ l.precio_unitario|euros:f.moneda }}</td><td class="der">{{ l.porcentaje_impuesto|numcorto }} %</td><td class="der num">{{ l.base|euros:f.moneda }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="totales">
+        <div class="kv"><span>Base imponible</span><span class="serif">{{ t.base|euros:f.moneda }}</span></div>
+        {% for tasa, base, cuota in t.desglose %}<div class="kv"><span>IVA {{ tasa|numcorto }} %</span><span class="serif">{{ cuota|euros:f.moneda }}</span></div>{% endfor %}
+        <div class="kv total"><span>Total</span><span class="serif" style="font-size:24px">{{ t.total|euros:f.moneda }}</span></div>
+        {% if f.cobrado %}<div class="kv"><span>Cobrado</span><span class="serif">{{ f.cobrado|euros:f.moneda }}</span></div>{% endif %}
+      </div>
+      {% if f.factura_original %}<p class="texto-suave" style="margin-top:12px">Rectifica a <a href="{% url 'facturacion:detalle' f.factura_original.pk %}">{{ f.factura_original.numero_completo }}</a> · {{ f.motivo }}</p>{% endif %}
+      {% for r in rectificativas %}<p class="texto-suave" style="margin-top:8px">Rectificada por <a href="{% url 'facturacion:detalle' r.pk %}?ver=1">{{ r.numero_completo }}</a> ({{ r.importe_total|euros:r.moneda }}, {{ r.get_estado_display|lower }})</p>{% endfor %}
+      {% if f.motivo and not f.factura_original %}<p class="texto-suave" style="margin-top:8px">Motivo: {{ f.motivo }}</p>{% endif %}
+    </section>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Historial de envíos y pagos</h2></div>
+      <div class="filas scroll">
+        {% for cuando, titulo, sub, ok in historial %}
+        <div class="fila"><span><span class="t {% if not ok %}rojo{% endif %}">{{ titulo }}</span><span class="s">{{ sub }}</span></span><span class="tenue peq">{{ cuando|fecha_corta }} {{ cuando|hora }}</span></div>
+        {% empty %}<p class="vacio">Todavía no hay envíos ni pagos.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Acciones</h2></div>
+      <div class="apilado" style="gap:10px">
+      {% if f.estado_actual.editable %}
+        <form method="post" action="{% url 'facturacion:emitir' f.pk %}">{% csrf_token %}<button class="btn btn-primario btn-bloque">Emitir factura</button></form>
+        <form method="post" action="{% url 'facturacion:borrar' f.pk %}" data-confirmar="¿Seguro que quieres borrar este borrador? Quedará registrado.">{% csrf_token %}<button class="btn btn-peligro btn-bloque">{% icono 'papelera' 18 %} Borrar borrador</button></form>
+      {% endif %}
+      {% if f.numero %}
+        <form method="post" action="{% url 'facturacion:reenviar' f.pk %}">{% csrf_token %}<button class="btn btn-secundario btn-bloque">{% icono 'mail' 18 %} Reenviar al cliente</button></form>
+      {% endif %}
+      {% if f.estado_actual.cobrable and not disputa and f.importe_total > 0 %}<a class="btn btn-secundario btn-bloque" href="{% url 'cobros:disputa' f.pk %}">Poner en disputa</a>{% endif %}
+      {% if user.es_admin and f.estado_actual.rectificable and f.tipo != 'RECTIFICATIVA' %}<a class="btn btn-secundario btn-bloque" href="{% url 'facturacion:rectificar' f.pk %}">Rectificar</a>{% endif %}
+      {% if user.es_admin and f.estado_actual.anulable %}<a class="btn btn-peligro btn-bloque" href="{% url 'facturacion:anular' f.pk %}">Anular o declarar incobrable</a>{% endif %}
+      {% if not f.estado_actual.editable and not f.numero and f.estado != 'PENDIENTE_APROBACION' %}<p class="texto-suave">No hay acciones disponibles.</p>{% endif %}
+      </div>
+    </section>
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Cliente</h2></div>
+      <div class="kv"><span>Cliente</span><span>{{ f.cliente.nombre }}</span></div>
+      <div class="kv"><span>Responsable</span><span>{{ f.cliente.responsable|default:'—' }}</span></div>
+      <div class="kv"><span>Deuda total</span><span class="serif">{{ f.cliente.deuda|euros:f.moneda }}</span></div>
+      {% if f.centro_coste %}<div class="kv"><span>Centro de coste</span><span>{{ f.centro_coste }}</span></div>{% endif %}
+      <a href="{% url 'clientes:ficha' f.cliente.pk %}" class="med" style="margin-top:8px">Abrir ficha del cliente</a>
+    </section>
+    <section class="tarjeta" style="flex:1 0 auto">
+      <div class="titulo-tarjeta"><h2>Comentarios</h2><a href="#adjuntos" data-abrir="dialogo-adjuntos">Adjuntos · {{ adjuntos|length }}</a></div>
+      {% url 'usuarios:comentar' 'factura' f.pk as accion %}
+      {% include "parciales/comentarios.html" with accion=accion %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="modal" id="dialogo-adjuntos">
+  <div class="modal-cuerpo"><h2>Documentos adjuntos</h2>
+    {% url 'usuarios:adjuntar' 'factura' f.pk as accion_adjunto %}
+    {% include "parciales/adjuntos.html" with accion_adjunto=accion_adjunto %}
+  </div>
+  <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cerrar</button></div>
+</dialog>
+{% endblock %}

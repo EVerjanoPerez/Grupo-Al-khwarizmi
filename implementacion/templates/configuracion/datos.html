@@ -1,0 +1,31 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Datos personales{% endblock %}
+{% block h1 %}Datos personales{% endblock %}{% block sub %}Derechos de protección de datos de los contactos{% endblock %}
+{% block ajustes %}
+<div class="relleno cols-520">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Buscar contacto</h2></div>
+    <form method="get"><label class="campo-icono">{% icono 'buscar' 18 %}<input type="search" name="q" value="{{ q }}" placeholder="Nombre, email o teléfono" aria-label="Buscar contacto"></label></form>
+    <div class="filas scroll" style="margin-top:12px">
+      {% for k in contactos %}<a class="fila" href="?q={{ q }}&id={{ k.pk }}"><span><span class="t">{{ k.nombre }}</span><span class="s">{{ k.cliente.nombre }} · {{ k.email|default:'sin email' }}</span></span>{% if sel and sel.pk == k.pk %}{% icono 'check' 18 'azul' %}{% endif %}</a>{% empty %}{% if q %}<p class="vacio">Ningún contacto coincide.</p>{% endif %}{% endfor %}
+      {% if sel %}<div style="margin-top:12px"><p class="suave peq" style="margin-bottom:6px">Dónde aparecen sus datos</p>
+        <div class="kv"><span>Ficha del cliente</span><span>{{ sel.cliente.nombre }}</span></div>
+        <div class="kv"><span>Envíos registrados</span><span>{{ uso.envios }}</span></div>
+        <div class="kv"><span>Comentarios que lo mencionan</span><span>{{ uso.comentarios }}</span></div>
+        <div class="kv"><span>Facturas emitidas del cliente</span><span>{{ uso.facturas }} (se conservan)</span></div>
+        <div class="kv"><span>Copias de seguridad</span><span>se depuran a los 30 días</span></div></div>{% endif %}
+    </div>
+  </section>
+  <form class="tarjeta formulario" method="post">{% csrf_token %}
+    {% if sel %}<input type="hidden" name="id" value="{{ sel.pk }}">
+    <div class="form-seccion"><h3>Qué hacer con {{ sel.nombre }}</h3>
+      <div class="opciones"><label class="check"><input type="radio" name="accion" value="anonimizar" checked> Anonimizar</label><label class="check"><input type="radio" name="accion" value="eliminar"> Eliminar</label></div>
+      <div class="campo" style="margin-top:14px"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" rows="3" required placeholder="Por ejemplo: petición de supresión recibida el 01/12/2026."></textarea></div>
+    </div>
+    <div class="aviso azul">{% icono 'alerta' 18 %}<span>Se conservarán las {{ uso.facturas }} facturas emitidas por obligación contable. Si el contacto recibió envíos, se anonimiza en lugar de eliminarse para no romper el histórico.</span></div>
+    <p class="texto-suave peq" style="margin-top:10px">Los datos de facturación no se usan para campañas comerciales.</p>
+    <div class="botones-form"><button class="btn btn-rojo" data-confirmar="Esta acción no se puede deshacer. ¿Continuar?">Aplicar</button></div>
+    {% else %}<p class="vacio" style="margin:auto">Busca y elige un contacto para ver sus datos.</p>{% endif %}
+  </form>
+</div>
+{% endblock %}

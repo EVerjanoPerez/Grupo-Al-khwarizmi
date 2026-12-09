@@ -1,0 +1,3 @@
+# Aplicación de facturación de TurbineH. Solo depende de Django: el PDF, el cifrado de claves y
+# los proveedores simulados están hechos con la biblioteca estándar de Python.
+Django>=6.0,<6.1

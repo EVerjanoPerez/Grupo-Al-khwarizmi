@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Cobros e incidencias{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Cobros e incidencias</h1><p class="sub">Lo que el sistema no ha podido resolver solo</p></div>
+  <div class="acciones">
+    <a class="btn btn-secundario" href="{% url 'cobros:recordatorios' %}">{% icono 'reloj' 18 %} Recordatorios</a>
+    {% if user.es_admin %}<form method="post" action="{% url 'cobros:consultar' %}">{% csrf_token %}<button class="btn btn-secundario" title="En el entorno de pruebas genera pagos simulados">{% icono 'nube' 18 %} Consultar Stripe</button></form>{% endif %}
+    <a class="btn btn-secundario" href="{% url 'cobros:registrar' %}">Registrar pago</a>
+    <a class="btn btn-primario" href="{% url 'cobros:abrir_incidencia' %}">{% icono 'mas' 18 %} Abrir incidencia</a>
+  </div>
+</div>
+<div class="relleno cols-2">
+  <div class="columna">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Cobros por conciliar</h2><span class="extra azul">{{ cobros|length }}</span></div>
+    <div class="lista-tarjetas scroll">
+      {% for c in cobros %}
+      <div class="tarjeta-mini">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+          <div><span class="serif" style="font-size:26px">{{ c.importe|euros:c.moneda }}</span><div class="suave peq">{{ c.get_origen_display }} · {{ c.fecha_cobro|fecha_corta }}{% if c.referencia_externa %} · {{ c.referencia_externa }}{% endif %}{% if c.pagador %} · {{ c.pagador }}{% endif %}</div></div>
+          {% if user.es_admin %}<a class="btn btn-primario btn-sm" href="{% url 'cobros:conciliar' c.pk %}">Conciliar</a>{% endif %}
+        </div>
+        <p style="margin-top:12px;font-size:13px">{% if c.factura %}Asociado a <a href="{% url 'facturacion:detalle' c.factura.pk %}">{{ c.factura.numero_completo }}</a>: {{ c.sugerencia|default:'el importe no cuadra' }}{% else %}{{ c.sugerencia|default:'Sin referencia clara' }}{% endif %}</p>
+        {% if c.concepto %}<p class="tenue peq">Concepto: {{ c.concepto }}</p>{% endif %}
+      </div>
+      {% empty %}<p class="vacio">{% icono 'check' 24 'verde' %}<br>Todos los cobros están conciliados.</p>{% endfor %}
+      {% if recientes %}<p class="suave peq" style="margin-top:10px">Conciliados recientemente</p>
+      <div class="filas">{% for c in recientes %}<div class="fila"><span><span class="t">{{ c.importe|euros:c.moneda }} · <a href="{% url 'facturacion:detalle' c.factura.pk %}?ver=1">{{ c.factura.numero_completo }}</a></span><span class="s">{{ c.get_origen_display }} · {{ c.regla_conciliacion }}{% if c.conciliado_por %} · {{ c.conciliado_por }}{% endif %}</span></span>
+        {% if user.es_admin %}<button class="btn-enlace suave" type="button" data-abrir="dialogo-deshacer" data-valor="{% url 'cobros:deshacer' c.pk %}">{% icono 'deshacer' 16 %} Deshacer</button>{% endif %}</div>{% endfor %}</div>{% endif %}
+    </div>
+  </section>
+  </div>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Incidencias {% if ver == 'abiertas' %}abiertas{% else %}cerradas{% endif %}</h2>
+      <span class="segmentado"><a href="?ver=abiertas" class="{% if ver == 'abiertas' %}activo{% endif %}">Abiertas</a><a href="?ver=cerradas" class="{% if ver != 'abiertas' %}activo{% endif %}">Cerradas</a></span></div>
+    <div class="lista-tarjetas scroll">
+      {% for i in incidencias %}
+      <a class="tarjeta-mini" href="{% url 'cobros:incidencia' i.pk %}">
+        <div style="display:flex;justify-content:space-between">{% pill i.get_prioridad_display %}{% pill i.estado_visible %}</div>
+        <b style="display:block;font-weight:500;margin-top:14px">{{ i.titulo }}</b>
+        <p class="suave peq" style="margin-top:4px">{{ i.cliente.nombre|default:'' }}{% if i.factura %} · {{ i.factura.numero_completo }}{% endif %} · {{ i.responsable }}{% if i.fecha_revision and i.abierta %} · revisar el {{ i.fecha_revision|fecha }}{% endif %}{% if i.pausa_recordatorios and i.abierta %} · sin recordatorios{% endif %}</p>
+      </a>
+      {% empty %}<p class="vacio">No hay incidencias.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="modal" id="dialogo-deshacer">
+  <form method="post" id="form-deshacer" action="">{% csrf_token %}
+    <div class="modal-cuerpo"><h2>Deshacer conciliación</h2>
+      <p class="suave">El cobro volverá a estar pendiente y la factura recuperará su estado. Se registra quién lo hizo, quién lo revierte y por qué.</p>
+      <div class="campo"><label for="motivo-deshacer">Motivo</label><input id="motivo-deshacer" type="text" name="motivo" required></div>
+      <input type="hidden" data-recibe id="destino-deshacer">
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-peligro" type="submit">Deshacer</button></div>
+  </form>
+</dialog>
+<script>document.getElementById('form-deshacer').addEventListener('submit',function(){this.action=document.getElementById('destino-deshacer').value;});</script>
+{% endblock %}

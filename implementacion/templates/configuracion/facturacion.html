@@ -1,0 +1,33 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Series, impuestos y monedas{% endblock %}
+{% block h1 %}Series, impuestos y monedas{% endblock %}{% block sub %}Los cambios no afectan a facturas ya emitidas{% endblock %}
+{% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
+{% block ajustes %}
+<div class="tabla-marco" style="flex-shrink:0"><table class="tabla compacta">
+  <thead><tr><th>Serie</th><th>Uso</th><th>Próximo número</th><th>Formato</th></tr></thead>
+  <tbody>{% for s, uso, prox in series %}<tr><td style="font-weight:500">{{ s }}</td><td>{{ uso }}</td><td>{{ prox }}</td><td>Correlativo, sin huecos</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="relleno-libre cols-2">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Impuestos</h2></div>
+    <div class="filas">{% for i in impuestos %}<div class="fila"><span class="{% if not i.activo %}tenue{% endif %}">{{ i.nombre }}</span><span class="derecha"><span class="serif" style="font-size:17px">{{ i.porcentaje|numcorto }} %</span>
+      {% if user.es_superadmin %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ i.pk }}"><button class="btn-enlace {% if i.activo %}rojo{% endif %}" name="accion" value="quitar_impuesto">{% if i.activo %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}</span></div>{% endfor %}</div>
+    {% if user.es_superadmin %}<form method="post" class="fila-campos" style="margin-top:14px;grid-template-columns:1fr 100px auto">{% csrf_token %}<input type="text" name="nombre" placeholder="Nombre del impuesto" aria-label="Nombre"><input type="text" name="porcentaje" placeholder="%" aria-label="Porcentaje"><button class="btn btn-secundario" name="accion" value="impuesto">Añadir</button></form>{% endif %}
+    <p class="texto-suave peq">El sistema no deduce la legislación de cada país: en cada línea se elige uno de estos impuestos.</p>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Monedas</h2></div>
+    <div class="kv"><span>Moneda base</span><span>{{ cfg.moneda_base }}</span></div>
+    <div class="filas">{% for m in monedas %}<div class="fila"><span><span class="t">{{ m.codigo }} · {{ m.nombre }}</span><span class="s">1 {{ m.codigo }} = {{ m.tipo_cambio|num:4 }} {{ cfg.moneda_base }}</span></span></div>{% endfor %}</div>
+    {% if user.es_superadmin %}<form method="post" class="fila-campos" style="margin-top:14px;grid-template-columns:80px 1fr 110px auto">{% csrf_token %}<input type="text" name="codigo" placeholder="USD" maxlength="3" aria-label="Código"><input type="text" name="nombre" placeholder="Nombre" aria-label="Nombre"><input type="text" name="tipo_cambio" placeholder="Cambio" aria-label="Tipo de cambio"><button class="btn btn-secundario" name="accion" value="moneda">Guardar</button></form>{% endif %}
+    <p class="texto-suave peq">Cada factura se emite y se conserva en su moneda. El tipo de cambio solo se usa en los informes.</p>
+  </section>
+</div>
+{% if user.es_superadmin %}
+<form class="tarjeta formulario" method="post" style="flex-shrink:0">{% csrf_token %}
+  <div class="form-seccion"><h3>Prefijos e impuesto por defecto</h3>
+    <div class="fila-campos n4">{% include "parciales/campo.html" with campo=form.serie_ordinaria %}{% include "parciales/campo.html" with campo=form.serie_rectificativa %}{% include "parciales/campo.html" with campo=form.serie_presupuesto %}{% include "parciales/campo.html" with campo=form.impuesto_defecto %}</div></div>
+  <div class="botones-form"><button class="btn btn-primario">Guardar cambios</button></div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "acceso_base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block formulario %}
+<form method="post" class="caja" novalidate>{% csrf_token %}
+  <h2>Iniciar sesión</h2>
+  <p class="sub">Entra con tu correo corporativo.</p>
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "parciales/errores_form.html" %}
+  {% include "parciales/campo.html" with campo=form.correo %}
+  {% include "parciales/campo.html" with campo=form.password %}
+  <a href="{% url 'usuarios:recuperar' %}" class="med" style="font-weight:500">¿Has olvidado tu contraseña?</a>
+  <button class="btn btn-primario btn-bloque" type="submit">Entrar</button>
+  <p class="suave">Tras {{ max_intentos }} intentos fallidos la cuenta se bloquea temporalmente.</p>
+</form>
+{% endblock %}

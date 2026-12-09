@@ -1,0 +1,29 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Plantillas de mensajes{% endblock %}
+{% block h1 %}Plantillas de mensajes{% endblock %}{% block sub %}Emails y WhatsApp que recibe el cliente{% endblock %}
+{% block acciones %}<button class="btn btn-secundario" form="form-plantilla" name="accion" value="prueba" formnovalidate>{% icono 'mail' 18 %} Enviarme una prueba</button><button class="btn btn-primario" form="form-plantilla" name="accion" value="guardar">Guardar</button>{% endblock %}
+{% block ajustes %}
+<div class="relleno" style="grid-template-columns:240px minmax(0,1fr)">
+  <section class="tarjeta" style="padding:20px 12px">
+    <div class="titulo-tarjeta" style="padding:0 12px"><h2>Plantillas</h2></div>
+    <div class="menu-config scroll" style="padding:0">{% for v, t in tipos %}<a href="?tipo={{ v }}&idioma={{ idioma }}&canal={{ canal }}" class="{% if v == tipo %}activo{% endif %}">{{ t }}</a>{% endfor %}</div>
+  </section>
+  <form class="tarjeta formulario" method="post" id="form-plantilla" data-plantilla style="overflow-y:auto">{% csrf_token %}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+      <h2 class="serif" style="font-size:22px">{{ p.get_tipo_evento_display }} <span class="suave peq" style="font-family:var(--sans)">versión {{ p.version }}</span></h2>
+      <span class="acciones"><span class="segmentado"><a href="?tipo={{ tipo }}&idioma=es&canal={{ canal }}" class="{% if idioma == 'es' %}activo{% endif %}">Español</a><a href="?tipo={{ tipo }}&idioma=en&canal={{ canal }}" class="{% if idioma == 'en' %}activo{% endif %}">Inglés</a></span>
+        <span class="segmentado"><a href="?tipo={{ tipo }}&idioma={{ idioma }}&canal=EMAIL" class="{% if canal == 'EMAIL' %}activo{% endif %}">Email</a><a href="?tipo={{ tipo }}&idioma={{ idioma }}&canal=WHATSAPP" class="{% if canal == 'WHATSAPP' %}activo{% endif %}">WhatsApp</a></span></span>
+    </div>
+    {% include "parciales/errores_form.html" %}
+    {% if canal == 'EMAIL' %}<div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.asunto %}</div>{% endif %}
+    <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.cuerpo %}</div>
+    <div class="campo"><span class="etiqueta-campo">Variables (pulsa para insertar)</span><div class="chips">{% for v, t in variables.items %}<button class="etiqueta" type="button" data-variable="{{ v }}" title="{{ t }}">{{ '{' }}{{ v }}{{ '}' }}</button>{% endfor %}</div></div>
+    <div class="aviso ambar oculto" id="aviso-variables" style="margin-top:12px">{% icono 'aviso' 18 %}<span></span></div>
+    <hr>
+    <span class="etiqueta-campo">Vista previa con datos de ejemplo</span>
+    <div class="vista-previa scroll" id="vista-previa" style="margin-top:10px"></div>
+    <p class="texto-suave peq" style="margin-top:10px">A todos los mensajes se les añade al final el pie con los datos de soporte. {% if historial %}Último cambio: {{ historial.0.fecha_hora|fecha }} por {{ historial.0.usuario }}.{% endif %}</p>
+  </form>
+</div>
+<script id="ejemplo-json" type="application/json">{{ ejemplo_json|safe }}</script>
+{% endblock %}

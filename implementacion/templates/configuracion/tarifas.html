@@ -1,0 +1,24 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Tarifas y umbrales{% endblock %}
+{% block h1 %}Tarifas y umbrales{% endblock %}{% block sub %}Cuánto paga cada cliente y qué necesita aprobación{% endblock %}
+{% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
+{% block ajustes %}
+<form method="post" class="tabla-marco" style="flex-shrink:0">{% csrf_token %}<input type="hidden" name="accion" value="tarifas">
+  <table class="tabla compacta">
+    <thead><tr><th>Rango</th><th>Facturación anual del cliente</th><th class="der">Cuota mensual (IVA incl.)</th><th class="der">Clientes</th><th>Desde</th></tr></thead>
+    <tbody>{% for t in tarifas %}<tr><td style="font-weight:600">{{ t.nombre }}</td><td>{{ t.descripcion }}</td>
+      <td class="der">{% if user.es_superadmin %}<input type="text" name="cuota_{{ t.pk }}" value="{{ t.cuota_mensual|numcorto }}" style="width:110px;text-align:right" aria-label="Cuota del rango {{ t.nombre }}">{% else %}<span class="num">{{ t.cuota_mensual|euros }}</span>{% endif %}</td>
+      <td class="der">{{ t.n }}</td><td class="suave">{{ t.fecha_efecto|fecha }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if user.es_superadmin %}<div class="tabla-pie"><span>Cambiar la tabla no altera las facturas ya emitidas ni las cuotas acordadas: se aplica en las altas y revisiones nuevas.</span><button class="btn btn-secundario btn-sm">Guardar tarifas</button></div>{% endif %}
+</form>
+<form class="tarjeta formulario" method="post" style="flex:1 0 auto">{% csrf_token %}
+  <div class="form-seccion"><h3>Umbrales de aprobación</h3>
+    <div class="fila-campos">{% include "parciales/campo.html" with campo=form.umbral_aprobacion_inferior %}{% include "parciales/campo.html" with campo=form.umbral_aprobacion_superior %}</div>
+    <div class="fila-campos">{% include "parciales/campo.html" with campo=form.descuento_maximo_sin_aprobacion %}{% include "parciales/campo.html" with campo=form.umbral_importe_anomalo %}</div>
+    {% include "parciales/campo.html" with campo=form.deteccion_anomalias %}
+    <p class="texto-suave peq" style="margin-top:10px">Las facturas recurrentes que salen de una suscripción aprobada no necesitan aprobación. Quien solicita nunca puede aprobar su propia solicitud.</p>
+  </div>
+  {% if user.es_superadmin %}<div class="botones-form"><button class="btn btn-primario">Guardar cambios</button></div>{% endif %}
+</form>
+{% endblock %}

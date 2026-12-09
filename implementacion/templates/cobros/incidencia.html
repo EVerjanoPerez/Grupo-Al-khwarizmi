@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ inc.titulo }}{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div>
+    <h1>{{ inc.titulo }} {% pill inc.estado_visible %}</h1>
+    <p class="sub">{{ inc.cliente.nombre|default:'' }}{% if inc.factura %} · {{ inc.factura.numero_completo }}{% endif %} · abierta el {{ inc.fecha_apertura|fecha }}{% if inc.abierta_por %} por {{ inc.abierta_por }}{% else %} por el sistema{% endif %}</p></div>
+  {% if inc.abierta %}<div class="acciones"><button class="btn btn-primario" type="button" data-abrir="dialogo-cerrar">{% icono 'check' 18 %} Cerrar incidencia</button></div>{% endif %}
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Conversación</h2></div>
+    <div class="comentario" style="border-bottom:1px solid var(--borde);padding-bottom:16px">{% avatar inc.abierta_por.nombre|default:'Sistema' 32 %}<div><div class="cab"><b>{{ inc.abierta_por|default:'Sistema' }}</b><span>{{ inc.fecha_apertura|hace }}</span></div><p>{{ inc.descripcion }}</p></div></div>
+    {% url 'usuarios:comentar' 'incidencia' inc.pk as accion %}
+    {% include "parciales/comentarios.html" with accion=accion %}
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Datos</h2></div>
+      <div class="kv"><span>Prioridad</span><span>{{ inc.get_prioridad_display }}</span></div>
+      <div class="kv"><span>Responsable</span><span>{{ inc.responsable }}</span></div>
+      <div class="kv"><span>Tipo</span><span>{{ inc.get_tipo_display }}</span></div>
+      {% if inc.factura %}<div class="kv"><span>Factura</span><span><a href="{% url 'facturacion:detalle' inc.factura.pk %}?ver=1">{{ inc.factura.numero_completo }}</a></span></div>
+      <div class="kv"><span>Importe</span><span class="serif">{{ inc.factura.importe_total|euros:inc.factura.moneda }}</span></div>{% endif %}
+      {% if inc.cliente %}<a class="med" href="{% url 'clientes:ficha' inc.cliente.pk %}" style="margin-top:8px">Ver cliente</a>{% endif %}
+    </section>
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>{% if inc.es_disputa %}Disputa{% else %}Revisión{% endif %}</h2></div>
+      {% if inc.abierta %}
+        {% if inc.pausa_recordatorios %}<div class="aviso azul">{% icono 'alerta' 18 %}<span>Recordatorios pausados{% if inc.fecha_revision %} hasta el {{ inc.fecha_revision|fecha }}{% endif %}.</span></div>{% endif %}
+        <form method="post" style="display:flex;gap:8px;margin-top:12px">{% csrf_token %}<input type="date" name="fecha_revision" value="{{ inc.fecha_revision|date:'Y-m-d' }}" aria-label="Fecha de revisión"><button class="btn btn-secundario btn-sm" name="accion" value="revision" style="height:40px">Cambiar</button></form>
+      {% else %}<p class="texto-suave">Resuelta el {{ inc.fecha_cierre|fecha }}: {{ inc.resolucion }}</p>{% endif %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Adjuntos</h2></div>
+      {% url 'usuarios:adjuntar' 'incidencia' inc.pk as accion_adjunto %}
+      {% include "parciales/adjuntos.html" with accion_adjunto=accion_adjunto %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="modal" id="dialogo-cerrar">
+  <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="cerrar">
+    <div class="modal-cuerpo"><h2>Cerrar incidencia</h2>
+      <div class="campo"><label for="resolucion">Resolución</label><textarea id="resolucion" name="resolucion" rows="3" required placeholder="Cómo se ha resuelto"></textarea></div>
+      {% if inc.factura and inc.pausa_recordatorios %}<p class="texto-suave">Si la factura sigue pendiente al cerrar, se reanudan sus recordatorios.</p>{% endif %}
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">Cerrar incidencia</button></div>
+  </form>
+</dialog>
+{% endblock %}

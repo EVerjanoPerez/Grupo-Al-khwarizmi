@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Búsqueda{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div>{% if q %}<h1>Resultados para «{{ q }}»</h1><p class="sub">{{ clientes|length }} cliente{{ clientes|length|pluralize }} y {{ facturas|length }} factura{{ facturas|length|pluralize }}</p>
+  {% else %}<h1>Buscar</h1><p class="sub">Escribe un nombre, NIF, contacto, email o número de factura</p>{% endif %}</div>
+</div>
+<div class="relleno cols-2">
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 1 auto;max-height:55%">
+      <div class="titulo-tarjeta"><h2>Clientes</h2></div>
+      <div class="filas scroll">
+        {% for c in clientes %}<a class="fila" href="{% url 'clientes:ficha' c.pk %}"><span><span class="t">{{ c.nombre }}</span><span class="s">{{ c.nif }} · {{ c.responsable|default:'Sin responsable' }}</span></span><span class="importe">{% with d=c.deuda %}{% if d %}{{ d|euros:c.moneda }}{% endif %}{% endwith %}</span></a>
+        {% empty %}<p class="vacio">{% if q %}Ningún cliente coincide.{% else %}—{% endif %}</p>{% endfor %}
+      </div>
+    </section>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Recientes y favoritos</h2></div>
+      <div class="filas scroll">
+        {% for c in favoritos %}<a class="fila" href="{% url 'clientes:ficha' c.pk %}"><span><span class="t">{% icono 'estrella' 14 %} {{ c.nombre }}</span><span class="s">Favorito</span></span></a>{% endfor %}
+        {% for c in recientes %}<a class="fila" href="{% url 'clientes:ficha' c.pk %}"><span><span class="t">{{ c.nombre }}</span><span class="s">Visto hace poco</span></span></a>{% endfor %}
+        {% if not favoritos and not recientes %}<p class="vacio">Aún no has abierto ninguna ficha.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Facturas y presupuestos</h2></div>
+    <div class="filas scroll">
+      {% for f in facturas %}
+      <a class="fila" href="{% url 'facturacion:detalle' f.pk %}"><span><span class="t">{{ f.numero_completo }}</span><span class="s">{{ f.cliente.nombre }} · {{ f.estado_visible|lower }}</span></span><span class="importe">{{ f.importe_total|euros:f.moneda }}</span></a>
+      {% endfor %}
+      {% for p in presupuestos %}
+      <a class="fila" href="{% url 'facturacion:presupuesto' p.pk %}"><span><span class="t">{{ p.numero_completo }}</span><span class="s">Presupuesto · {{ p.cliente.nombre }}</span></span><span class="importe">{{ p.total|euros:p.moneda }}</span></a>
+      {% endfor %}
+      {% if not facturas and not presupuestos %}<p class="vacio">{% if q %}Ninguna factura coincide.{% else %}—{% endif %}</p>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Conciliar cobro{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" data-conciliar data-importe="{{ cobro.importe }}" data-moneda="{{ cobro.moneda }}">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Conciliar cobro</h1><p class="sub">Elige la factura a la que corresponde este cobro</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'cobros:panel' %}">Cancelar</a><button class="btn btn-primario" type="submit">Confirmar conciliación</button></div>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Facturas candidatas</h2></div>
+    <div class="lista-tarjetas scroll">
+      {% for f in candidatas %}
+      <label class="tarjeta-mini {% if f.pk in sugeridas and forloop.first %}sel{% endif %}" style="display:flex;align-items:center;gap:16px;cursor:pointer">
+        <input type="checkbox" name="facturas" value="{{ f.pk }}" data-pendiente="{{ f.pendiente }}" {% if f.pk in sugeridas and forloop.first %}checked{% endif %}>
+        <span style="flex:1"><b style="font-weight:500">{{ f.numero_completo }}</b><span class="suave peq" style="display:block">{{ f.cliente.nombre }} · {% if f.estado == 'VENCIDA' %}vencida{% else %}vence el {{ f.fecha_vencimiento|fecha }}{% endif %}{% if f.pk in sugeridas %} · <span class="azul">coincide</span>{% endif %}</span></span>
+        <span class="serif" style="font-size:18px">{{ f.pendiente|euros:f.moneda }}</span>
+      </label>
+      {% empty %}<p class="vacio">No hay facturas abiertas en {{ cobro.moneda }}.</p>{% endfor %}
+    </div>
+    <div class="campo" style="margin-top:14px"><label for="buscar-otra">Buscar otra factura</label>
+      <div style="display:flex;gap:8px"><label class="campo-icono" style="flex:1">{% icono 'buscar' 18 %}<input id="buscar-otra" type="search" name="q" value="{{ q }}" form="form-buscar" placeholder="Nº de factura o cliente"></label><button class="btn btn-secundario" form="form-buscar">Buscar</button></div></div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Cobro recibido</h2></div>
+      <div class="cifra"><span class="serif">{{ cobro.importe|euros:cobro.moneda }}</span><small>{{ cobro.get_origen_display }} · {{ cobro.fecha_cobro|fecha_larga }}</small></div>
+      <div class="kv"><span>Referencia</span><span>{{ cobro.referencia_externa|default:'—' }}</span></div>
+      <div class="kv"><span>Pagador</span><span>{{ cobro.pagador|default:'—' }}</span></div>
+      <div class="kv"><span>Concepto</span><span>{{ cobro.concepto|default:'—' }}</span></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Resultado</h2></div>
+      <div class="kv"><span>Seleccionado</span><span class="serif" id="sel-total">—</span></div>
+      <div class="kv"><span>Diferencia</span><span class="serif" id="sel-diferencia">—</span></div>
+      <div class="aviso verde oculto" id="aviso-cuadra" style="margin-top:10px">{% icono 'check' 18 %}<span>Cuadra: las facturas quedarán pagadas y se detendrán sus recordatorios.</span></div>
+      <div class="aviso ambar oculto" id="aviso-no-cuadra" style="margin-top:10px">{% icono 'aviso' 18 %}<span>No cuadra: el cobro quedará asociado pero la factura no se marcará como pagada; la diferencia queda pendiente de revisión.</span></div>
+    </section>
+  </div>
+</div>
+</form>
+<form id="form-buscar" method="get"></form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Recordatorios programados{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Recordatorios programados</h1><p class="sub">Últimos envíos y próximos {{ dias }} días de facturas pendientes</p></div>
+  <div class="acciones">
+    <div class="segmentado"><a href="?dias=7" class="{% if dias == 7 %}activo{% endif %}">7 días</a><a href="?dias=14" class="{% if dias == 14 %}activo{% endif %}">14 días</a><a href="?dias=30" class="{% if dias == 30 %}activo{% endif %}">30 días</a></div>
+    {% if user.es_superadmin %}<a class="btn btn-secundario" href="{% url 'configuracion:plazos' %}">{% icono 'calendario' 18 %} Cambiar calendario</a>{% endif %}
+  </div>
+</div>
+<div class="tabla-marco" style="flex:1 1 0;min-height:320px">
+  <div class="scroll"><table class="tabla">
+    <thead><tr><th>Cuándo</th><th>Factura</th><th>Cliente</th><th class="ocultar-movil">Recordatorio</th><th class="ocultar-movil">Canal</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for r in filas %}
+      <tr class="enlace" data-href="{% url 'facturacion:detalle' r.factura.pk %}" tabindex="0">
+        <td>{% if r.enviado %}{{ r.fecha|fecha_corta }} {{ r.fecha|hora }}{% else %}{{ r.fecha|fecha }}{% endif %}</td><td style="font-weight:500">{{ r.factura.numero_completo }}</td>
+        <td>{{ r.factura.cliente.nombre }}</td><td class="ocultar-movil">{{ r.etiqueta }}</td><td class="ocultar-movil">{{ r.canal }}</td><td>{% pill r.estado %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="vacio">No hay recordatorios en este periodo.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <div class="tabla-pie"><span>Omitido: la factura está en disputa o tiene una incidencia que pausa los recordatorios{% if omitidos %} ({{ omitidos }}){% endif %}.</span><span>Los días no laborables pasan al siguiente laborable.</span></div>
+</div>
+{% endblock %}

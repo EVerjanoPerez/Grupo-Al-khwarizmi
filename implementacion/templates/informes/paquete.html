@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Paquete para la gestoría{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'informes:panel' %}">Informes</a></div><h1>Paquete para la gestoría</h1><p class="sub">Toda la documentación del periodo junta. La gestoría no tiene usuario en la aplicación.</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'informes:panel' %}">Cancelar</a><button class="btn btn-primario" type="submit" {% if not sel %}disabled{% endif %}>{% icono 'descarga' 18 %} Generar paquete</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Periodo</h3>
+        <div class="segmentado" style="margin-bottom:16px"><a href="?tipo=MENSUAL" class="{% if tipo == 'MENSUAL' %}activo{% endif %}">Mes</a><a href="?tipo=TRIMESTRAL" class="{% if tipo == 'TRIMESTRAL' %}activo{% endif %}">Trimestre</a></div>
+        <div class="campo"><label for="periodo">{% if tipo == 'MENSUAL' %}Mes{% else %}Trimestre{% endif %}</label>
+          <select id="periodo" name="periodo" onchange="location.search='?tipo={{ tipo }}&periodo='+this.value">{% for p in opciones %}<option value="{{ p.pk }}" {% if sel and p.pk == sel.pk %}selected{% endif %}>{{ p.nombre }}{% if p.cerrado %} · cerrado{% endif %}</option>{% endfor %}</select></div>
+      </div>
+      <div class="form-seccion"><h3>Contenido</h3>
+        <div class="opciones" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label class="check"><input type="checkbox" name="contenido" value="facturas" checked> Facturas emitidas · {{ resumen.facturas }}</label>
+          <label class="check"><input type="checkbox" name="contenido" value="rectificativas" checked> Rectificativas · {{ resumen.rectificativas }}</label>
+          <label class="check"><input type="checkbox" name="contenido" value="cobros" checked> Cobros · {{ resumen.cobros }}</label>
+          <label class="check"><input type="checkbox" name="contenido" value="pdf" checked> PDF de cada factura · {{ resumen.pdfs }}</label>
+        </div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Resumen de {{ sel.nombre|default:'—' }}</h2></div>
+      {% if resumen %}<div class="filas">
+        <div class="fila"><span><span class="t">Facturado</span><span class="s">{{ resumen.facturas }} facturas</span></span><span class="importe">{{ resumen.facturado|euros }}</span></div>
+        <div class="fila"><span><span class="t">Cobrado</span><span class="s">{{ resumen.cobros }} cobros</span></span><span class="importe">{{ resumen.cobrado|euros }}</span></div>
+        <div class="fila"><span><span class="t">Rectificativas</span><span class="s">{{ resumen.rectificativas }} facturas</span></span><span class="importe">{{ resumen.rectificado|euros }}</span></div>
+      </div>{% if not sel.cerrado %}<div class="aviso ambar" style="margin-top:12px">{% icono 'aviso' 18 %}<span>El periodo no está cerrado: si cambia algo, podrás regenerar el paquete y quedará como una versión nueva.</span></div>{% endif %}{% endif %}
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Paquetes anteriores</h2></div>
+      <div class="filas scroll">{% for i in anteriores %}<div class="fila"><span><span class="t">{{ i.periodo.nombre }}{% if i.version > 1 %} · v{{ i.version }}{% endif %}</span><span class="s">{{ i.usuario.nombre }} · {{ i.fecha_generacion|fecha }}</span></span>
+        {% if i.estado == 'LISTO' %}<a class="btn-enlace" href="{% descarga 'informe' i.pk %}">{{ i.tamano_bytes|tamano }} {% icono 'descarga' 16 %}</a>{% else %}{% pill i.get_estado_display %}{% endif %}</div>
+        {% empty %}<p class="vacio">Aún no se ha generado ninguno.</p>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

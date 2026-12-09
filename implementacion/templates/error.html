@@ -1,0 +1,24 @@
+{% extends user.is_authenticated|yesno:"base.html,acceso_base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="tarjeta error-guiado" style="margin-top:40px">
+  <div class="cab">
+    <span class="circulo">{% icono 'aviso' 28 %}</span>
+    <div><h2>{{ titulo }}</h2><p class="suave" style="margin-top:6px">{{ texto }}</p></div>
+  </div>
+  <div class="cuerpo">
+    <p class="suave">Código {{ codigo }} · Si el problema sigue, escribe a soporte@turbineh.com indicando lo que estabas haciendo.</p>
+  </div>
+  <div class="pie">
+    <a class="btn btn-secundario" href="javascript:history.back()">Volver</a>
+    <a class="btn btn-primario" href="/">Ir al inicio</a>
+  </div>
+</div>
+{% endblock %}
+{% block formulario %}
+<div class="caja">
+  <h2>{{ titulo }}</h2>
+  <p class="sub">{{ texto }}</p>
+  <a class="btn btn-primario btn-bloque" href="/">Ir al inicio</a>
+</div>
+{% endblock %}

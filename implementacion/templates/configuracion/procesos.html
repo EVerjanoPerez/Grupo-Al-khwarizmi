@@ -1,0 +1,35 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Copias y procesos{% endblock %}
+{% block h1 %}Copias y procesos{% endblock %}{% block sub %}Salud del sistema{% endblock %}
+{% block acciones %}{% if user.es_superadmin %}<form method="post">{% csrf_token %}<button class="btn btn-primario" name="accion" value="copia">{% icono 'escudo' 18 %} Hacer copia ahora</button></form>{% endif %}{% endblock %}
+{% block ajustes %}
+<div class="relleno cols-2">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Procesos automáticos</h2><span class="extra suave">Cola de envíos con fallo: {{ cola }}</span></div>
+    <div class="filas scroll">
+      {% for nombre, ej in ultimas %}<div class="fila"><span><span class="t">{{ nombre }}</span><span class="s">{{ ej.fecha_inicio|fecha_corta }} {{ ej.fecha_inicio|hora }} · {{ ej.resumen|default:'—' }}{% if ej.total_errores %} · {{ ej.total_errores }} error{{ ej.total_errores|pluralize:'es' }}{% endif %}</span>{% if ej.detalle_errores and ej.total_errores %}<span class="s rojo">{{ ej.detalle_errores|truncatechars:140 }}</span>{% endif %}</span>
+        {% if ej.estado == 'COMPLETADA' %}{% pill 'Correcto' %}{% elif ej.estado == 'COMPLETADA_CON_ERRORES' %}{% pill 'Revisar' %}{% else %}{% pill ej.get_estado_display %}{% endif %}</div>{% empty %}<p class="vacio">Todavía no se ha ejecutado ningún proceso.</p>{% endfor %}
+      {% if user.es_superadmin %}<p class="suave peq" style="margin-top:14px">Ejecutar ahora (son idempotentes: no duplican nada)</p>
+      <form method="post" class="chips" style="margin-top:8px">{% csrf_token %}
+        <button class="btn btn-secundario btn-sm" name="accion" value="mensual">Generación mensual</button><button class="btn btn-secundario btn-sm" name="accion" value="recordatorios">Recordatorios</button>
+        <button class="btn btn-secundario btn-sm" name="accion" value="cobros">Consulta de cobros</button><button class="btn btn-secundario btn-sm" name="accion" value="diarias">Tareas diarias</button>
+        <button class="btn btn-secundario btn-sm" name="accion" value="revision">Campaña de revisión anual</button></form>{% endif %}
+      <p class="suave peq" style="margin-top:18px">Historial</p>
+      {% for ej in historial %}<div class="fila" style="min-height:40px"><span class="s">{{ ej.fecha_inicio|fecha_corta }} {{ ej.fecha_inicio|hora }} · {{ ej.get_tipo_proceso_display }}{% if ej.lanzado_por %} · {{ ej.lanzado_por.nombre_corto }}{% endif %}</span><span class="s">{{ ej.total_generadas }}/{{ ej.total_omitidas }}/{{ ej.total_errores }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Copias de seguridad</h2></div>
+    <div class="filas scroll">
+      {% for c in copias %}<div class="fila"><span><span class="t">{{ c.fecha_creacion|fecha }} {{ c.fecha_creacion|hora }}</span><span class="s">{% if c.verificada %}Completa y verificada{% else %}Sin verificar{% endif %} · {{ c.tamano_bytes|tamano }}{% if c.fecha_restauracion %} · restaurada el {{ c.fecha_restauracion|fecha }}{% endif %}</span></span>
+        {% if user.es_superadmin %}<a class="btn-enlace" href="{% descarga 'copia' c.pk %}">Descargar</a>{% endif %}</div>{% empty %}<p class="vacio">Aún no hay copias.</p>{% endfor %}
+      <div style="margin-top:14px">
+        <div class="kv"><span>Frecuencia</span><span>Cada {{ cfg.periodicidad_copias }} día{{ cfg.periodicidad_copias|pluralize }}</span></div>
+        <div class="kv"><span>Se conservan</span><span>{{ cfg.copias_conservar_dias }} días</span></div>
+        <div class="kv"><span>Informes generados</span><span>{{ cfg.informes_conservar_dias }} días</span></div>
+      </div>
+      <div class="aviso azul" style="margin-top:12px">{% icono 'alerta' 18 %}<span>Para restaurar una copia, para el servidor y ejecuta <code>python manage.py restaurar_copia &lt;fecha&gt;</code>. El procedimiento está en el README.</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

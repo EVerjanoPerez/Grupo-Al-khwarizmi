@@ -1,0 +1,24 @@
+<div class="cabecera" style="margin-bottom:12px">
+  <div>
+    <div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div>
+    <h1>{{ c.nombre }}
+      <form method="post" action="{% url 'clientes:favorito' c.pk %}" class="en-linea" data-repetible>{% csrf_token %}<input type="hidden" name="volver" value="{{ request.path }}">
+        <button class="boton-icono" type="submit" title="{% if favorito %}Quitar de favoritos{% else %}Añadir a favoritos{% endif %}" aria-pressed="{{ favorito|yesno:'true,false' }}" style="color:var(--azul)">
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="{% if favorito %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.6-4.5 2.6 1-5L2.8 8l5-.6z"/></svg>
+        </button></form>
+      {% if c.eliminado %}{% pill 'Eliminado' %}{% elif c.bloqueado %}{% pill 'Bloqueado' %}{% elif c.estado == 'BAJA' %}{% pill 'Inactivo' %}{% endif %}
+    </h1>
+    <p class="sub">{{ c.nif }} · {{ c.sector }}{% if c.ciudad %} · {{ c.ciudad }}{% endif %} · Rango {{ c.tarifa_rango }} · Responsable: {{ c.responsable|default:'sin asignar' }}</p>
+  </div>
+  <div class="acciones">
+    {% if c.eliminado or c.estado == 'BAJA' %}{% if user.es_admin %}<form method="post" action="{% url 'clientes:reactivar_cliente' c.pk %}">{% csrf_token %}<button class="btn btn-secundario">Reactivar ficha</button></form>{% endif %}
+    {% else %}<a class="btn btn-secundario" href="{% url 'clientes:editar' c.pk %}">Editar</a>
+    <a class="btn btn-primario" href="{% url 'facturacion:nueva' %}?cliente={{ c.pk }}">{% icono 'mas' 18 %} Nueva factura</a>{% endif %}
+  </div>
+</div>
+<nav class="pestanas" aria-label="Secciones de la ficha">
+  <a href="{% url 'clientes:ficha' c.pk %}" class="{% if pestana == 'resumen' %}activo{% endif %}">Resumen</a>
+  <a href="{% url 'clientes:facturas' c.pk %}" class="{% if pestana == 'facturas' %}activo{% endif %}">Facturas</a>
+  <a href="{% url 'clientes:contactos' c.pk %}" class="{% if pestana == 'contactos' %}activo{% endif %}">Contactos</a>
+  <a href="{% url 'clientes:actividad' c.pk %}" class="{% if pestana == 'actividad' %}activo{% endif %}">Actividad</a>
+</nav>

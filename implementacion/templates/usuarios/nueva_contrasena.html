@@ -1,0 +1,18 @@
+{% extends "acceso_base.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block formulario %}
+<form method="post" class="caja">{% csrf_token %}
+  {% if valido %}
+  <h2>{% if usuario.invitacion_pendiente %}Crea tu contraseña{% else %}Nueva contraseña{% endif %}</h2>
+  <p class="sub">Elige una contraseña para tu cuenta.</p>
+  {% include "parciales/campo.html" with campo=form.password1 %}
+  {% include "parciales/campo.html" with campo=form.password2 %}
+  <div><div class="ok">{% icono 'check' 18 %} Al menos 12 caracteres</div><div class="ok">{% icono 'check' 18 %} Una mayúscula y un número</div></div>
+  <button class="btn btn-primario btn-bloque" type="submit">Guardar y entrar</button>
+  {% else %}
+  <h2>El enlace no es válido</h2>
+  <p class="sub">Ha caducado o ya se ha usado. Pide uno nuevo.</p>
+  <a class="btn btn-primario btn-bloque" href="{% url 'usuarios:recuperar' %}">Pedir otro enlace</a>
+  {% endif %}
+</form>
+{% endblock %}

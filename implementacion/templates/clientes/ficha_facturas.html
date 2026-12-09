@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }} · Facturas{% endblock %}
+{% block contenido %}
+{% include "clientes/_cabecera_ficha.html" %}
+<div class="tabla-marco" style="flex:1 1 0;min-height:300px">
+  <div class="scroll">
+  <table class="tabla">
+    <thead><tr><th>Nº factura</th><th>Emisión</th><th>Vencimiento</th><th>Tipo</th><th class="der">Importe</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for f in pagina %}
+      <tr class="enlace" data-href="{% url 'facturacion:detalle' f.pk %}" tabindex="0">
+        <td style="font-weight:500">{{ f.numero_completo }}</td><td>{{ f.fecha_emision|default:f.fecha|fecha }}</td><td>{{ f.fecha_vencimiento|fecha }}</td>
+        <td>{{ f.get_tipo_display }}</td><td class="der num">{{ f.importe_total|euros:f.moneda }}</td><td>{% pill f.estado_visible %}</td>
+      </tr>
+      {% endfor %}
+      {% for p in presupuestos %}
+      <tr class="enlace" data-href="{% url 'facturacion:presupuesto' p.pk %}" tabindex="0">
+        <td style="font-weight:500">{{ p.numero_completo }}</td><td>{{ p.fecha_creacion|fecha }}</td><td>—</td><td>Presupuesto</td>
+        <td class="der num">{{ p.total|euros:p.moneda }}</td><td>{% pill p.get_estado_display %}</td>
+      </tr>
+      {% endfor %}
+      {% if not pagina and not presupuestos %}<tr><td colspan="6" class="vacio">Este cliente no tiene facturas.</td></tr>{% endif %}
+    </tbody>
+  </table>
+  </div>
+  {% with pie_extra=saldo.pendiente|euros:c.moneda %}{% include "parciales/paginacion.html" with pie_extra="total pendiente "|add:pie_extra %}{% endwith %}
+</div>
+{% endblock %}

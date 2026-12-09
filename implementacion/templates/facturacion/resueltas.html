@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Aprobaciones resueltas{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Aprobaciones</h1><p class="sub">Decisiones tomadas</p></div>
+  <div class="segmentado"><a href="{% url 'facturacion:aprobaciones' %}">Pendientes · {{ n_pendientes }}</a><a class="activo" href="{% url 'facturacion:resueltas' %}">Resueltas</a></div>
+</div>
+<div class="tabla-marco" style="flex:1 1 0;min-height:320px">
+  <div class="scroll"><table class="tabla">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Cliente</th><th class="ocultar-movil">Solicitante</th><th class="der">Valor</th><th>Decisión</th></tr></thead>
+    <tbody>
+      {% for s in pagina %}
+      <tr class="enlace" data-href="{% url 'facturacion:aprobaciones' %}?id={{ s.pk }}" tabindex="0"><td>{{ s.fecha_resolucion|fecha }}</td><td>{{ s.get_tipo_display }}</td><td>{{ s.cliente.nombre|default:'—' }}</td>
+        <td class="ocultar-movil">{{ s.solicitante }}</td><td class="der num">{{ s.valor_texto }}</td>
+        <td>{% pill s.get_estado_display %} <span class="suave peq">{{ s.aprobador.nombre_corto }}</span></td></tr>
+      {% empty %}<tr><td colspan="6" class="vacio">Todavía no hay decisiones.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "parciales/paginacion.html" %}
+</div>
+{% endblock %}

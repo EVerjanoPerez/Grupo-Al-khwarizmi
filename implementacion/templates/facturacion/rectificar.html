@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Rectificar {{ f.numero_completo }}{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'facturacion:lista' %}">Facturas</a><span>/</span><a href="{% url 'facturacion:detalle' f.pk %}">{{ f.numero_completo }}</a></div><h1>Rectificar factura</h1><p class="sub">Se crea una factura rectificativa vinculada a {{ f.numero_completo }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'facturacion:detalle' f.pk %}">Cancelar</a><button class="btn btn-secundario" name="calcular" value="1" formaction="?">Calcular</button><button class="btn btn-primario" type="submit" name="crear" value="1">Enviar a aprobación</button></div>
+</div>
+{% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Original</h3>
+        <div class="fila-campos"><div class="campo"><label>Factura</label><input type="text" readonly value="{{ f.numero_completo }} · {{ f.cliente.nombre }}"></div><div class="campo"><label>Importe</label><input type="text" readonly value="{{ f.importe_total|euros:f.moneda }}"></div></div>
+      </div>
+      <div class="form-seccion"><h3>Cambios</h3>
+        <div class="fila-campos"><div class="campo"><label for="concepto">Concepto</label><input id="concepto" type="text" name="concepto" value="{{ request.POST.concepto|default:'' }}" placeholder="{{ f.lineas.first.concepto }}"></div>
+          <div class="campo"><label for="importe">Importe correcto (total con IVA)</label><input id="importe" type="text" name="importe_correcto" inputmode="decimal" required value="{{ request.POST.importe_correcto|default:'' }}" placeholder="{{ f.importe_total|numcorto }}"></div></div>
+        <div class="fila-campos n1"><div class="campo"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" rows="3" required placeholder="Por ejemplo: se aplicó la tarifa de otro rango">{{ request.POST.motivo|default:'' }}</textarea></div></div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Historial de la original</h2></div>
+      <div class="filas">
+        {% for cuando, t, s in historial %}<div class="fila"><span><span class="t">{{ t }}</span><span class="s">{{ cuando|fecha }} · {{ s }}</span></span></div>{% endfor %}
+        {% for i in incidencias %}<a class="fila" href="{% url 'cobros:incidencia' i.pk %}"><span><span class="t">Incidencia: {{ i.titulo }}</span><span class="s">{{ i.fecha_apertura|fecha }}</span></span>{% pill i.estado_visible %}</a>{% endfor %}
+        {% if not historial and not incidencias %}<p class="vacio">Sin historial.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Diferencia</h2></div>
+      <div class="cifra"><span class="serif">{% if diferencia is not None %}{{ diferencia|euros:f.moneda }}{% else %}—{% endif %}</span><small>{% if diferencia is not None and diferencia < 0 %}a favor del cliente{% elif diferencia %}a favor de TurbineH{% else %}escribe el importe correcto y pulsa «Calcular»{% endif %}</small></div>
+      <div class="kv"><span>Serie</span><span>{{ serie }}</span></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Antes de emitirla</h2></div>
+      <div class="aviso azul">{% icono 'alerta' 18 %}<span>Necesita aprobación. La original conserva su número y el saldo del cliente tendrá en cuenta los dos documentos.</span></div>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

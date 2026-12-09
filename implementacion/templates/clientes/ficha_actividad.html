@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }} · Actividad{% endblock %}
+{% block contenido %}
+{% include "clientes/_cabecera_ficha.html" %}
+<div class="relleno cols-540">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Línea temporal</h2></div>
+    <div class="scroll"><div class="linea-tiempo">
+      {% for fecha_ev, titulo, sub in eventos %}
+      <div class="evento"><div class="cab"><b>{{ titulo }}</b><span class="cuando">{{ fecha_ev|fecha }}</span></div>{% if sub %}<small>{{ sub }}</small>{% endif %}</div>
+      {% empty %}<p class="vacio">Sin eventos.</p>{% endfor %}
+    </div></div>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Comentarios internos</h2></div>
+    {% url 'usuarios:comentar' 'cliente' c.pk as accion %}
+    {% include "parciales/comentarios.html" with accion=accion %}
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Adjuntos</h2></div>
+    {% url 'usuarios:adjuntar' 'cliente' c.pk as accion_adjunto %}
+    {% include "parciales/adjuntos.html" with accion_adjunto=accion_adjunto %}
+  </section>
+</div>
+{% endblock %}

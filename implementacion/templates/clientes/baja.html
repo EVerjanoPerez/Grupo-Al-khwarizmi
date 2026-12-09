@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Dar de baja{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:ficha' c.pk %}">{{ c.nombre }}</a></div><h1>Dar de baja</h1><p class="sub">{{ c.nombre }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:ficha' c.pk %}">Cancelar</a><button class="btn btn-rojo" type="submit">Confirmar baja</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      {% include "parciales/errores_form.html" %}
+      <div class="form-seccion"><h3>Baja</h3>
+        <div class="fila-campos">{% include "parciales/campo.html" with campo=form.fecha %}{% include "parciales/campo.html" with campo=form.motivo %}</div>
+        <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.comentario %}</div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Facturas pendientes</h2></div>
+      <div class="filas">{% for f in pendientes %}<a class="fila" href="{% url 'facturacion:detalle' f.pk %}"><span><span class="t">{{ f.numero_completo }}</span><span class="s">{% if f.estado == 'VENCIDA' %}Venció{% else %}Vence{% endif %} el {{ f.fecha_vencimiento|fecha_larga }}</span></span><span class="importe">{{ f.pendiente|euros:f.moneda }}</span></a>
+      {% empty %}<p class="vacio">No tiene facturas pendientes.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Deuda pendiente</h2></div>
+      <div class="cifra"><span class="serif">{{ saldo.pendiente|euros:c.moneda }}</span><small>{{ pendientes|length }} factura{{ pendientes|length|pluralize }} sin pagar</small></div>
+      {% if pendientes %}<div class="aviso ambar">{% icono 'aviso' 18 %}<span>La baja no anula la deuda: las facturas pendientes seguirán su flujo de cobro.</span></div>{% endif %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+      <div class="ok">{% icono 'check' 18 %} Hasta la fecha figura como «baja solicitada»</div>
+      <div class="ok">{% icono 'check' 18 %} Después no se emiten más mensualidades</div>
+      <div class="ok">{% icono 'check' 18 %} El cliente sigue en el histórico</div>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

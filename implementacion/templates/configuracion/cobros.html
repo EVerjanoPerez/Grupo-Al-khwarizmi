@@ -1,0 +1,29 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Cuenta de cobros{% endblock %}
+{% block h1 %}Cuenta de cobros{% endblock %}{% block sub %}De dónde lee el sistema los pagos{% endblock %}
+{% block acciones %}<form method="post">{% csrf_token %}<input type="hidden" name="n" value="3"><button class="btn btn-secundario" name="accion" value="simular">{% icono 'play' 16 %} Simular 3 pagos</button></form>{% endblock %}
+{% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
+{% block ajustes %}
+<div class="relleno cols-2">
+  {% for p, d in info.items %}
+  <form class="tarjeta formulario" method="post">{% csrf_token %}<input type="hidden" name="proveedor" value="{{ p }}">
+    <div class="titulo-tarjeta"><h2>{{ d.c.get_proveedor_display }}</h2>{% if d.c.activa %}{% pill 'Conectado' %}{% else %}{% pill 'No conectado' %}{% endif %}</div>
+    {% if p == 'STRIPE' %}
+      <div class="campo" style="margin-bottom:14px"><label>Clave publicable</label><input type="text" name="clave_publicable" value="{{ d.c.clave_publicable }}" placeholder="pk_test_…" {% if not user.es_superadmin %}readonly{% endif %}></div>
+      <div class="campo" style="margin-bottom:14px"><label>Clave secreta</label><input type="password" name="clave_secreta" placeholder="{{ d.clave|default:'sk_test_…' }}" autocomplete="off" {% if not user.es_superadmin %}readonly{% endif %}><span class="ayuda">Actual: {{ d.clave|default:'sin configurar' }}. Déjala vacía para no cambiarla.</span></div>
+      <div class="campo" style="margin-bottom:14px"><label>Secreto del webhook</label><input type="password" name="webhook_secret" placeholder="{% if d.webhook %}••••••••••{% else %}whsec_…{% endif %}" autocomplete="off" {% if not user.es_superadmin %}readonly{% endif %}><span class="ayuda">URL del webhook: {{ url_webhook }}</span></div>
+      <div class="kv"><span>Modo</span><span>{{ d.c.get_entorno_display }}</span></div>
+      <div class="kv"><span>Última consulta</span><span>{{ d.c.ultima_consulta|hace }}</span></div>
+      <div class="kv"><span>Cobros este mes</span><span>{{ cobros_mes }}</span></div>
+    {% else %}
+      <p class="texto-suave">Opcional. Si lo conectas, los cobros por transferencia también se detectarán solos.</p>
+      <div class="campo" style="margin-bottom:14px"><label>Token de acceso</label><input type="password" name="clave_secreta" placeholder="{{ d.clave|default:'Pega aquí el token' }}" autocomplete="off" {% if not user.es_superadmin %}readonly{% endif %}></div>
+      <div class="campo" style="margin-bottom:14px"><label>Cuenta</label><input type="text" name="cuenta" value="{{ d.c.cuenta }}" placeholder="IBAN o nombre de la cuenta" {% if not user.es_superadmin %}readonly{% endif %}></div>
+    {% endif %}
+    <label class="check" style="margin:10px 0"><input type="checkbox" name="activa" {% if d.c.activa %}checked{% endif %} {% if not user.es_superadmin %}disabled{% endif %}> Conexión activa</label>
+    <p class="texto-suave peq">Las claves se guardan cifradas y nunca se muestran completas. La clave maestra está en una variable de entorno, fuera del repositorio.</p>
+    {% if user.es_superadmin %}<div class="botones-form"><button class="btn btn-secundario" name="accion" value="probar">{% icono 'check' 18 %} Probar conexión</button><button class="btn btn-primario" name="accion" value="guardar">Guardar</button></div>{% endif %}
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

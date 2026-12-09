@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}No se puede emitir{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'facturacion:lista' %}">Facturas</a></div><h1>Nueva factura {% pill 'Borrador' %}</h1><p class="sub">Guardada como borrador</p></div>
+</div>
+<section class="tarjeta error-guiado" style="flex:1 0 auto">
+  <div class="cab">
+    <span class="circulo">{% icono 'aviso' 28 %}</span>
+    <div><h2>No se puede emitir la factura</h2><p class="suave" style="margin-top:6px">A {{ c.nombre }} le faltan datos fiscales obligatorios.</p></div>
+  </div>
+  <div class="cuerpo">
+    <p class="suave med" style="font-weight:600;margin-bottom:18px">Cómo solucionarlo</p>
+    <div class="paso"><span class="n">1</span><div><b>Abre los datos del cliente</b><small>Desde el botón de abajo o desde su ficha, en «Editar».</small></div></div>
+    <div class="paso"><span class="n">2</span><div><b>Completa lo que falta</b><small>{{ faltan|join:", " }}.</small></div></div>
+    <div class="paso"><span class="n">3</span><div><b>Vuelve a la factura y emítela</b><small>Tu borrador está guardado: no perderás nada.</small></div></div>
+    <div class="tarjeta" style="background:var(--input);border-color:var(--borde2);padding:18px 20px;margin-top:6px">
+      <p class="suave med" style="font-weight:600;margin-bottom:8px">Datos que faltan</p>
+      {% for d in faltan %}<div class="mal ok">{% icono 'cruz' 16 %} {{ d }}</div>{% endfor %}
+    </div>
+    <p class="tenue peq" style="margin-top:16px">Código FAC-07 · Si el problema sigue, escribe a soporte@turbineh.com</p>
+  </div>
+  <div class="pie">
+    <a class="btn btn-secundario" href="{% url 'facturacion:editar' f.pk %}">Volver al borrador</a>
+    {% if 'Email del contacto de facturación' in faltan and faltan|length == 1 %}<a class="btn btn-primario" href="{% url 'clientes:contactos' c.pk %}">Completar contacto del cliente</a>
+    {% else %}<a class="btn btn-primario" href="{% url 'clientes:editar' c.pk %}">Completar datos del cliente</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

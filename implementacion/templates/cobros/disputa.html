@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Poner en disputa{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'facturacion:lista' %}">Facturas</a><span>/</span><a href="{% url 'facturacion:detalle' f.pk %}">{{ f.numero_completo }}</a></div><h1>Poner en disputa</h1><p class="sub">{{ f.numero_completo }} · {{ f.cliente.nombre }} · {{ f.importe_total|euros:f.moneda }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'facturacion:detalle' f.pk %}">Cancelar</a><button class="btn btn-primario" type="submit">Poner en disputa</button></div>
+</div>
+{% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Disputa</h3>
+        <div class="fila-campos n1"><div class="campo"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" rows="3" required placeholder="Por ejemplo: el cliente dice que pagó en efectivo en el local."></textarea></div></div>
+        <div class="fila-campos"><div class="campo"><label for="fecha_revision">Fecha de revisión</label><input id="fecha_revision" type="date" name="fecha_revision" value="{{ revision|date:'Y-m-d' }}" required></div>
+          <div class="campo"><label for="responsable">Responsable</label><select id="responsable" name="responsable">{% for u in usuarios %}<option value="{{ u.pk }}" {% if f.cliente.responsable_id == u.pk %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div></div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Historial de la factura</h2></div>
+      <div class="filas">{% for cuando, t, s in historial %}<div class="fila"><span><span class="t">{{ t }}</span><span class="s">{{ cuando|fecha }} · {{ s }}</span></span></div>{% endfor %}
+        <div class="fila"><span><span class="t">Emitida</span><span class="s">{{ f.fecha_emision|fecha }}</span></span><span class="importe">{{ f.importe_total|euros:f.moneda }}</span></div></div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Mientras dure</h2></div>
+      <div class="ok">{% icono 'check' 18 %} No se envían recordatorios</div>
+      <div class="ok">{% icono 'check' 18 %} La factura sigue pendiente de cobro</div>
+      <div class="ok">{% icono 'check' 18 %} El día de revisión se avisa al responsable</div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Incidencia</h2></div><p class="texto-suave">Se abrirá una incidencia para poder comentar y adjuntar documentos.</p></section>
+  </div>
+</div>
+</form>
+{% endblock %}

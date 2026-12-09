@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Anular o declarar incobrable{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'facturacion:lista' %}">Facturas</a><span>/</span><a href="{% url 'facturacion:detalle' f.pk %}">{{ f.numero_completo }}</a></div><h1>Anular o declarar incobrable</h1><p class="sub">{{ f.numero_completo }} · {{ f.cliente.nombre }} · {{ f.importe_total|euros:f.moneda }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'facturacion:detalle' f.pk %}">Cancelar</a><button class="btn btn-rojo" type="submit">Enviar a aprobación</button></div>
+</div>
+{% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      <div class="form-seccion"><h3>Qué quieres hacer</h3>
+        <div class="opciones"><label class="check"><input type="radio" name="accion" value="ANULACION"> Anular la factura</label><label class="check"><input type="radio" name="accion" value="INCOBRABLE" checked> Declarar la deuda incobrable</label></div>
+      </div>
+      <div class="form-seccion"><h3>Motivo</h3><textarea name="motivo" rows="3" required aria-label="Motivo" placeholder="Por ejemplo: el cliente ha cerrado y no hay forma de cobrar la deuda."></textarea></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Recordatorios que se detendrán</h2></div>
+      <div class="filas">{% for dia, etiqueta, tipo in proximos %}<div class="fila"><span><span class="t">{{ dia|fecha }}</span><span class="s">{{ etiqueta }}</span></span>{% pill 'Programado' %}</div>{% empty %}<p class="vacio">No hay recordatorios programados.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+      <div class="ok">{% icono 'check' 18 %} La factura conserva su número</div>
+      <div class="ok">{% icono 'check' 18 %} Se detienen sus recordatorios</div>
+      <div class="ok">{% icono 'check' 18 %} «Incobrable» es distinto de «pagada»</div>
+      <div class="ok">{% icono 'check' 18 %} Queda registrado en la auditoría</div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Aprobación</h2></div>
+      <div class="aviso ambar">{% icono 'aviso' 18 %}<span>Necesita la aprobación de otro administrador. Anular solo se permite cuando legalmente procede; si hay que corregir importes, usa una rectificativa.</span></div>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

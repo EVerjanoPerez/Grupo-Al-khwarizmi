@@ -12,6 +12,7 @@ Repositorio compuesto por toda la información relacionada con el desarrollo de 
 2. **Diagramas**: código que define los diferentes diagramas UML (casos de uso, secuencia...).
 3. **Actas**: documentos en los que se recoge la información de las reuniones grupales y las decisiones tomadas en ellas.
 4. **Planificación**: documentos relacionados con la planificación del proyecto.
+5. **Implementación**: la aplicación web en Python y Django. Cómo ponerla en marcha en [implementacion/README.md](implementacion/README.md).
 
 ---
 

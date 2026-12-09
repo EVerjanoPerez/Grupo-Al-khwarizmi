@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta y avisos{% endblock %}
+{% block contenido %}
+<form method="post" class="pagina" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><h1>Mi cuenta y avisos</h1><p class="sub">{{ user.nombre }} · {{ user.get_rol_display }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'usuarios:inicio' %}">Cancelar</a><button class="btn btn-primario" type="submit">Guardar</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <section class="tarjeta formulario">
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Tus datos</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.nombre %}
+        <div class="campo"><label>Correo corporativo</label><input type="text" value="{{ user.correo_corporativo }}" readonly></div></div>
+      <div class="fila-campos"><div class="campo"><label>Rol</label><input type="text" value="{{ user.get_rol_display }}" readonly></div>
+        {% include "parciales/campo.html" with campo=form.idioma %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.telefono %}</div>
+    </div>
+    <div class="form-seccion"><h3>Contraseña</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.actual %}{% include "parciales/campo.html" with campo=form.nueva %}</div>
+    </div>
+    <div class="form-seccion"><h3>Por dónde te avisamos</h3>
+      <table class="tabla compacta" style="margin-top:-6px">
+        <thead><tr><th style="background:none;padding-left:0">Aviso</th>{% for c, t in canales %}<th class="der" style="background:none;text-align:center">{{ t }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for cat, nombre, valores in matriz %}<tr><td style="padding-left:0">{{ nombre }}</td>{% for c, on in valores %}<td style="text-align:center"><input type="checkbox" name="{{ cat }}_{{ c }}" {% if on %}checked{% endif %} aria-label="{{ nombre }} por {{ c }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+      <p class="texto-suave peq" style="margin-top:10px">Los avisos de prioridad alta siempre aparecen en la app. WhatsApp necesita tu teléfono.</p>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Tu sesión</h2></div>
+      <div class="kv"><span>Último acceso</span><span>{{ ultimo|fecha }} {{ ultimo|hora }}</span></div>
+      <div class="kv"><span>Se cierra tras</span><span>30 min sin actividad</span></div>
+      <button class="btn btn-peligro btn-bloque" style="margin-top:14px" type="submit" form="form-salir">{% icono 'salir' 18 %} Cerrar sesión</button>
+    </section>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Delegaciones</h2></div>
+      {% for d in delegaciones %}
+        {% if d.sustituto == user %}<p class="texto-suave">Cubres los clientes de {{ d.titular }} del {{ d.fecha_inicio|fecha }} al {{ d.fecha_fin|fecha }}.</p>
+        {% else %}<p class="texto-suave">{{ d.sustituto }} cubre tus clientes del {{ d.fecha_inicio|fecha }} al {{ d.fecha_fin|fecha }}.</p>{% endif %}
+        <div class="kv"><span>Clientes delegados</span><span>{{ d.clientes.count }}</span></div>
+      {% empty %}<p class="texto-suave">No tienes delegaciones activas.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+</form>
+<form id="form-salir" method="post" action="{% url 'usuarios:salir' %}">{% csrf_token %}</form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitar descuento{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" data-descuento data-cuota="{{ s.cuota_actual }}">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:ficha' c.pk %}">{{ c.nombre }}</a></div><h1>Solicitar descuento</h1><p class="sub">{{ c.nombre }} · cuota actual {{ s.cuota_actual|euros }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:ficha' c.pk %}">Cancelar</a><button class="btn btn-primario" type="submit">Enviar a aprobación</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <div class="columna">
+    <section class="tarjeta formulario" style="flex:0 0 auto">
+      {% include "parciales/errores_form.html" %}
+      <div class="form-seccion"><h3>Condición especial</h3>
+        <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.tipo %}</div>
+        <div class="fila-campos n3"><div class="campo" id="campo-valor"><label for="{{ form.valor.id_for_label }}" id="etiqueta-valor">Descuento (%)</label>{{ form.valor }}{% for e in form.valor.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+          {% include "parciales/campo.html" with campo=form.desde %}{% include "parciales/campo.html" with campo=form.hasta %}</div>
+        <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.motivo %}</div>
+      </div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Condiciones anteriores</h2></div>
+      <div class="filas">{% for e in anteriores %}<div class="fila"><span><span class="t">{{ e.descripcion }}</span><span class="s">{{ e.fecha_inicio|fecha }} – {{ e.fecha_fin|fecha }}{% if e.solicitud.aprobador %} · resuelta por {{ e.solicitud.aprobador }}{% endif %}</span></span>{% pill e.estado_solicitud %}</div>
+      {% empty %}<p class="vacio">No ha tenido condiciones especiales.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Resultado</h2></div>
+      <div class="kv"><span>Cuota actual</span><span class="serif">{{ s.cuota_actual|euros }}</span></div>
+      <div class="kv"><span>Con la condición</span><span class="serif" id="cuota-nueva">—</span></div><hr>
+      <div class="aviso azul">{% icono 'alerta' 18 %}<span>Necesita la aprobación de un administrador antes de aplicarse.</span></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+      <p class="texto-suave">Cuando se apruebe, se aplicará en la generación mensual hasta la fecha de fin y luego dejará de aplicarse sola.</p>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

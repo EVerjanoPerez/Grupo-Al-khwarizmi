@@ -1,0 +1,16 @@
+{% comment %}Comentarios internos con menciones (FR49). Variables: comentarios, accion (URL del POST).{% endcomment %}
+<div class="scroll">
+  {% for c in comentarios %}
+  <div class="comentario">
+    {% avatar c.autor.nombre 28 %}
+    <div><div class="cab"><b>{{ c.autor }}</b><span>{{ c.fecha_creacion|hace }}</span>{% if c.restringido_solo_admin %} <span class="restringido">· Restringido</span>{% endif %}</div>
+      <p>{{ c.texto }}</p></div>
+  </div>
+  {% empty %}<p class="vacio">Todavía no hay comentarios.</p>{% endfor %}
+</div>
+<form method="post" action="{{ accion }}" class="apilado" style="gap:10px;margin-top:12px">{% csrf_token %}
+  <label class="sr" for="texto-comentario">Comentario</label>
+  <textarea id="texto-comentario" name="texto" rows="3" required placeholder="Escribe un comentario… usa @ para mencionar"></textarea>
+  {% if user.es_admin %}<label class="check med suave"><input type="checkbox" name="restringido"> Restringido (solo administración)</label>{% endif %}
+  <button class="btn btn-primario btn-bloque btn-sm" type="submit">Comentar</button>
+</form>

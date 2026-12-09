@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.numero_completo }}{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a></div>
+    <h1>{{ p.numero_completo }} {% pill p.get_estado_display %}</h1>
+    <p class="sub">{{ p.cliente.nombre }}{% if p.fecha_envio %} · enviado el {{ p.fecha_envio|fecha }}{% endif %} · válido hasta el {{ p.valido_hasta|fecha }}</p></div>
+  <div class="acciones">
+    <a class="btn btn-secundario" href="{% url 'facturacion:pdf_presupuesto' p.pk %}">{% icono 'descarga' 18 %} Ver PDF</a>
+    {% if p.factura %}<a class="btn btn-primario" href="{% url 'facturacion:detalle' p.factura.pk %}">Ver factura</a>
+    {% elif p.estado == 'ACEPTADO' %}<form method="post">{% csrf_token %}<button class="btn btn-primario" name="accion" value="convertir">Convertir en factura</button></form>
+    {% elif p.estado == 'PENDIENTE' %}<form method="post">{% csrf_token %}<button class="btn btn-primario" name="accion" value="enviar">{% icono 'mail' 18 %} Enviar al cliente</button></form>{% endif %}
+  </div>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Líneas</h2><span class="serif" style="font-size:26px">{{ t.total|euros:p.moneda }}</span></div>
+    <div class="scroll">
+      <div class="tabla-marco" style="background:none"><table class="tabla compacta">
+        <thead><tr><th>Concepto</th><th class="der">Cantidad</th><th class="der">Precio</th><th class="der">IVA</th><th class="der">Total</th></tr></thead>
+        <tbody>{% for l in lineas %}<tr><td>{{ l.concepto }}</td><td class="der">{{ l.cantidad|numcorto }}</td><td class="der">{{ l.precio_unitario|euros:p.moneda }}</td><td class="der">{{ l.porcentaje_impuesto|numcorto }} %</td><td class="der num">{{ l.base|euros:p.moneda }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="totales">
+        <div class="kv"><span>Base imponible</span><span class="serif">{{ t.base|euros:p.moneda }}</span></div>
+        {% for tasa, base, cuota in t.desglose %}<div class="kv"><span>IVA {{ tasa|numcorto }} %</span><span class="serif">{{ cuota|euros:p.moneda }}</span></div>{% endfor %}
+        <div class="kv total"><span>Total</span><span class="serif">{{ t.total|euros:p.moneda }}</span></div>
+      </div>
+      {% if p.notas %}<p class="texto-suave" style="margin-top:16px">Notas para el cliente: {{ p.notas }}</p>{% endif %}
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Respuesta del cliente</h2></div>
+      {% if p.estado == 'ACEPTADO' or p.estado == 'RECHAZADO' %}
+        <p class="texto-suave">{{ p.get_estado_display }} el {{ p.fecha_respuesta|fecha }}.</p>
+      {% else %}
+      <form method="post" enctype="multipart/form-data" class="apilado" style="gap:10px">{% csrf_token %}
+        <p class="texto-suave">Para cambiar el estado hay que adjuntar una evidencia (email, firma…).</p>
+        {% if p.evidencia %}<div class="ok">{% icono 'check' 18 %} Evidencia adjuntada</div>{% else %}<input type="file" name="evidencia" accept=".pdf,.png,.jpg,.jpeg" aria-label="Evidencia">{% endif %}
+        <button class="btn btn-secundario btn-bloque" name="accion" value="aceptar">{% icono 'check' 18 %} Marcar como aceptado</button>
+        <button class="btn btn-peligro btn-bloque" name="accion" value="rechazar">{% icono 'cruz' 18 %} Marcar como rechazado</button>
+      </form>
+      {% endif %}
+    </section>
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Evidencia</h2></div>
+      {% if p.evidencia %}<a class="adjunto" href="{% descarga 'evidencia' p.pk %}">{% icono 'clip' 18 %} {{ p.evidencia.name|cut:'presupuestos/' }}</a>
+      {% else %}<p class="texto-suave">Todavía no hay evidencia de la respuesta del cliente.</p>{% endif %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Historial</h2></div>
+      <div class="kv"><span>Creado</span><span>{{ p.fecha_creacion|fecha }} · {{ p.creado_por|default:'—' }}</span></div>
+      {% for e in envios %}<div class="kv"><span>Enviado</span><span>{{ e.fecha_envio|fecha }} · {{ e.destinatario }}</span></div>{% endfor %}
+      {% if p.fecha_respuesta %}<div class="kv"><span>Respuesta</span><span>{{ p.fecha_respuesta|fecha }}</span></div>{% endif %}
+      {% if p.factura %}<div class="kv"><span>Factura</span><span><a href="{% url 'facturacion:detalle' p.factura.pk %}">{{ p.factura.numero_completo }}</a></span></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

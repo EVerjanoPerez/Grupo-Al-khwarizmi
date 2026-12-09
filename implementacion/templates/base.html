@@ -1,0 +1,62 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}TurbineH{% endblock %} · TurbineH</title>
+  <link rel="icon" href="{% static 'img/turbineh-simbolo-azul.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/Geist-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/GeistSerif-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ version_estaticos }}">
+</head>
+<body>
+{% block cuerpo %}
+<div class="app">
+  <aside class="sidebar" aria-label="Menú principal">
+    <a class="logo" href="{% url 'usuarios:inicio' %}">{% simbolo 30 %} TurbineH</a>
+    <nav class="nav">
+      {% for m in menu %}
+      <a href="{{ m.url }}" class="{% if m.clave == seccion %}activo{% endif %}" {% if m.clave == seccion %}aria-current="page"{% endif %}>
+        {% icono m.icono %} {{ m.texto }}{% if m.badge %}<span class="badge" aria-label="{{ m.badge }} pendientes">{{ m.badge }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-pie">© {% now "Y" %} TurbineH</div>
+  </aside>
+  <div class="principal">
+    <header class="topbar">
+      <button class="boton-icono menu-movil" type="button" aria-label="Abrir menú">{% icono 'menu' %}</button>
+      <form class="buscador" action="{% url 'usuarios:buscar' %}" method="get" role="search">
+        {% icono 'buscar' %}
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar cliente, NIF o nº de factura" aria-label="Buscar">
+      </form>
+      <div class="topbar-der">
+        <a class="campana" href="{% url 'usuarios:notificaciones' %}" aria-label="Notificaciones{% if notis_sin_leer %}: {{ notis_sin_leer }} sin leer{% endif %}">
+          {% icono 'campana' %}{% if notis_sin_leer %}<span class="punto">{{ notis_sin_leer }}</span>{% endif %}
+        </a>
+        <a class="usuario" href="{% url 'usuarios:cuenta' %}">
+          {% avatar user.nombre 32 %}
+          <span class="textos"><b>{{ user.nombre }}</b><small>{{ user.get_rol_display }}</small></span>
+        </a>
+        <span class="separador-v"></span>
+        <form method="post" action="{% url 'usuarios:salir' %}" class="en-linea">{% csrf_token %}
+          <button class="boton-icono" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión">{% icono 'salir' %}</button>
+        </form>
+      </div>
+    </header>
+    <main class="contenido" id="contenido">
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% block capa %}{% endblock %}
+{% endblock %}
+{% if messages %}
+<div class="mensajes" role="status">
+  {% for m in messages %}<div class="aviso {{ m.tags|default:'azul' }}">{% if m.tags == 'rojo' or m.tags == 'ambar' %}{% icono 'aviso' 18 %}{% elif m.tags == 'verde' %}{% icono 'check' 18 %}{% else %}{% icono 'alerta' 18 %}{% endif %}<span>{{ m }}</span></div>{% endfor %}
+</div>
+{% endif %}
+<script src="{% static 'js/app.js' %}?v={{ version_estaticos }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}Importar clientes{% endblock %}
+{% block contenido %}
+{% if paso == 1 %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div><h1>Importar clientes</h1><p class="sub">Desde un fichero CSV exportado de otra herramienta</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:lista' %}">Cancelar</a></div>
+</div>
+<div class="relleno-libre cols-740">
+  <form class="tarjeta formulario" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="form-seccion"><h3>Elige el fichero</h3>
+      <label class="subida" style="padding:48px">{% icono 'subir' 26 %}<b style="font-weight:500">Arrastra el CSV o haz clic</b><input type="file" name="csv" accept=".csv" required><small>CSV separado por comas o punto y coma · máx. 10 MB</small></label>
+    </div>
+    <div class="botones-form"><button class="btn btn-primario" type="submit">Continuar</button></div>
+  </form>
+  <div class="columna">
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Cómo funciona</h2></div>
+      <div class="ok">{% icono 'check' 18 %} Relacionas cada columna con un campo</div>
+      <div class="ok">{% icono 'check' 18 %} Ves qué filas fallan y por qué</div>
+      <div class="ok">{% icono 'check' 18 %} Se avisa de los NIF duplicados</div>
+      <div class="ok">{% icono 'check' 18 %} Nada se importa hasta que confirmas</div>
+      <p class="texto-suave" style="margin-top:12px">Cada importación queda registrada con su resumen de creados y rechazados.</p>
+    </section>
+  </div>
+</div>
+{% else %}
+<form method="post" style="display:contents">{% csrf_token %}<input type="hidden" name="fichero" value="{{ fichero }}">
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div><h1>Importar clientes</h1><p class="sub">{{ nombre }} · {{ n_filas }} fila{{ n_filas|pluralize }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:importar' %}">Cancelar</a>
+    <button class="btn btn-secundario" type="submit" name="revisar" value="1">Revisar de nuevo</button>
+    <button class="btn btn-primario" type="submit" name="confirmar" value="1" {% if not validas %}disabled{% endif %}>Importar {{ validas|length }} cliente{{ validas|length|pluralize }}</button></div>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Relaciona las columnas</h2></div>
+    <p class="texto-suave">Hemos propuesto un campo para cada columna del fichero. Revísalos antes de importar.</p>
+    <div class="relacion suave peq" style="margin:10px 0 8px"><span>Columna del fichero</span><span></span><span>Campo en la aplicación</span></div>
+    <div class="scroll">
+      {% for i, cab, campo in columnas %}
+      <div class="relacion"><span class="origen">{{ cab }}</span>{% icono 'derecha' 20 %}
+        <select name="col_{{ i }}" aria-label="Campo para {{ cab }}">{% for v, t in campos %}<option value="{{ v }}" {% if v == campo %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Revisión</h2></div>
+      <div class="cifra"><span class="serif">{{ validas|length }}</span><small>filas listas para importar</small></div>
+      <div class="kv"><span>Con errores</span><span>{{ errores|length|add:0 }}</span></div>
+      <div class="kv"><span>NIF duplicados</span><span>{{ n_duplicados }}</span></div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Filas que no se importarán</h2></div>
+      <div class="filas scroll">{% for et, motivo, tipo in errores %}<div class="fila"><span><span class="t">{{ et }}</span><span class="s">{{ motivo }}</span></span>{% pill tipo %}</div>
+      {% empty %}<p class="vacio">Todas las filas son correctas.</p>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+</form>
+{% endif %}
+{% endblock %}

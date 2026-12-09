@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Abrir incidencia{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents">{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Abrir incidencia</h1><p class="sub">Para coordinar la resolución de un problema</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'cobros:panel' %}">Cancelar</a><button class="btn btn-primario" type="submit">Abrir incidencia</button></div>
+</div>
+{% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
+<div class="relleno-libre cols-740">
+  <section class="tarjeta formulario">
+    <div class="form-seccion"><h3>Sobre qué</h3>
+      <div class="fila-campos">
+        <div class="campo"><label for="cliente">Cliente</label><select id="cliente" name="cliente" onchange="location.search='?cliente='+this.value" required><option value="">Elige un cliente</option>{% for c in clientes %}<option value="{{ c.pk }}" {% if cliente and c.pk == cliente.pk %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="factura">Factura (opcional)</label><select id="factura" name="factura"><option value="">Ninguna: sobre el cliente</option>{% for x in facturas %}<option value="{{ x.pk }}" {% if f and x.pk == f.pk %}selected{% endif %}>{{ x.numero_completo }} · {{ x.importe_total|euros:x.moneda }} · {{ x.estado_visible|lower }}</option>{% endfor %}</select></div>
+      </div>
+    </div>
+    <div class="form-seccion"><h3>Detalle</h3>
+      <div class="fila-campos n1"><div class="campo"><label for="titulo">Título</label><input id="titulo" type="text" name="titulo" required placeholder="Por ejemplo: el cliente no reconoce el cargo de noviembre"></div></div>
+      <div class="fila-campos n1"><div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="4" required></textarea></div></div>
+      <div class="fila-campos">
+        <div class="campo"><label for="responsable">Responsable</label><select id="responsable" name="responsable">{% for u in usuarios %}<option value="{{ u.pk }}" {% if cliente.responsable_id == u.pk or not cliente.responsable_id and u == user %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="prioridad">Prioridad</label><select id="prioridad" name="prioridad"><option value="ALTA">Alta</option><option value="MEDIA" selected>Media</option><option value="BAJA">Baja</option></select></div>
+      </div>
+    </div>
+    <div class="form-seccion"><h3>Recordatorios</h3>
+      <div class="opciones" style="flex-direction:column;gap:12px">
+        <label class="check"><input type="checkbox" name="disputa" {% if f %}checked{% endif %}> Poner la factura en disputa y pausar sus recordatorios</label>
+        <label class="check"><input type="checkbox" name="pausar"> Pausar los recordatorios mientras esté abierta (sin disputa)</label>
+      </div>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+      <div class="ok">{% icono 'check' 18 %} Se avisa al responsable</div>
+      <div class="ok">{% icono 'check' 18 %} Los implicados pueden comentar y adjuntar</div>
+      <div class="ok">{% icono 'check' 18 %} Sin recordatorios si lo indicas</div>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Fecha de revisión</h2></div>
+      <div class="campo"><input type="date" name="fecha_revision" value="{{ revision|date:'Y-m-d' }}" aria-label="Fecha de revisión"></div>
+      <p class="texto-suave" style="margin-top:10px">Ese día se avisará al responsable para revisarla.</p>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% comment %}Adjuntos (FR50). Variables: adjuntos, accion_adjunto.{% endcomment %}
+<div class="filas scroll">
+  {% for a in adjuntos %}
+  <a class="fila" href="{% descarga 'adjunto' a.pk %}"><span><span class="t">{{ a.nombre_archivo }}</span><span class="s">{{ a.get_tipo_display }} · {{ a.tamano_bytes|tamano }} · {{ a.usuario.nombre_corto }}</span></span>{% icono 'descarga' 18 'tenue' %}</a>
+  {% empty %}<p class="vacio">Sin documentos adjuntos.</p>{% endfor %}
+</div>
+<form method="post" action="{{ accion_adjunto }}" enctype="multipart/form-data" class="apilado" style="gap:10px;margin-top:12px">{% csrf_token %}
+  <label class="subida">{% icono 'clip' 20 %}<span class="med">Adjuntar documento</span><input type="file" name="archivo" required accept=".pdf,.csv,.png,.jpg,.jpeg,.zip"><small>PDF, CSV, JPG, PNG o ZIP · máx. 10 MB</small></label>
+  <div class="fila-campos" style="margin:0"><select name="tipo" aria-label="Tipo de documento">{% for v, t in tipos_adjunto %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select>
+  <input type="text" name="descripcion" placeholder="Descripción" aria-label="Descripción"></div>
+  <button class="btn btn-secundario btn-sm btn-bloque" type="submit">{% icono 'subir' 16 %} Subir</button>
+</form>

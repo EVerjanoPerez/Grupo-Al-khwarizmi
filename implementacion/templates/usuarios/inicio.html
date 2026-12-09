@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="tarjeta bienvenida" aria-label="Bienvenida">
+  <span class="marca-agua">{% simbolo 260 '#edf4ff' %}</span>
+  {% avatar user.nombre 60 %}
+  <div>
+    <h1>{{ saludo }}, {{ user.nombre_corto }}</h1>
+    <p class="suave" style="margin-top:8px">{{ subtitulo }}</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="serif">{{ k.pct_cobrado|pct }}</span><br><small>cobrado este mes</small></div>
+    <div class="stat"><span class="serif">{{ k.n_emitidas }}</span><br><small>facturas emitidas</small></div>
+    <div class="stat"><span class="serif">{{ aprobar }}</span><br><small>{% if user.es_admin %}esperan tu aprobación{% else %}aprobaciones (solo admin.){% endif %}</small></div>
+  </div>
+</section>
+<div class="relleno cols-684">
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Pendiente para hoy</h2><span class="extra suave">{{ tareas|length }} tarea{{ tareas|length|pluralize }}</span></div>
+    <div class="scroll">
+      {% for ic, color, titulo, sub, boton, url in tareas %}
+      <div class="tarea">
+        <span class="icono-redondo {{ color }}">{% icono ic 18 %}</span>
+        <div class="textos"><b>{{ titulo }}</b><small>{{ sub }}</small></div>
+        <a class="btn btn-secundario btn-sm" href="{{ url }}">{{ boton }}</a>
+      </div>
+      {% empty %}
+      <div class="vacio">{% icono 'check' 28 'verde' %}<p style="margin-top:8px">No tienes nada pendiente para hoy. ¡Buen trabajo!</p></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="tarjeta">
+    <div class="titulo-tarjeta"><h2>Notificaciones</h2><a href="{% url 'usuarios:notificaciones' %}">Ver todas</a></div>
+    <div class="filas scroll">
+      {% for n in notis %}
+      <a class="fila" href="{% url 'usuarios:abrir_notificacion' n.pk %}">
+        <span><span class="t" {% if n.estado != 'NO_LEIDA' %}style="font-weight:400;color:var(--suave)"{% endif %}>{{ n.mensaje }}</span><span class="s">{% if n.detalle %}{{ n.detalle }} · {% endif %}{{ n.fecha_creacion|hace }}</span></span>
+        {% if n.estado == 'NO_LEIDA' %}<span class="punto-azul" aria-label="Sin leer"></span>{% endif %}
+      </a>
+      {% empty %}<p class="vacio">No tienes notificaciones.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

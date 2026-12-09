@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }}{% endblock %}
+{% block contenido %}
+{% include "clientes/_cabecera_ficha.html" %}
+<div class="relleno cols-720">
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2 style="display:flex;gap:12px;align-items:center">Suscripción {% if s %}{% pill c.estado_facturacion %}{% endif %}</h2></div>
+      {% if s %}
+      <div class="cols-3" style="display:grid;gap:12px">
+        <div><small class="suave">Plan</small><div style="font-weight:500">{{ s.plan }} · {{ s.cuota_actual|euros }} al mes</div></div>
+        <div><small class="suave">Próxima factura</small><div style="font-weight:500">{% if proxima %}{{ proxima|fecha_larga }}{% else %}—{% endif %}</div></div>
+        <div><small class="suave">Vence</small><div style="font-weight:500">El día {{ s.dia_vencimiento }} de cada mes</div></div>
+      </div>
+      {% if s.estado == 'PAUSADA' %}<div class="aviso ambar" style="margin-top:14px">{% icono 'reloj' 18 %}<span>Pausada desde el {{ s.fecha_inicio_pausa|fecha }}{% if s.fecha_reactivacion_prevista %} hasta el {{ s.fecha_reactivacion_prevista|fecha }}{% endif %} · {{ s.motivo_pausa }}</span></div>{% endif %}
+      {% if solicitud_baja and s.estado != 'CANCELADA' %}<div class="aviso ambar" style="margin-top:14px">{% icono 'aviso' 18 %}<span>Baja solicitada: efectiva el {{ s.fecha_fin|fecha }}.</span></div>{% endif %}
+      {% for e in excepciones %}<div class="aviso {% if e.aprobada %}verde{% else %}azul{% endif %}" style="margin-top:10px">{% icono 'alerta' 18 %}<span>{{ e.descripcion }} del {{ e.fecha_inicio|fecha }} al {{ e.fecha_fin|fecha }} · {{ e.estado_solicitud|lower }}</span></div>{% endfor %}
+      <div class="tarjeta-pie">
+        <span class="acciones" style="gap:20px">
+          {% if s.estado == 'ACTIVA' %}<a href="{% url 'clientes:pausar' c.pk %}">Pausar</a>{% endif %}
+          {% if s.estado == 'PAUSADA' %}<form method="post" action="{% url 'clientes:reactivar' c.pk %}">{% csrf_token %}<button class="btn-enlace">Reactivar ahora</button></form>{% endif %}
+          {% if s.estado != 'CANCELADA' %}<a href="{% url 'clientes:descuento' c.pk %}">Solicitar descuento</a>{% endif %}
+          {% if s.estado == 'CANCELADA' and c.estado == 'ACTIVO' %}<a href="{% url 'clientes:recurrente' c.pk %}">Activar una nueva suscripción</a>{% endif %}
+        </span>
+        {% if s.estado != 'CANCELADA' and not s.fecha_fin %}<a href="{% url 'clientes:baja' c.pk %}" class="rojo">Dar de baja</a>{% endif %}
+      </div>
+      {% else %}
+      <p class="texto-suave">Este cliente todavía no tiene facturación recurrente.</p>
+      {% if c.estado == 'ACTIVO' and not c.eliminado %}<div><a class="btn btn-primario btn-sm" href="{% url 'clientes:recurrente' c.pk %}">Activar facturación recurrente</a></div>{% endif %}
+      {% endif %}
+    </section>
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Pendiente de pago</h2><span class="serif" style="font-size:22px">{{ saldo.pendiente|euros:c.moneda }}</span></div>
+      <div class="filas" style="max-height:180px;overflow:auto">
+        {% for f in pendientes %}
+        <a class="fila" href="{% url 'facturacion:detalle' f.pk %}"><span><span class="t">{{ f.numero_completo }}</span><span class="s">{% if f.estado == 'VENCIDA' %}Venció el {{ f.fecha_vencimiento|fecha_larga }}{% else %}Vence el {{ f.fecha_vencimiento|fecha_larga }}{% endif %}</span></span>
+          <span class="derecha"><span class="importe">{{ f.pendiente|euros:f.moneda }}</span>{% pill f.estado_visible %}</span></a>
+        {% empty %}<p class="vacio" style="padding:14px">No debe nada. Está al corriente.</p>{% endfor %}
+      </div>
+      {% if pendientes %}<div class="tarjeta-pie"><span class="acciones" style="gap:20px"><a href="{% url 'cobros:registrar' %}?factura={{ pendientes.0.pk }}">Registrar un pago</a><a href="{% url 'cobros:disputa' pendientes.0.pk %}">Poner en disputa</a></span><span class="suave med">Facturado {{ saldo.facturado|euros:c.moneda }} · cobrado {{ saldo.cobrado|euros:c.moneda }}</span></div>{% endif %}
+    </section>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Últimas facturas</h2><a href="{% url 'clientes:facturas' c.pk %}">Ver todas</a></div>
+      <div class="filas scroll">
+        {% for f in ultimas %}
+        <a class="fila" href="{% url 'facturacion:detalle' f.pk %}"><span class="t" style="min-width:140px">{{ f.numero_completo }}</span><span class="suave med" style="flex:1">{{ f.fecha_emision|fecha_larga }}</span>
+          <span class="derecha"><span class="importe">{{ f.importe_total|euros:f.moneda }}</span>{% pill f.estado_visible %}</span></a>
+        {% empty %}<p class="vacio">Aún no hay facturas cobradas.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto">
+      <div class="titulo-tarjeta"><h2>Contacto de facturación</h2><a href="{% url 'clientes:contactos' c.pk %}">Contactos</a></div>
+      {% if contacto %}
+      <div class="kv"><span>Nombre</span><span>{{ contacto.nombre }}</span></div>
+      <div class="kv"><span>Email</span><span>{{ contacto.email|default:'—' }}</span></div>
+      <div class="kv"><span>Teléfono</span><span>{{ contacto.telefono|default:'—' }}</span></div>
+      <div class="kv"><span>Recibe facturas por</span><span>{{ contacto.canales_texto }}</span></div>
+      <div class="kv"><span>Idioma</span><span>{{ contacto.get_idioma_display }}</span></div>
+      {% else %}<div class="aviso ambar">{% icono 'aviso' 18 %}<span>No tiene contacto de facturación. <a href="{% url 'clientes:contacto_nuevo' c.pk %}">Añádelo</a> para poder enviarle facturas.</span></div>{% endif %}
+    </section>
+    <section class="tarjeta">
+      <div class="titulo-tarjeta"><h2>Notas internas</h2><a href="{% url 'clientes:actividad' c.pk %}">Actividad</a></div>
+      <div class="scroll">
+        {% for n in comentarios %}<div style="padding:8px 0;border-top:1px solid var(--borde)"><p class="suave peq">{{ n.autor }} · {{ n.fecha_creacion|hace }}{% if n.restringido_solo_admin %} · <span class="ambar">restringido</span>{% endif %}</p><p style="margin-top:4px">«{{ n.texto }}»</p></div>
+        {% empty %}<p class="texto-suave">Sin notas todavía.</p>{% endfor %}
+      </div>
+      <form method="post" action="{% url 'usuarios:comentar' 'cliente' c.pk %}" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.path }}">
+        <input type="text" name="texto" placeholder="Añadir una nota…  (Enter para guardar)" aria-label="Añadir una nota" required>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

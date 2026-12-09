@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Contacto · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" novalidate>{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a><span>/</span><a href="{% url 'clientes:contactos' c.pk %}">{{ c.nombre }}</a></div><h1>{% if obj %}Editar contacto{% else %}Añadir contacto{% endif %}</h1><p class="sub">{{ c.nombre }}</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:contactos' c.pk %}">Cancelar</a><button class="btn btn-primario" type="submit">Guardar contacto</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <section class="tarjeta formulario">
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Persona</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.nombre %}{% include "parciales/campo.html" with campo=form.cargo %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.email %}{% include "parciales/campo.html" with campo=form.telefono %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.funcion %}{% include "parciales/campo.html" with campo=form.idioma %}</div>
+    </div>
+    <div class="form-seccion"><h3>Canales y consentimientos</h3>
+      <div class="opciones" style="flex-direction:column;gap:12px">{% include "parciales/campo.html" with campo=form.recibe_email %}{% include "parciales/campo.html" with campo=form.consiente_whatsapp %}{% include "parciales/campo.html" with campo=form.activo %}</div>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>A tener en cuenta</h2></div>
+      <p class="texto-suave">Las facturas se envían a los contactos de facturación activos, en su idioma.</p>
+      <p class="texto-suave">WhatsApp es un canal complementario: solo se usa si el contacto lo consiente y tiene un número con prefijo internacional.</p>
+      <p class="texto-suave">Un contacto inactivo conserva el histórico de los envíos que recibió.</p>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div><h1>Clientes</h1><p class="sub">{{ total }} cliente{{ total|pluralize }}{% if mios %} · {{ mios }} asignado{{ mios|pluralize }} a ti{% endif %}</p></div>
+  {% if user.es_admin %}<div class="acciones">
+    <a class="btn btn-secundario" href="{% url 'clientes:importar' %}">{% icono 'subir' 18 %} Importar CSV</a>
+    <a class="btn btn-primario" href="{% url 'clientes:alta' %}">{% icono 'mas' 18 %} Alta de cliente</a>
+  </div>{% endif %}
+</div>
+<form class="barra" method="get" id="form-filtros">
+  <label class="campo-icono" style="width:340px;max-width:100%">{% icono 'buscar' 18 %}<input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar por nombre, NIF o email" aria-label="Buscar clientes"></label>
+  <input type="hidden" name="vista" value="{{ vista }}">
+  <button class="btn btn-secundario" type="button" data-abrir="panel-filtros">{% icono 'filtro' 18 %} Filtros{% if filtros_activos %} · {{ filtros_activos }}{% endif %}</button>
+  <button class="btn btn-secundario" type="button" id="modo-seleccion">{% icono 'check' 18 %} Seleccionar</button>
+  <div class="segmentado derecha">
+    <a href="{% con_param vista='todos' pagina='' %}" class="{% if vista == 'todos' %}activo{% endif %}">Todos</a>
+    <a href="{% con_param vista='favoritos' pagina='' %}" class="{% if vista == 'favoritos' %}activo{% endif %}">Favoritos</a>
+    <a href="{% con_param vista='recientes' pagina='' %}" class="{% if vista == 'recientes' %}activo{% endif %}">Recientes</a>
+  </div>
+</form>
+<div class="tabla-marco" style="flex:1 1 0;min-height:320px" data-seleccion>
+  <div class="scroll">
+  <table class="tabla">
+    <thead><tr>
+      <th class="col-sel {% if not seleccionando %}oculto{% endif %}" style="width:56px"><input type="checkbox" id="seleccionar-todos" aria-label="Seleccionar todos"></th>
+      <th>Cliente</th><th class="ocultar-movil">Responsable</th><th>Suscripción</th><th class="der">Pendiente de pago</th><th style="width:60px"></th>
+    </tr></thead>
+    <tbody>
+    {% for c in pagina %}
+      <tr class="enlace" data-href="{% url 'clientes:ficha' c.pk %}" tabindex="0">
+        <td class="col-sel {% if not seleccionando %}oculto{% endif %}"><input type="checkbox" name="ids" value="{{ c.pk }}" aria-label="Seleccionar {{ c.nombre }}"></td>
+        <td class="dos"><b>{{ c.nombre }}</b><small>{{ c.nif }}{% if c.ciudad %} · {{ c.ciudad }}{% endif %}{% for e in c.etiquetas.all %} · {{ e }}{% endfor %}</small></td>
+        <td class="ocultar-movil">{% if c.responsable %}<span class="persona">{% avatar c.responsable.nombre 24 %} {{ c.responsable }}</span>{% else %}{% pill 'Sin asignar' %}{% endif %}</td>
+        <td>{% pill c.estado_facturacion %}</td>
+        <td class="der num">{% with d=c.deuda %}{% if d %}{{ d|euros:c.moneda }}{% else %}<span class="tenue">—</span>{% endif %}{% endwith %}</td>
+        <td class="der tenue">{% icono 'derecha' 20 %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vacio">No hay clientes que coincidan con la búsqueda.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "parciales/paginacion.html" %}
+</div>
+{% endblock %}
+{% block capa %}
+<dialog class="lateral" id="panel-filtros" aria-label="Filtros">
+  <form method="get">
+    <div class="lateral-cuerpo">
+      <h2>Filtros</h2>
+      <input type="hidden" name="q" value="{{ request.GET.q|default:'' }}"><input type="hidden" name="vista" value="{{ vista }}">
+      <div class="campo"><label for="f-ciudad">Ubicación</label><input id="f-ciudad" type="text" name="ciudad" value="{{ request.GET.ciudad|default:'' }}" placeholder="Todas"></div>
+      <div class="campo"><label for="f-resp">Responsable</label><select id="f-resp" name="responsable"><option value="">Todos</option><option value="ninguno" {% if request.GET.responsable == 'ninguno' %}selected{% endif %}>Sin responsable</option>{% for u in responsables %}<option value="{{ u.pk }}" {% if request.GET.responsable == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+      <div class="grupo"><span class="etiqueta-campo">Sector</span>{% for s in sectores %}<label class="check"><input type="checkbox" name="sector" value="{{ s }}" {% if s|esta_en:sel_sectores %}checked{% endif %}> {{ s }}</label>{% endfor %}</div>
+      <div class="grupo"><span class="etiqueta-campo">Estado de la suscripción</span>{% for v, t in estados %}<label class="check"><input type="checkbox" name="estado" value="{{ v }}" {% if v|esta_en:sel_estados %}checked{% endif %}> {{ t }}</label>{% endfor %}</div>
+      <div class="campo"><label for="f-etq">Etiquetas</label><select id="f-etq" name="etiqueta"><option value="">Cualquiera</option>{% for e in etiquetas %}<option {% if request.GET.etiqueta == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="modal-pie"><a class="btn btn-secundario" href="{% url 'clientes:lista' %}">Limpiar</a><button class="btn btn-primario" type="submit">Ver clientes</button></div>
+  </form>
+</dialog>
+<div class="barra-masiva oculto" id="barra-masiva" role="region" aria-label="Acciones masivas">
+  <span class="serif" id="contador-seleccion">0 seleccionados</span>
+  {% if user.es_admin %}
+  <form method="post" action="{% url 'clientes:masivas' %}">{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="reasignar">Reasignar</button></form>
+  <button class="btn btn-secundario" type="button" data-abrir="dialogo-sector">Cambiar sector</button>
+  {% endif %}
+  <form method="post" action="{% url 'clientes:masivas' %}" data-repetible>{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="exportar">Exportar</button></form>
+  <form method="post" action="{% url 'clientes:masivas' %}" data-repetible>{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="informe">Informes</button></form>
+  <button class="btn-enlace suave" type="button" data-cancelar-seleccion style="margin-left:12px;font-size:14px">Cancelar</button>
+</div>
+<dialog class="modal" id="dialogo-sector">
+  <form method="post" action="{% url 'clientes:masivas' %}">{% csrf_token %}<input type="hidden" name="ids" data-ids><input type="hidden" name="accion" value="sector">
+    <div class="modal-cuerpo"><h2>Cambiar el sector</h2>
+      <p class="suave">Se cambiará el sector de los clientes seleccionados. Queda registrado en la auditoría.</p>
+      <div class="campo"><label for="nuevo-sector">Nuevo sector</label><select id="nuevo-sector" name="sector">{% for s in sectores %}<option>{{ s }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">Cambiar sector</button></div>
+  </form>
+</dialog>
+{% endblock %}

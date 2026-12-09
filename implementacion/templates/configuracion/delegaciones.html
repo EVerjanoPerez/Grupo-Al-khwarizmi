@@ -1,0 +1,27 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Delegación temporal{% endblock %}
+{% block h1 %}Delegación temporal{% endblock %}{% block sub %}Para que ningún cliente quede desatendido durante una ausencia{% endblock %}
+{% block acciones %}<a class="btn btn-secundario" href="{% url 'configuracion:usuarios' %}">Cancelar</a>{% if titular %}<button class="btn btn-primario" form="form-delegar">Crear delegación</button>{% endif %}{% endblock %}
+{% block ajustes %}
+<div class="relleno-libre" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="columna">
+  <form class="tarjeta formulario" method="post" id="form-delegar" style="flex:0 0 auto">{% csrf_token %}
+    <div class="form-seccion"><h3>Ausencia</h3>
+      <div class="fila-campos"><div class="campo"><label for="titular">Se ausenta</label><select id="titular" name="titular" onchange="location.search='?titular='+this.value"><option value="">Elige una persona</option>{% for u in usuarios %}<option value="{{ u.pk }}" {% if titular and u.pk == titular.pk %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="sustituto">La sustituye</label><select id="sustituto" name="sustituto">{% for u in usuarios %}{% if not titular or u.pk != titular.pk %}<option value="{{ u.pk }}">{{ u }}</option>{% endif %}{% endfor %}</select></div></div>
+      <div class="fila-campos"><div class="campo"><label for="desde">Desde</label><input id="desde" type="date" name="desde" value="{{ hoy|date:'Y-m-d' }}"></div><div class="campo"><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" value="{{ fin|date:'Y-m-d' }}"></div></div>
+    </div>
+    {% if titular %}<div class="form-seccion"><h3>Clientes</h3>
+      <div class="opciones"><label class="check"><input type="radio" name="alcance" value="todos" checked> Todos sus clientes ({{ clientes|length }})</label><label class="check"><input type="radio" name="alcance" value="algunos"> Solo algunos</label></div>
+      <div class="filas" style="max-height:260px;overflow:auto;margin-top:10px">{% for c in clientes %}<label class="fila check" style="min-height:44px"><input type="checkbox" name="clientes" value="{{ c.pk }}"> <span style="flex:1">{{ c.nombre }}</span><span class="suave peq">{{ c.estado_facturacion }}</span></label>{% empty %}<p class="vacio">{{ titular }} no tiene clientes asignados.</p>{% endfor %}</div>
+      <p class="texto-suave peq">Las casillas solo cuentan si eliges «Solo algunos».</p>
+    </div>{% endif %}
+  </form>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Al terminar</h2></div><p class="texto-suave">La delegación caduca sola y la asignación principal no cambia. Mientras dure, el sustituto ve y gestiona esos clientes como si fueran suyos.</p></section>
+  </div>
+  <section class="tarjeta"><div class="titulo-tarjeta"><h2>Delegaciones activas</h2></div>
+    <div class="filas scroll">{% for d in activas %}<div class="fila"><span><span class="t">{{ d.titular }} → {{ d.sustituto }}</span><span class="s">{% if d.fecha_inicio > hoy %}del {{ d.fecha_inicio|fecha }} {% endif %}hasta el {{ d.fecha_fin|fecha }} · {{ d.clientes.count }} clientes</span></span>
+      <form method="post">{% csrf_token %}<button class="btn-enlace rojo" name="cancelar" value="{{ d.pk }}">Cancelar</button></form></div>{% empty %}<p class="vacio">No hay delegaciones activas.</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

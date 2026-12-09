@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Alta de cliente{% endblock %}
+{% block contenido %}
+<form method="post" style="display:contents" novalidate>{% csrf_token %}
+<div class="cabecera">
+  <div><div class="miga"><a href="{% url 'clientes:lista' %}">Clientes</a></div><h1>Alta de cliente</h1><p class="sub">Los datos fiscales son obligatorios para poder facturar.</p></div>
+  <div class="acciones"><a class="btn btn-secundario" href="{% url 'clientes:lista' %}">Cancelar</a><button class="btn btn-primario" type="submit">Guardar cliente</button></div>
+</div>
+<div class="relleno-libre cols-740">
+  <section class="tarjeta formulario">
+    {% include "parciales/errores_form.html" %}
+    <div class="form-seccion"><h3>Datos fiscales</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.razon_social %}{% include "parciales/campo.html" with campo=form.nif %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.nombre_comercial %}</div>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.direccion_fiscal %}{% include "parciales/campo.html" with campo=form.codigo_postal %}{% include "parciales/campo.html" with campo=form.ciudad %}</div>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=form.provincia %}{% include "parciales/campo.html" with campo=form.pais %}{% include "parciales/campo.html" with campo=form.moneda %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.sector %}{% include "parciales/campo.html" with campo=form.tarifa_rango %}</div>
+      {% if duplicados %}
+      <div class="aviso ambar" style="margin-bottom:14px">{% icono 'aviso' 18 %}<span>Ya existe {{ duplicados|length }} cliente{{ duplicados|length|pluralize }} con este NIF: {% for d in duplicados %}<a href="{% url 'clientes:ficha' d.pk %}">{{ d.nombre }}</a>{% if d.estado == 'BAJA' or d.eliminado %} (dado de baja){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}. No se fusionan solos.</span></div>
+      {% for d in duplicados %}{% if d.estado == 'BAJA' or d.eliminado %}<button class="btn btn-secundario btn-sm" name="reactivar" value="{{ d.pk }}" style="margin-bottom:14px">Reactivar la ficha histórica de {{ d.nombre }}</button>{% endif %}{% endfor %}
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.motivo_nif_repetido %}</div>
+      {% endif %}
+    </div>
+    <div class="form-seccion"><h3>Contacto de facturación</h3>
+      <div class="fila-campos n3">{% include "parciales/campo.html" with campo=contacto.nombre %}{% include "parciales/campo.html" with campo=contacto.email %}{% include "parciales/campo.html" with campo=contacto.telefono %}</div>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=contacto.idioma %}
+        <div class="campo"><span class="etiqueta-campo">Acepta recibir facturas por</span><div class="opciones">{% include "parciales/campo.html" with campo=contacto.recibe_email %}{% include "parciales/campo.html" with campo=contacto.consiente_whatsapp %}</div></div></div>
+    </div>
+    <div class="form-seccion"><h3>Organización</h3>
+      <div class="fila-campos">{% include "parciales/campo.html" with campo=form.responsable %}{% include "parciales/campo.html" with campo=form.etiquetas %}</div>
+      <div class="fila-campos n1">{% include "parciales/campo.html" with campo=form.idioma %}</div>
+    </div>
+  </section>
+  <div class="columna">
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Comprobaciones</h2></div>
+      <div class="ok">{% icono 'check' 18 %} Se valida el NIF según el país</div>
+      <div class="ok">{% icono 'check' 18 %} Se avisa si otro cliente tiene el mismo NIF</div>
+      <div class="ok">{% icono 'check' 18 %} Se distingue lo imprescindible para facturar</div>
+      <p class="texto-suave" style="margin-top:10px">Para emitir facturas hacen falta: razón social, NIF, dirección, código postal, ciudad, país y el email del contacto de facturación.</p>
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Después del alta</h2></div>
+      <p class="texto-suave">Se avisará al responsable de que tiene un cliente nuevo.</p>
+      <p class="texto-suave">El siguiente paso es activar su facturación recurrente: verás el cálculo del primer mes antes de confirmar.</p>
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

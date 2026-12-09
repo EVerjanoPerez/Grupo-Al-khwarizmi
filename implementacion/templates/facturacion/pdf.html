@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Vista previa · {{ f.numero_completo }}{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <div>
+    <div class="miga">{% if es_presupuesto %}<a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a><span>/</span><a href="{% url 'facturacion:presupuesto' f.pk %}">{{ f.numero_completo }}</a>{% else %}<a href="{% url 'facturacion:lista' %}">Facturas</a><span>/</span><a href="{% url 'facturacion:detalle' f.pk %}?ver=1">{{ f.numero_completo }}</a>{% endif %}</div>
+    <h1>Vista previa del PDF</h1><p class="sub">Es el mismo documento que recibe el cliente</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuesto' f.pk %}{% elif f.estado_actual.editable %}{% url 'facturacion:editar' f.pk %}{% else %}{% url 'facturacion:detalle' f.pk %}{% endif %}">Cerrar</a>
+    <a class="btn btn-primario" href="{% if es_presupuesto %}{% descarga 'presupuesto' f.pk %}{% else %}{% descarga 'factura' f.pk %}{% endif %}">{% icono 'descarga' 18 %} Descargar</a>
+  </div>
+</div>
+<div class="relleno cols-740">
+  <section class="tarjeta marco-pdf">
+    <iframe class="hoja-pdf" style="height:100%" src="{% if es_presupuesto %}{% descarga 'presupuesto' f.pk True %}{% else %}{% descarga 'factura' f.pk True %}{% endif %}#view=FitH" title="PDF"></iframe>
+  </section>
+  <div class="columna">
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Documento</h2></div>
+      <div class="kv"><span>Páginas</span><span>1</span></div>
+      {% if tamano %}<div class="kv"><span>Tamaño</span><span>{{ tamano|tamano }}</span></div>{% endif %}
+      <div class="kv"><span>Idioma</span><span>{% if f.idioma == 'en' %}Inglés{% else %}Español{% endif %}</span></div>
+      {% if not es_presupuesto %}<div class="kv"><span>Estado</span><span>{{ f.estado_visible }}</span></div>{% endif %}
+    </section>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Envío</h2></div>
+      {% if es_presupuesto %}<p class="texto-suave">El cliente recibe este PDF por email para aceptarlo o rechazarlo.</p>
+      {% elif f.numero %}<p class="texto-suave">Este PDF se generó al emitir la factura y se guarda tal cual: nunca se vuelve a generar con otros datos, aunque cambie la plantilla o el logo.</p>
+      {% else %}<p class="texto-suave">Es un borrador: el PDF definitivo se genera y se guarda al emitir la factura, con su número.</p>{% endif %}
+      <p class="texto-suave">El enlace de descarga es personal y caduca a los 10 minutos.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

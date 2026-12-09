@@ -1,0 +1,21 @@
+{% extends "configuracion/_base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block h1 %}Auditoría{% endblock %}{% block sub %}Quién hizo qué, cuándo y qué cambió{% endblock %}
+{% block ajustes %}
+<form class="barra" method="get" style="margin:0">
+  <select name="usuario" data-autoenviar style="width:auto" aria-label="Usuario"><option value="">Usuario: todos</option><option value="sistema" {% if request.GET.usuario == 'sistema' %}selected{% endif %}>Sistema</option>{% for u in usuarios %}<option value="{{ u.pk }}" {% if request.GET.usuario == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+  <select name="operacion" data-autoenviar style="width:auto" aria-label="Operación"><option value="">Operación: todas</option>{% for o in operaciones %}<option {% if request.GET.operacion == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  <select name="dias" data-autoenviar style="width:auto" aria-label="Periodo"><option value="1" {% if dias == 1 %}selected{% endif %}>Último día</option><option value="7" {% if dias == 7 %}selected{% endif %}>Últimos 7 días</option><option value="30" {% if dias == 30 %}selected{% endif %}>Últimos 30 días</option><option value="0" {% if dias == 0 %}selected{% endif %}>Todo</option></select>
+  <label class="campo-icono" style="width:220px">{% icono 'buscar' 18 %}<input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Elemento o valor" aria-label="Buscar en la auditoría"></label>
+</form>
+<div class="tabla-marco" style="flex:1 1 0">
+  <div class="scroll"><table class="tabla">
+    <thead><tr><th>Cuándo</th><th>Quién</th><th>Operación</th><th>Elemento</th><th>Cambio</th></tr></thead>
+    <tbody>{% for r in pagina %}<tr><td style="white-space:nowrap">{{ r.fecha_hora|fecha_corta }} {{ r.fecha_hora|hora }}</td><td>{{ r.usuario|default:'Sistema' }}</td><td style="font-weight:500">{{ r.tipo_operacion }}</td><td>{{ r.entidad_afectada }}</td>
+      <td class="suave" style="max-width:420px">{% if r.valor_anterior %}{{ r.valor_anterior|truncatechars:60 }} → {% endif %}{{ r.valor_nuevo|truncatechars:90 }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="vacio">Sin registros con estos filtros.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="tabla-pie"><span>El registro no se puede modificar ni borrar, ni siquiera por un superadministrador. · {{ pagina.paginator.count }} registros</span>
+    <span class="paginas">{% if pagina.has_previous %}<a href="{% con_param pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}{% if pagina.has_next %}<a href="{% con_param pagina=pagina.next_page_number %}">Siguiente</a>{% endif %}<a href="{% con_param exportar=1 %}">Exportar</a></span></div>
+</div>
+{% endblock %}
