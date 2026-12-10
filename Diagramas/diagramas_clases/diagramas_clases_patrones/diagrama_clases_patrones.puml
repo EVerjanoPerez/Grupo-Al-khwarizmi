@@ -1,7 +1,8 @@
 @startuml
 ' =====================================================
 '  DIAGRAMA DE CLASES · Sistema de facturación y cobros de Turbine
-'  Versión definitiva alineada con Componentes, ER, CUs y Patrones
+'  Versión con patrones, alineada con Componentes, ER, CUs
+'  y con la implementación (implementacion/)
 ' =====================================================
 
 title Sistema de facturación y cobros de Turbine · Diagrama de clases
@@ -57,7 +58,7 @@ legend left
   |<#FDE9D3>     | 4 · Facturación, presupuestos y aprobaciones |
   |<#FBE0E0>     | 5 · Cobros, impagos e incidencias |
   |<#FFF4C9>     | 6 · Informes, paquetes y operaciones masivas |
-  |<#ECECEC>     | Enumeraciones (22 listas de valores posibles) |
+  |<#ECECEC>     | Enumeraciones (21 listas de valores posibles) |
 endlegend
 
 ' =====================================================
@@ -66,16 +67,16 @@ endlegend
 package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
 
   interface IMensajeria <<B1>> {
-    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+    + bool enviar(String destinatario, String asunto, String cuerpo, List<File> adjuntos)
   }
-  note top of IMensajeria : <<Adapter>>\nAísla Email y WhatsApp (NFR6)
+  note top of IMensajeria : <<Adapter>>\nAísla Email y WhatsApp (NFR6).\nCada adaptador traduce la llamada a la API\ndel proveedor externo (Diagrama de Componentes).
 
   class EmailAdapter <<B1>> {
-    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+    + bool enviar(String destinatario, String asunto, String cuerpo, List<File> adjuntos)
   }
 
   class WhatsAppAdapter <<B1>> {
-    + bool enviar(String destinatario, String asunto, String cuerpo, File adjunto)
+    + bool enviar(String destinatario, String asunto, String cuerpo, List<File> adjuntos)
   }
 
   class Usuario <<B1>> {
@@ -91,8 +92,8 @@ package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
     - List<CanalNotificacion> canalesPreferidos
     + Sesion iniciarSesion(String correo, String pass)
     + void cerrarSesion()
-    + void recuperarPassword()
-    + bool enviarInvitacion()
+    + void recuperarPassword(IMensajeria servicio)
+    + bool enviarInvitacion(IMensajeria servicio)
     + void reactivarCuenta()
     + void desactivarCuenta(String motivo)
     + void invalidarSesionesActivas()
@@ -196,7 +197,7 @@ package "2 · Configuración, auditoría y datos" #F7F4FC {
     - EntornoPasarela entorno
     + bool guardarCredencialesCifradas(String apiKey, String secret)
     + bool probarConexion()
-    + Object obtenerClienteAPI()
+    + IPasarela obtenerAdaptador()
   }
 
   class PlantillaMensaje <<B2>> {
@@ -209,7 +210,7 @@ package "2 · Configuración, auditoría y datos" #F7F4FC {
     - String cuerpo
     - List<String> variablesDisponibles
     + String previsualizar(Map<String, String> datosPrueba)
-    + bool enviarPrueba(String destinatarioTest)
+    + bool enviarPrueba(String destinatarioTest, IMensajeria servicio)
     + String renderizar(Map<String, String> datos)
   }
 
@@ -251,10 +252,11 @@ package "2 · Configuración, auditoría y datos" #F7F4FC {
     - String entidadAfectada
     - String valorAnterior
     - String valorNuevo
-    + void alCambiarEstado(Factura f)
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
     {static} + RegistroAuditoria registrarEvento(Usuario u, String tipoOperacion, String entidad, String valorAnterior, String valorNuevo)
     {static} + List<RegistroAuditoria> consultar(Usuario usuario, String tipoOperacion, String entidad, Date desde, Date hasta)
   }
+  note bottom of RegistroAuditoria : <<Observer>> (observador concreto)\nCada aviso crea un registro nuevo con\nregistrarEvento(): nunca modifica uno existente.
 
   class PeriodoContable <<B2>> {
     - String idPeriodo
@@ -303,12 +305,10 @@ package "3 · Clientes y suscripciones" #F4FBF5 {
 
   class Cliente <<B3>> {
     - int idCliente
-    - String nombreComercial
     - String razonSocial
     - String nif
     - String direccionFiscal
     - String pais
-    - String moneda
     - String sector
     - List<String> etiquetas
     - EstadoCliente estado
@@ -345,7 +345,6 @@ package "3 · Clientes y suscripciones" #F4FBF5 {
     - String funcion
     - String idioma
     - bool consienteWhatsApp
-    - bool activo
     + CanalNotificacion obtenerCanalEnvio()
     + void anonimizarDatos()
     + void eliminarDatos()
@@ -409,55 +408,96 @@ package "3 · Clientes y suscripciones" #F4FBF5 {
 ' =====================================================
 package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
 
-  interface IFabricaFactura <<B4>> {
-    + Factura crearFactura(Cliente c)
+  abstract class IFabricaFactura <<B4>> {
+    + Factura crearFactura(Cliente c, Usuario u, Map<String, Object> datos)
+    {abstract} # void inicializar(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
+    {abstract} # List<LineaFactura> crearLineas(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
   }
-  note top of IFabricaFactura : <<Factory Method>>
+  note top of IFabricaFactura : <<Factory Method>>\ncrearFactura() es común: crea la Factura y llama a\ninicializar() y crearLineas(), que cada fábrica redefine.
 
   class FabricaFacturaPuntual <<B4>> {
-    + Factura crearFactura(Cliente c)
+    # void inicializar(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
+    # List<LineaFactura> crearLineas(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
   }
 
   class FabricaFacturaRecurrente <<B4>> {
-    + Factura crearFactura(Cliente c)
+    # void inicializar(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
+    # List<LineaFactura> crearLineas(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
   }
 
   class FabricaFacturaRectificativa <<B4>> {
-    + Factura crearFactura(Cliente c)
+    # void inicializar(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
+    # List<LineaFactura> crearLineas(Factura f, ConfiguracionSistema cfg, Map<String, Object> datos)
   }
+  note bottom of FabricaFacturaRecurrente : datos que recibe cada fábrica:\n· Puntual: líneas, vencimiento y centro de coste (CU-28)\n· Recurrente: suscripción, mes y fecha de alta\n   si hay prorrateo (CU-06, CU-29)\n· Rectificativa: factura original, motivo e\n   importe correcto (CU-21)
 
   interface IObservadorFactura <<B4>> {
-    + void alCambiarEstado(Factura f)
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
   }
-  note top of IObservadorFactura : <<Observer>>
+  note top of IObservadorFactura : <<Observer>>\nObservadores: RegistroAuditoria (CU-20)\ny ObservadorNotificaciones (CU-32)
+
+  class ObservadorNotificaciones <<B4>> {
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
+  }
 
   interface IEstadoFactura <<B4>> {
     + EstadoFactura obtenerEstado()
+    + bool puedePasarA(EstadoFactura nuevo)
     + bool editar(Factura f)
+    + bool eliminar(Factura f)
     + bool emitir(Factura f)
+    + bool registrarCobro(Factura f, Cobro c)
+    + bool rectificar(Factura f, String motivo)
     + bool anular(Factura f, String motivo)
+    + bool declararIncobrable(Factura f, String motivo)
   }
-  note top of IEstadoFactura : <<State>>
+  note top of IEstadoFactura : <<State>>\nCada estado decide si admite la operación y, si la admite,\nllama a f.cambiarEstado(). Cada estado solo muestra las\noperaciones que admite: el resto devuelven false.\nHay una única instancia de cada estado, compartida.
 
   class EstadoBorrador <<B4>> {
     + EstadoFactura obtenerEstado()
     + bool editar(Factura f)
+    + bool eliminar(Factura f)
     + bool emitir(Factura f)
-    + bool anular(Factura f, String motivo)
+  }
+
+  class EstadoPendienteAprobacion <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool emitir(Factura f)
   }
 
   class EstadoEmitida <<B4>> {
     + EstadoFactura obtenerEstado()
-    + bool editar(Factura f)
-    + bool emitir(Factura f)
+    + bool registrarCobro(Factura f, Cobro c)
+    + bool rectificar(Factura f, String motivo)
     + bool anular(Factura f, String motivo)
+    + bool declararIncobrable(Factura f, String motivo)
+  }
+
+  class EstadoVencida <<B4>> {
+    + EstadoFactura obtenerEstado()
   }
 
   class EstadoPagada <<B4>> {
     + EstadoFactura obtenerEstado()
-    + bool editar(Factura f)
-    + bool emitir(Factura f)
-    + bool anular(Factura f, String motivo)
+    + bool rectificar(Factura f, String motivo)
+  }
+
+  class EstadoIncobrable <<B4>> {
+    + EstadoFactura obtenerEstado()
+    + bool registrarCobro(Factura f, Cobro c)
+  }
+
+  abstract class EstadoFinal <<B4>> {
+    + bool puedePasarA(EstadoFactura nuevo)
+  }
+  note bottom of EstadoFinal : Rectificada o anulada: la factura\nconserva su número y ya no cambia.
+
+  class EstadoRectificada <<B4>> {
+    + EstadoFactura obtenerEstado()
+  }
+
+  class EstadoAnulada <<B4>> {
+    + EstadoFactura obtenerEstado()
   }
 
   class ProductoCatalogo <<B4>> {
@@ -495,11 +535,11 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
     - double totalImpuestos
     - double importeTotal
     - double saldoPendiente
-    - IEstadoFactura estadoActual
     - bool enDisputa
     + EstadoFactura obtenerEstado()
+    ~ void cambiarEstado(IEstadoFactura nuevo, Usuario u)
     + void suscribirObservador(IObservadorFactura obs)
-    + void notificarObservadores()
+    - void notificarObservadores(EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
     + void calcularTotales()
     + void agregarLineaDesdeCatalogo(ProductoCatalogo p, int cantidad, double dto)
     + bool modificarBorrador()
@@ -511,10 +551,11 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
     + void marcarComoPagada(Cobro c)
     + int calcularDiasRetraso()
     + bool requiereRecordatorio(Date fecha)
-    + Factura crearRectificativa(String motivo)
+    + Factura crearRectificativa(String motivo, double importeCorrecto)
     + bool anular(String motivo)
     + void declararIncobrable(String motivo)
   }
+  note right of Factura : Contexto de State y sujeto de Observer.\nmodificarBorrador, eliminarBorrador, emitir,\nmarcarComoPagada, crearRectificativa, anular\ny declararIncobrable delegan en estadoActual.\ncambiarEstado() avisa a los observadores.
 
   class LineaFactura <<B4>> {
     - int numeroLinea
@@ -561,17 +602,20 @@ package "5 · Cobros, impagos e incidencias" #FEF6F6 {
   interface IPasarela <<B5>> {
     + List<Cobro> consultarMovimientos(Date desde)
     + bool verificarFirmaWebhook(String payload, String firma)
+    + bool probarConexion()
   }
-  note top of IPasarela : <<Adapter>>\nAlineado con Componentes (NFR6)
+  note top of IPasarela : <<Adapter>>\nAlineado con Componentes (NFR6).\nLos cobros manuales (origen = MANUAL, CU-12)\nno pasan por ninguna pasarela.
 
   class StripeAdapter <<B5>> {
     + List<Cobro> consultarMovimientos(Date desde)
     + bool verificarFirmaWebhook(String payload, String firma)
+    + bool probarConexion()
   }
 
   class RevolutAdapter <<B5>> {
     + List<Cobro> consultarMovimientos(Date desde)
     + bool verificarFirmaWebhook(String payload, String firma)
+    + bool probarConexion()
   }
 
   class Cobro <<B5>> {
@@ -617,24 +661,60 @@ package "5 · Cobros, impagos e incidencias" #FEF6F6 {
 package "6 · Informes, paquetes y operaciones masivas" #FFFDF0 {
 
   interface IComandoMasivo <<B6>> {
+    + int contarAfectados()
+    + bool esSensible()
     + void ejecutar()
-    + String obtenerResultado()
+    + ResultadoMasivo obtenerResultado()
   }
-  note top of IComandoMasivo : <<Command>>\nSin undo(): envío externo irreversible
+  note top of IComandoMasivo : <<Command>>\nCada comando guarda sus elementos y parámetros.\nSin undo(): hay acciones irreversibles (envíos al cliente).
+
+  class ResultadoMasivo <<B6>> {
+    - int total
+    - int exitos
+    - List<String> errores
+    - File archivo
+  }
 
   class ReasignarClientesCommand <<B6>> {
+    - List<Cliente> clientes
+    - Usuario nuevoResponsable
+    + int contarAfectados()
+    + bool esSensible()
     + void ejecutar()
-    + String obtenerResultado()
+    + ResultadoMasivo obtenerResultado()
   }
 
-  class EnvioMasivoFacturasCommand <<B6>> {
+  class CambiarSectorCommand <<B6>> {
+    - List<Cliente> clientes
+    - String sector
+    + int contarAfectados()
+    + bool esSensible()
     + void ejecutar()
-    + String obtenerResultado()
+    + ResultadoMasivo obtenerResultado()
   }
 
   class ExportarSeleccionCommand <<B6>> {
+    - List<Cliente> clientes
+    + int contarAfectados()
+    + bool esSensible()
     + void ejecutar()
-    + String obtenerResultado()
+    + ResultadoMasivo obtenerResultado()
+  }
+
+  class InformeSeleccionCommand <<B6>> {
+    - List<Cliente> clientes
+    + int contarAfectados()
+    + bool esSensible()
+    + void ejecutar()
+    + ResultadoMasivo obtenerResultado()
+  }
+
+  class EnvioMasivoFacturasCommand <<B6>> {
+    - List<Factura> facturas
+    + int contarAfectados()
+    + bool esSensible()
+    + void ejecutar()
+    + ResultadoMasivo obtenerResultado()
   }
 
   class Informe <<B6>> {
@@ -662,30 +742,25 @@ package "6 · Informes, paquetes y operaciones masivas" #FFFDF0 {
 
   class AccionMasiva <<B6>> {
     - int idAccionMasiva
-    - TipoAccionMasiva tipoAccion
     - bool confirmada
     - DateTime fechaEjecucion
-    - int totalProcesados
-    - int totalExitosos
-    - int totalFallidos
-    - Map<String, bool> resultadosPorElemento
-    - Map<String, String> erroresDetalle
-    + int previsualizarAfectados(List<Object> elementos)
+    + int previsualizarAfectados()
     + bool esSensible()
     + void confirmar()
-    + void ejecutarComando(IComandoMasivo comando)
+    + ResultadoMasivo ejecutarComando()
     + String obtenerInformeResultados()
   }
+  note bottom of AccionMasiva : Invocador del Command (CU-33): muestra cuántos\nelementos se verán afectados, pide confirmación\n(doble si el comando es sensible) y solo entonces\nejecuta el comando.
 }
 
 ' =====================================================
-'  ENUMERACIONES (22 enumeraciones tipadas)
+'  ENUMERACIONES (21 enumeraciones tipadas)
 ' =====================================================
 package "Enumeraciones · Valores posibles" #F9F9F9 {
   enum RolUsuario <<EN>> {
-    LECTOR
-    ADMINISTRADOR
-    SUPERADMINISTRADOR
+    USUARIO
+    ADMIN
+    SUPERADMIN
   }
   enum CanalNotificacion <<EN>> {
     INTERNO
@@ -737,12 +812,8 @@ package "Enumeraciones · Valores posibles" #F9F9F9 {
     ACCIONES_PROGRAMADAS
   }
   enum EstadoCliente <<EN>> {
-    PENDIENTE_ACTIVACION
     ACTIVO
-    PAUSADO
-    BAJA_SOLICITADA
-    INACTIVO
-    BLOQUEADO
+    BAJA
   }
   enum EstadoSuscripcion <<EN>> {
     PROGRAMADA
@@ -807,13 +878,6 @@ package "Enumeraciones · Valores posibles" #F9F9F9 {
     LISTO
     ERROR
   }
-  enum TipoAccionMasiva <<EN>> {
-    REASIGNAR_CLIENTES
-    EXPORTAR_SELECCION
-    CAMBIAR_SECTOR
-    GENERAR_INFORMES
-    ENVIO_MASIVO_FACTURAS
-  }
 }
 
 ' =====================================================
@@ -824,22 +888,31 @@ package "Enumeraciones · Valores posibles" #F9F9F9 {
 EmailAdapter ..|> IMensajeria
 WhatsAppAdapter ..|> IMensajeria
 
-FabricaFacturaPuntual ..|> IFabricaFactura
-FabricaFacturaRecurrente ..|> IFabricaFactura
-FabricaFacturaRectificativa ..|> IFabricaFactura
+FabricaFacturaPuntual --|> IFabricaFactura
+FabricaFacturaRecurrente --|> IFabricaFactura
+FabricaFacturaRectificativa --|> IFabricaFactura
 
 RegistroAuditoria ..|> IObservadorFactura
+ObservadorNotificaciones ..|> IObservadorFactura
 
 EstadoBorrador ..|> IEstadoFactura
+EstadoPendienteAprobacion ..|> IEstadoFactura
 EstadoEmitida ..|> IEstadoFactura
+EstadoVencida --|> EstadoEmitida
 EstadoPagada ..|> IEstadoFactura
+EstadoIncobrable ..|> IEstadoFactura
+EstadoFinal ..|> IEstadoFactura
+EstadoRectificada --|> EstadoFinal
+EstadoAnulada --|> EstadoFinal
 
 StripeAdapter ..|> IPasarela
 RevolutAdapter ..|> IPasarela
 
 ReasignarClientesCommand ..|> IComandoMasivo
-EnvioMasivoFacturasCommand ..|> IComandoMasivo
+CambiarSectorCommand ..|> IComandoMasivo
 ExportarSeleccionCommand ..|> IComandoMasivo
+InformeSeleccionCommand ..|> IComandoMasivo
+EnvioMasivoFacturasCommand ..|> IComandoMasivo
 
 ' ---------- Bloque 1 (azul): usuarios, accesos y trabajo diario ----------
 Usuario "1" *-[#2F6DB5]- "0..*" Sesion : -sesionesActivas
@@ -860,6 +933,7 @@ DocumentoAdjunto "0..*" -[#2F6DB5]-> "1" Usuario : -subidoPor
 Cliente "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
 Factura "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
 Incidencia "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
+note bottom of DocumentoAdjunto : {xor} cada documento pertenece\na un único elemento
 
 ' ---------- Bloque 2 (morado): configuración, auditoría y datos ----------
 ConfiguracionSistema "1" -[#6A4FB0]-> "0..*" ConexionPasarelaCobro : -pasarelasConfiguradas
@@ -871,6 +945,8 @@ CalendarioLaboral "1" *-[#6A4FB0]- "0..*" DiaFestivo : -festivos
 RegistroAuditoria "0..*" -[#6A4FB0]-> "0..1" Usuario : -autor
 CopiaSeguridad "0..*" -[#6A4FB0]-> "0..1" EjecucionProceso : -ejecucionOrigen
 CopiaSeguridad "0..*" -[#6A4FB0]-> "0..1" Usuario : -restauradaPor
+StripeAdapter "0..*" -[#C0392B]-> "0..1" ConexionPasarelaCobro : -conexion
+RevolutAdapter "0..*" -[#C0392B]-> "0..1" ConexionPasarelaCobro : -conexion
 
 ' ---------- Bloque 3 (verde): clientes y suscripciones ----------
 Cliente "1" *-[#2E8B57]- "1..*" ContactoCliente
@@ -897,7 +973,7 @@ Factura "0..1" -[#D9822B]-> "0..1" DocumentoAdjunto : -pdfEmitido
 Factura "0..*" -[#D9822B]-> "0..1" Factura : -facturaOriginal
 Factura "1" -[#D9822B]-> "0..*" EnvioFactura : -historialEnvios
 Factura "0..*" -[#D9822B]-> "0..*" IObservadorFactura : -observadores
-Factura "1" *-[#D9822B]- "1" IEstadoFactura : -estadoActual
+Factura "0..*" -[#D9822B]-> "1" IEstadoFactura : -estadoActual
 EnvioFactura "0..*" -[#D9822B]-> "1" PlantillaMensaje : -plantillaUsada
 SolicitudAprobacion "0..*" -[#D9822B]-> "1" Usuario : -solicitante
 SolicitudAprobacion "0..*" -[#D9822B]-> "0..1" Usuario : -aprobador
@@ -910,7 +986,6 @@ note bottom of SolicitudAprobacion : {xor} objeto pendiente de aprobar:\nRevisio
 
 ' ---------- Bloque 5 (rojo): cobros, impagos e incidencias ----------
 Factura "0..1" -[#D9822B]-> "0..*" Cobro : -cobros
-Cobro "0..*" -[#C0392B]-> "0..1" IPasarela : -pasarelaOrigen
 Cobro "0..1" -[#C0392B]-> "0..1" DocumentoAdjunto : -justificante
 Factura "1" -[#D9822B]-> "0..*" RecordatorioImpago : -recordatorios
 RecordatorioImpago "0..*" -[#C0392B]-> "1" PlantillaMensaje : -plantillaUsada
@@ -929,16 +1004,27 @@ PaqueteGestoria "0..1" -[#B8960C]-> "0..1" DocumentoAdjunto : -archivoZip
 PaqueteGestoria "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
 AccionMasiva "0..*" -[#B8960C]-> "1" Usuario : -ejecutadoPor
 AccionMasiva "0..1" -[#B8960C]-> "0..*" Informe : -informesGenerados
-AccionMasiva "1" o-[#B8960C]- "1..*" IComandoMasivo : -comandos
+AccionMasiva "0..1" -[#B8960C]-> "1" IComandoMasivo : -comando
 
 ' ---------- Dependencias de uso (<<uses>>) ----------
 Suscripcion .[#2E8B57].> IFabricaFactura : <<uses>>
+Presupuesto .[#D9822B].> FabricaFacturaPuntual : <<uses>>
+Factura .[#D9822B].> FabricaFacturaRectificativa : <<uses>>
+IFabricaFactura .[#D9822B].> Factura : <<create>>
+IFabricaFactura .[#D9822B].> ConfiguracionSistema : <<uses>>
+ObservadorNotificaciones .[#D9822B].> Notificacion : <<create>>
+ConexionPasarelaCobro .[#6A4FB0].> IPasarela : <<create>>
+IPasarela .[#C0392B].> Cobro : <<create>>
+IComandoMasivo .[#B8960C].> ResultadoMasivo : <<create>>
 Factura .[#D9822B].> PeriodoContable : <<uses>>
 Factura .[#D9822B].> ConfiguracionSistema : <<uses>>
 EnvioFactura .[#D9822B].> IMensajeria : <<uses>>
 RecordatorioImpago .[#C0392B].> IMensajeria : <<uses>>
 RecordatorioImpago .[#C0392B].> CalendarioLaboral : <<uses>>
 Notificacion .[#2F6DB5].> IMensajeria : <<uses>>
+Usuario .[#2F6DB5].> IMensajeria : <<uses>>
+PlantillaMensaje .[#6A4FB0].> IMensajeria : <<uses>>
+Presupuesto .[#D9822B].> IMensajeria : <<uses>>
 SolicitudAprobacion .[#D9822B].> ConfiguracionSistema : <<uses>>
 RevisionRango .[#2E8B57].> ConfiguracionSistema : <<uses>>
 
