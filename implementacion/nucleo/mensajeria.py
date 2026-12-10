@@ -20,8 +20,13 @@ from .validadores import email_valido, telefono_valido
 
 @dataclass
 class ResultadoEnvio:
+    """Lo que devuelve enviar(): se evalúa como bool (¿lo aceptó el proveedor?) y además guarda el
+    detalle del error o del rebote para el historial de envíos (CU-10)."""
     exitoso: bool
     detalle: str = ''
+
+    def __bool__(self):
+        return self.exitoso
 
 
 @dataclass
@@ -78,4 +83,5 @@ _ADAPTADORES = {'EMAIL': EmailAdapter, 'WHATSAPP': WhatsAppAdapter}
 
 
 def obtener_mensajeria(canal) -> IMensajeria:
+    """Adaptador por defecto de cada canal. Quien envía puede recibir otro IMensajeria por parámetro."""
     return _ADAPTADORES[canal]()

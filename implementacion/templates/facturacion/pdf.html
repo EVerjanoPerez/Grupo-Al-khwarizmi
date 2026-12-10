@@ -7,7 +7,7 @@
     <h1>Vista previa del PDF</h1><p class="sub">Es el mismo documento que recibe el cliente</p>
   </div>
   <div class="acciones">
-    <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuesto' f.pk %}{% elif f.estado_actual.editable %}{% url 'facturacion:editar' f.pk %}{% else %}{% url 'facturacion:detalle' f.pk %}{% endif %}">Cerrar</a>
+    <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuesto' f.pk %}{% elif f.editable %}{% url 'facturacion:editar' f.pk %}{% else %}{% url 'facturacion:detalle' f.pk %}{% endif %}">Cerrar</a>
     <a class="btn btn-primario" href="{% if es_presupuesto %}{% descarga 'presupuesto' f.pk %}{% else %}{% descarga 'factura' f.pk %}{% endif %}">{% icono 'descarga' 18 %} Descargar</a>
   </div>
 </div>

@@ -240,14 +240,14 @@ def webhook(request, proveedor):
         raise Http404
     pasarela = obtener_pasarela(proveedor)
     firma = request.headers.get('X-Firma') or request.headers.get('Stripe-Signature', '')
-    if not pasarela.verificar_firma(request.body, firma):
+    if not pasarela.verificar_firma_webhook(request.body, firma):
         log.warning('Webhook de %s con firma no válida', proveedor)
         return HttpResponseForbidden('Firma no válida')
     try:
-        mov = pasarela.movimiento_desde_evento(request.body)
+        cobro = pasarela.cobro_desde_evento(request.body)
     except (ValueError, KeyError) as e:
         return HttpResponseBadRequest(f'Evento no válido: {e}')
-    cobro, nuevo = srv.registrar_movimiento(mov)
+    cobro, nuevo = srv.registrar_movimiento(cobro)
     return JsonResponse({'cobro': cobro.pk, 'nuevo': nuevo, 'conciliado': cobro.conciliado,
                          'factura': cobro.factura.numero_completo if cobro.factura else None})
 

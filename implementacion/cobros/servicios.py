@@ -33,19 +33,18 @@ def _normalizar(texto):
 
 # ------------------------------------------------------------------ registro de movimientos
 
-def registrar_movimiento(mov, usuario=None):
-    """Registra un movimiento de una pasarela. Si llega dos veces, solo cuenta una vez (FR42.1).
-    Devuelve (cobro, nuevo)."""
-    existente = Cobro.objects.filter(referencia_externa=mov.referencia).first()
+def registrar_movimiento(cobro, usuario=None):
+    """Guarda un cobro recibido de una pasarela (un Cobro sin guardar que crea su adaptador). Si el
+    mismo pago llega dos veces, solo cuenta una vez (FR42.1). Devuelve (cobro, nuevo)."""
+    existente = Cobro.objects.filter(referencia_externa=cobro.referencia_externa).first()
     if existente:
         return existente, False
+    cobro.concepto, cobro.pagador = cobro.concepto[:200], cobro.pagador[:150]
     try:
         with transaction.atomic():
-            cobro = Cobro.objects.create(referencia_externa=mov.referencia, origen=mov.origen, fecha_cobro=mov.fecha,
-                                         importe=mov.importe, moneda=mov.moneda, concepto=mov.concepto[:200],
-                                         pagador=mov.pagador[:150], medio='Tarjeta' if mov.origen == 'STRIPE' else 'Transferencia')
+            cobro.save()
     except IntegrityError:
-        return Cobro.objects.get(referencia_externa=mov.referencia), False
+        return Cobro.objects.get(referencia_externa=cobro.referencia_externa), False
     auto_conciliar(cobro)
     return cobro, True
 
@@ -139,9 +138,9 @@ def conciliar(cobro, facturas, usuario, regla='Conciliación manual'):
 def actualizar_estado_pago(factura, usuario=None):
     """Solo pasa a «pagada» cuando lo cobrado coincide con el total (FR43.2, FR44)."""
     factura = Factura.objects.get(pk=factura.pk)
-    if factura.estado in Factura.ESTADOS_PENDIENTES and factura.cobrado == factura.importe_total:
-        factura.cambiar_estado(Factura.Estado.PAGADA, usuario, 'Cobro detectado o validado')
-    elif factura.estado == Factura.Estado.PAGADA and factura.cobrado != factura.importe_total:
+    # Patrón State: si el estado admite cobros, él mismo la pasa a pagada cuando ya está cubierta.
+    admite_cobros = factura.estado_actual.registrar_cobro(factura, usuario=usuario)
+    if not admite_cobros and factura.estado == Factura.Estado.PAGADA and factura.cobrado != factura.importe_total:
         vencida = factura.fecha_vencimiento and factura.fecha_vencimiento < hoy()
         factura.cambiar_estado(Factura.Estado.VENCIDA if vencida else Factura.Estado.EMITIDA, usuario, 'Conciliación deshecha')
     return factura
@@ -195,11 +194,10 @@ def registrar_pago_manual(factura, usuario, fecha, importe, medio, justificante)
 def consultar_pasarelas(usuario=None, simular=0):
     """Proceso de consulta de cobros (CU-11). Con `simular`, genera pagos de prueba en SANDBOX."""
     from configuracion.models import ConexionPasarela
-    from .pasarelas import obtener_pasarela
     with registrar_proceso(EjecucionProceso.Tipo.CONSULTA_COBROS, hoy().isoformat(), usuario) as ej:
         nuevos = conciliados = 0
         for conexion in ConexionPasarela.objects.filter(activa=True):
-            pasarela = obtener_pasarela(conexion.proveedor, conexion)
+            pasarela = conexion.obtener_adaptador()
             movimientos = pasarela.consultar_movimientos(conexion.ultima_consulta)
             if simular and conexion.entorno == 'SANDBOX':
                 movimientos += pasarela.simular_movimientos(facturas_abiertas(), simular)
@@ -208,7 +206,7 @@ def consultar_pasarelas(usuario=None, simular=0):
                     cobro, nuevo = registrar_movimiento(mov, usuario)
                 except Exception as e:  # noqa: BLE001
                     ej.total_errores += 1
-                    ej.detalle_errores += f'{mov.referencia}: {e}\n'
+                    ej.detalle_errores += f'{mov.referencia_externa}: {e}\n'
                     continue
                 if nuevo:
                     nuevos += 1

@@ -11,7 +11,7 @@ from nucleo.dinero import CERO, a_decimal, formato_importe, porcentaje
 from nucleo.fechas import hoy
 from nucleo.mensajeria import Adjunto, obtener_mensajeria
 
-from .estados import TransicionNoPermitida
+from .estados import TransicionNoPermitida, exigir
 from .fabricas import FabricaFacturaPuntual, FabricaFacturaRectificativa
 from .models import Envio, Factura, LineaFactura, Presupuesto, ProductoCatalogo, SolicitudAprobacion
 from .pdf import generar_pdf
@@ -75,7 +75,7 @@ def crear_borrador(cliente, usuario, lineas, **datos):
 
 
 def actualizar_borrador(factura, usuario, lineas, **datos):
-    factura.estado_actual.comprobar('editable')
+    exigir(factura.estado_actual.editar(factura), 'editar', factura)
     antes = formato_importe(factura.importe_total, factura.moneda)
     for campo, valor in datos.items():
         setattr(factura, campo, valor)
@@ -91,7 +91,7 @@ def actualizar_borrador(factura, usuario, lineas, **datos):
 
 def borrar_borrador(factura, usuario):
     """Solo se borran borradores que nunca se emitieron, dejando traza (FR30)."""
-    factura.estado_actual.comprobar('borrable')
+    exigir(factura.estado_actual.eliminar(factura), 'borrar', factura)
     if factura.numero or factura.solicitudes.exists():
         raise OperacionNoPermitida('Esta factura ya pasó por aprobación y no se puede borrar.')
     auditar(usuario, 'Borrar borrador', f'Borrador · {factura.cliente.nombre}',
@@ -136,7 +136,7 @@ def aviso_anomalia(factura):
 
 def solicitar_emision(factura, usuario):
     """Emite la factura o, si es una operación sensible, la envía a aprobación (CU-28)."""
-    factura.estado_actual.comprobar('emitible')
+    exigir(factura.estado_actual.puede_pasar_a(Factura.Estado.EMITIDA), 'emitir', factura)
     if factura.estado == Factura.Estado.PENDIENTE_APROBACION:
         raise OperacionNoPermitida('La factura ya está esperando aprobación.')
     faltan = factura.cliente.datos_fiscales_faltantes()
@@ -168,7 +168,7 @@ def _emitir_atomico(factura, usuario, fecha):
         f = Factura.objects.select_for_update().get(pk=factura.pk)
         if f.numero:          # ya emitida: un doble clic o un reintento no crea otra factura ni otro número
             return f, False
-        f.estado_actual.comprobar('emitible')
+        exigir(f.estado_actual.puede_pasar_a(Factura.Estado.EMITIDA), 'emitir', f)
         cfg = config()
         emision = fecha or (f.fecha if f.tipo == Factura.Tipo.RECURRENTE else hoy())
         f.fecha = f.fecha_emision = emision
@@ -187,11 +187,10 @@ def _emitir_atomico(factura, usuario, fecha):
         else:
             raise OperacionNoPermitida('No se ha podido asignar un número a la factura. Inténtalo de nuevo.')
         f.pdf.save(f'{f.numero_completo}.pdf', ContentFile(generar_pdf(f)), save=True)
-        f.cambiar_estado(Factura.Estado.EMITIDA, usuario, 'Emitida')
+        f.estado_actual.emitir(f, usuario)
         if f.factura_original_id:
             original = f.factura_original
-            if original.estado_actual.puede_pasar_a(Factura.Estado.RECTIFICADA):
-                original.cambiar_estado(Factura.Estado.RECTIFICADA, usuario, f'Rectificada por {f.numero_completo}')
+            original.estado_actual.rectificar(original, f'Rectificada por {f.numero_completo}', usuario)
         auditar(usuario, 'Emitir factura', f'Factura {f.numero_completo}', '',
                 f'{f.cliente.nombre} · {formato_importe(f.importe_total, f.moneda)}')
         return f, True
@@ -216,9 +215,10 @@ def _valores_factura(f, contacto=None):
 
 
 def _registrar_envio(factura, contacto, canal, tipo, plantilla, asunto, cuerpo, adjuntos, original=None, etiqueta='',
-                     presupuesto=None):
+                     presupuesto=None, servicio=None):
+    """Un envío (EnvioFactura) a través del adaptador IMensajeria del canal, o del que se reciba."""
     destino = contacto.email if canal == 'EMAIL' else contacto.telefono
-    resultado = obtener_mensajeria(canal).enviar(destino, asunto, cuerpo, adjuntos)
+    resultado = (servicio or obtener_mensajeria(canal)).enviar(destino, asunto, cuerpo, adjuntos)
     envio = Envio.objects.create(factura=factura, presupuesto=presupuesto, plantilla=plantilla, envio_original=original,
                                  tipo=tipo, canal=canal, destinatario=destino, etiqueta=etiqueta, exitoso=resultado.exitoso,
                                  estado=Envio.Estado.ENVIADO if resultado.exitoso else Envio.Estado.FALLIDO,
@@ -289,7 +289,7 @@ def leer_pdf(factura):
 
 def crear_rectificativa(original, usuario, importe_correcto, concepto, motivo):
     """Crea la rectificativa vinculada y la envía a aprobación (FR29)."""
-    original.estado_actual.comprobar('rectificable')
+    exigir(original.rectificable, 'rectificar', original)
     if original.rectificativas.exclude(estado__in=['RECTIFICADA', 'ANULADA']).filter(numero__isnull=True).exists():
         raise OperacionNoPermitida('Ya hay una rectificativa de esta factura esperando aprobación.')
     importe_correcto = a_decimal(importe_correcto, None)
@@ -309,7 +309,8 @@ def crear_rectificativa(original, usuario, importe_correcto, concepto, motivo):
 
 def solicitar_cierre_deuda(factura, usuario, accion, motivo):
     """Anular o declarar incobrable una factura: con motivo y aprobación (FR40)."""
-    factura.estado_actual.comprobar('anulable')
+    destino = Factura.Estado.INCOBRABLE if accion == 'INCOBRABLE' else Factura.Estado.ANULADA
+    exigir(factura.estado_actual.puede_pasar_a(destino), 'anular o declarar incobrable', factura)
     if not usuario.es_admin:
         raise OperacionNoPermitida('Solo un administrador puede anular o declarar incobrable una factura.')
     if factura.solicitudes.filter(estado='PENDIENTE', tipo__in=['ANULACION', 'INCOBRABLE']).exists():
@@ -342,7 +343,7 @@ def crear_presupuesto(cliente, usuario, lineas, valido_hasta=None, notas=''):
     return p
 
 
-def enviar_presupuesto(presupuesto, usuario):
+def enviar_presupuesto(presupuesto, usuario, servicio=None):
     contacto = presupuesto.cliente.contacto_principal
     if not contacto or not contacto.email:
         raise OperacionNoPermitida('El cliente no tiene ningún contacto con email.')
@@ -354,7 +355,7 @@ def enviar_presupuesto(presupuesto, usuario):
     cuerpo, _, _ = renderizar(plantilla.cuerpo if plantilla else 'Adjuntamos el presupuesto {numero}.', valores)
     envio = _registrar_envio(None, contacto, 'EMAIL', Envio.Tipo.PRESUPUESTO, plantilla, asunto, cuerpo + pie_soporte(contacto.idioma),
                              [Adjunto(f'{presupuesto.numero_completo}.pdf', generar_pdf(presupuesto, es_presupuesto=True))],
-                             presupuesto=presupuesto)
+                             presupuesto=presupuesto, servicio=servicio)
     if not envio.exitoso:
         raise OperacionNoPermitida(f'No se ha podido enviar: {envio.detalle_error}')
     presupuesto.estado = Presupuesto.Estado.ENVIADO

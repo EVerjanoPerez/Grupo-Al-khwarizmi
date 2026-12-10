@@ -27,6 +27,14 @@ def base_desde_total(total, tasa):
 
 
 class IFabricaFactura(ABC):
+    """Creador abstracto. crear_factura() es común a todas las fábricas: crea la factura y llama a
+    los dos pasos que cada fábrica redefine, inicializar() y crear_lineas() (los métodos fábrica).
+
+    `datos` según la fábrica:
+    - Puntual: lineas, fecha_vencimiento, centro_coste, notas (CU-28).
+    - Recurrente: suscripcion, mes y, si hay prorrateo, desde (CU-06, CU-29).
+    - Rectificativa: original, motivo, importe_correcto, concepto (CU-21).
+    """
     tipo = ''
 
     def crear_factura(self, cliente, usuario=None, **datos):
@@ -35,7 +43,7 @@ class IFabricaFactura(ABC):
                           idioma=(cliente.contacto_principal.idioma if cliente.contacto_principal else cliente.idioma))
         self.inicializar(factura, config(), **datos)
         factura.save()
-        for orden, linea in enumerate(self.lineas(factura, config(), **datos)):
+        for orden, linea in enumerate(self.crear_lineas(factura, config(), **datos)):
             LineaFactura.objects.create(factura=factura, orden=orden, **linea)
         factura.recalcular_totales()
         factura.save()
@@ -46,7 +54,7 @@ class IFabricaFactura(ABC):
         """Fechas, serie y datos propios del tipo de factura."""
 
     @abstractmethod
-    def lineas(self, factura, cfg, **datos):
+    def crear_lineas(self, factura, cfg, **datos):
         """Devuelve las líneas (dicts con concepto, cantidad, precio_unitario…)."""
 
 
@@ -59,7 +67,7 @@ class FabricaFacturaPuntual(IFabricaFactura):
         factura.centro_coste = centro_coste
         factura.notas = notas
 
-    def lineas(self, factura, cfg, lineas=(), **_):
+    def crear_lineas(self, factura, cfg, lineas=(), **_):
         return list(lineas)
 
 
@@ -79,7 +87,7 @@ class FabricaFacturaRecurrente(IFabricaFactura):
             vence = desde + timedelta(days=cfg.plazo_pago_defecto)
         factura.fecha_vencimiento = siguiente_laborable(vence, festivos_set())
 
-    def lineas(self, factura, cfg, suscripcion=None, mes=None, desde=None, cuota=None, **_):
+    def crear_lineas(self, factura, cfg, suscripcion=None, mes=None, desde=None, cuota=None, **_):
         idioma = factura.idioma
         cuota = suscripcion.cuota_para(mes) if cuota is None else cuota
         concepto = f'Cuota {suscripcion.plan} · {nombre_mes(mes, idioma)}'
@@ -112,7 +120,7 @@ class FabricaFacturaRectificativa(IFabricaFactura):
         factura.motivo = motivo
         factura.fecha_vencimiento = factura.fecha + timedelta(days=cfg.plazo_pago_defecto)
 
-    def lineas(self, factura, cfg, original=None, importe_correcto=None, concepto='', **_):
+    def crear_lineas(self, factura, cfg, original=None, importe_correcto=None, concepto='', **_):
         diferencia = redondear(a_decimal(importe_correcto) - original.importe_total)
         lineas_orig = original.lineas_ordenadas()
         tasa = lineas_orig[0].porcentaje_impuesto if lineas_orig else cfg.impuesto_defecto

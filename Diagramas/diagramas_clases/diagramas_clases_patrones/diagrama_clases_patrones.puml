@@ -252,7 +252,7 @@ package "2 · Configuración, auditoría y datos" #F7F4FC {
     - String entidadAfectada
     - String valorAnterior
     - String valorNuevo
-    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u, String causa)
     {static} + RegistroAuditoria registrarEvento(Usuario u, String tipoOperacion, String entidad, String valorAnterior, String valorNuevo)
     {static} + List<RegistroAuditoria> consultar(Usuario usuario, String tipoOperacion, String entidad, Date desde, Date hasta)
   }
@@ -432,12 +432,12 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
   note bottom of FabricaFacturaRecurrente : datos que recibe cada fábrica:\n· Puntual: líneas, vencimiento y centro de coste (CU-28)\n· Recurrente: suscripción, mes y fecha de alta\n   si hay prorrateo (CU-06, CU-29)\n· Rectificativa: factura original, motivo e\n   importe correcto (CU-21)
 
   interface IObservadorFactura <<B4>> {
-    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u, String causa)
   }
   note top of IObservadorFactura : <<Observer>>\nObservadores: RegistroAuditoria (CU-20)\ny ObservadorNotificaciones (CU-32)
 
   class ObservadorNotificaciones <<B4>> {
-    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
+    + void alCambiarEstado(Factura f, EstadoFactura anterior, EstadoFactura nuevo, Usuario u, String causa)
   }
 
   interface IEstadoFactura <<B4>> {
@@ -484,7 +484,6 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
 
   class EstadoIncobrable <<B4>> {
     + EstadoFactura obtenerEstado()
-    + bool registrarCobro(Factura f, Cobro c)
   }
 
   abstract class EstadoFinal <<B4>> {
@@ -537,9 +536,9 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
     - double saldoPendiente
     - bool enDisputa
     + EstadoFactura obtenerEstado()
-    ~ void cambiarEstado(IEstadoFactura nuevo, Usuario u)
+    ~ void cambiarEstado(EstadoFactura nuevo, Usuario u, String causa)
     + void suscribirObservador(IObservadorFactura obs)
-    - void notificarObservadores(EstadoFactura anterior, EstadoFactura nuevo, Usuario u)
+    - void notificarObservadores(EstadoFactura anterior, EstadoFactura nuevo, Usuario u, String causa)
     + void calcularTotales()
     + void agregarLineaDesdeCatalogo(ProductoCatalogo p, int cantidad, double dto)
     + bool modificarBorrador()

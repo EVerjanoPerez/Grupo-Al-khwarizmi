@@ -150,31 +150,56 @@ class Factura(DocumentoConLineas):
     # ------------------------------------------------------------------ patrón State
     @property
     def estado_actual(self):
+        """Objeto estado (IEstadoFactura) en el que la factura delega su comportamiento."""
         return ESTADOS[self.estado]
 
-    # ------------------------------------------------------------------ patrón Observer
-    @classmethod
-    def observadores(cls):
-        from configuracion.models import RegistroAuditoria
-        from .observadores import ObservadorNotificaciones
-        return [RegistroAuditoria, ObservadorNotificaciones]
+    def obtener_estado(self):
+        return self.estado_actual.obtener_estado()
 
-    def notificar_observadores(self, anterior, nuevo, usuario, causa):
-        for observador in self.observadores():
-            observador.al_cambiar_estado(self, anterior, nuevo, usuario, causa)
+    # Lo que admite el estado actual, para las pantallas (sin efectos: solo consultan al estado).
+    @property
+    def editable(self):
+        return self.estado_actual.editar(self)
+
+    @property
+    def admite_cobros(self):
+        return self.estado_actual.puede_pasar_a(self.Estado.PAGADA)
+
+    @property
+    def rectificable(self):
+        return self.estado_actual.puede_pasar_a(self.Estado.RECTIFICADA)
+
+    @property
+    def anulable(self):
+        return self.estado_actual.puede_pasar_a(self.Estado.ANULADA)
 
     def cambiar_estado(self, nuevo, usuario=None, causa=''):
-        """Cada cambio de estado tiene una causa registrada (FR21)."""
+        """Lo usan los estados (y el flujo de aprobación) para pasar a otro estado. Comprueba que el
+        estado actual admita la transición y avisa a los observadores. Cada cambio de estado tiene
+        una causa registrada (FR21)."""
         from .estados import TransicionNoPermitida
         if nuevo == self.estado:
             return
         if not self.estado_actual.puede_pasar_a(nuevo):
             raise TransicionNoPermitida(
                 f'Una factura {self.get_estado_display().lower()} no puede pasar a {self.Estado(nuevo).label.lower()}.')
-        anterior = self.get_estado_display()
+        anterior = self.estado
         self.estado = nuevo
         self.save(update_fields=['estado'])
-        self.notificar_observadores(anterior, self.get_estado_display(), usuario, causa)
+        self._notificar_observadores(anterior, nuevo, usuario, causa)
+
+    # ------------------------------------------------------------------ patrón Observer
+    _observadores = []
+
+    @classmethod
+    def suscribir_observador(cls, observador):
+        """Los observadores se suscriben al arrancar la aplicación (facturacion/apps.py)."""
+        if observador not in cls._observadores:
+            cls._observadores.append(observador)
+
+    def _notificar_observadores(self, anterior, nuevo, usuario, causa):
+        for observador in self._observadores:
+            observador.al_cambiar_estado(self, anterior, nuevo, usuario, causa)
 
     # ------------------------------------------------------------------ datos derivados
     @property

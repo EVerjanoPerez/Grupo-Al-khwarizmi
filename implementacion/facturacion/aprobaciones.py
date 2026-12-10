@@ -9,6 +9,7 @@ from nucleo.fechas import hoy
 from usuarios.models import Usuario
 from usuarios.servicios import notificar
 
+from .estados import exigir
 from .models import Factura, SolicitudAprobacion
 
 TIPOS_FACTURA = {'FACTURA_IMPORTE_ALTO', 'DESCUENTO_FACTURA', 'IMPORTE_MANUAL', 'RECTIFICATIVA'}
@@ -94,11 +95,11 @@ def _aplicar(s, usuario):
     elif s.tipo == 'INCOBRABLE' and s.factura:
         s.factura.motivo = s.motivo
         s.factura.save(update_fields=['motivo'])
-        s.factura.cambiar_estado(Factura.Estado.INCOBRABLE, usuario, f'Incobrable · {s.motivo}')
+        exigir(s.factura.estado_actual.declarar_incobrable(s.factura, s.motivo, usuario), 'declarar incobrable', s.factura)
     elif s.tipo == 'ANULACION' and s.factura:
         s.factura.motivo = s.motivo
         s.factura.save(update_fields=['motivo'])
-        s.factura.cambiar_estado(Factura.Estado.ANULADA, usuario, f'Anulada · {s.motivo}')
+        exigir(s.factura.estado_actual.anular(s.factura, s.motivo, usuario), 'anular', s.factura)
     elif s.tipo == 'CAMBIO_RANGO' and s.revision:
         if s.revision.fecha_efecto <= hoy():
             aplicar_revision(s.revision)

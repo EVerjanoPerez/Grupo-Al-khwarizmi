@@ -83,7 +83,7 @@ def enlace_contrasena(request, usuario):
     return request.build_absolute_uri(reverse('usuarios:nueva_contrasena', args=[uid, token]))
 
 
-def enviar_enlace_contrasena(request, usuario, tipo='RECUPERACION_PASSWORD'):
+def enviar_enlace_contrasena(request, usuario, tipo='RECUPERACION_PASSWORD', servicio=None):
     """Envía el enlace (que caduca) para crear o recuperar la contraseña (FR1, FR2)."""
     from configuracion.servicios import obtener_plantilla, pie_soporte, renderizar, valores_soporte
     plantilla = obtener_plantilla(tipo, usuario.idioma)
@@ -93,4 +93,5 @@ def enviar_enlace_contrasena(request, usuario, tipo='RECUPERACION_PASSWORD'):
         cuerpo, _, _ = renderizar(plantilla.cuerpo, valores)
     else:
         asunto, cuerpo = 'Tu acceso a TurbineH', f'Hola {valores["nombre"]}: entra en {valores["enlace"]}'
-    return obtener_mensajeria('EMAIL').enviar(usuario.correo_corporativo, asunto, cuerpo + pie_soporte(usuario.idioma))
+    servicio = servicio or obtener_mensajeria('EMAIL')
+    return servicio.enviar(usuario.correo_corporativo, asunto, cuerpo + pie_soporte(usuario.idioma))

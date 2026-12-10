@@ -1,10 +1,16 @@
 """Patrón Observer (Bloque 4, IObservadorFactura): la factura avisa de sus cambios de estado y los
 observadores reaccionan sin que la factura los conozca. RegistroAuditoria (configuracion.models)
-deja la traza y ObservadorNotificaciones avisa al responsable del cliente (FR44, FR46)."""
+deja la traza y ObservadorNotificaciones avisa al responsable del cliente (FR44, FR46).
+Se suscriben con Factura.suscribir_observador() al arrancar la aplicación (facturacion/apps.py).
+
+`anterior` y `nuevo` son códigos de EstadoFactura (por ejemplo 'EMITIDA'); `causa` explica el
+cambio (FR21)."""
 from nucleo.dinero import formato_importe
 
 
 class IObservadorFactura:
+    """Cada observador recibe la factura, el estado anterior, el nuevo, quién lo cambió y por qué."""
+
     @staticmethod
     def al_cambiar_estado(factura, anterior, nuevo, usuario=None, causa=''):
         raise NotImplementedError
@@ -12,10 +18,10 @@ class IObservadorFactura:
 
 class ObservadorNotificaciones(IObservadorFactura):
     MENSAJES = {
-        'Pagada': ('PAGO', 'MEDIA', '{cliente} ha pagado {numero}'),
-        'Vencida': ('VENCIMIENTO', 'ALTA', 'Ha vencido la factura {numero}'),
-        'Incobrable': ('SISTEMA', 'MEDIA', 'Declarada incobrable la factura {numero}'),
-        'Anulada': ('SISTEMA', 'MEDIA', 'Anulada la factura {numero}'),
+        'PAGADA': ('PAGO', 'MEDIA', '{cliente} ha pagado {numero}'),
+        'VENCIDA': ('VENCIMIENTO', 'ALTA', 'Ha vencido la factura {numero}'),
+        'INCOBRABLE': ('SISTEMA', 'MEDIA', 'Declarada incobrable la factura {numero}'),
+        'ANULADA': ('SISTEMA', 'MEDIA', 'Anulada la factura {numero}'),
     }
 
     @staticmethod
@@ -25,7 +31,7 @@ class ObservadorNotificaciones(IObservadorFactura):
             return
         categoria, prioridad, texto = ObservadorNotificaciones.MENSAJES[nuevo]
         responsable = factura.cliente.responsable
-        if usuario and usuario == responsable and nuevo != 'Vencida':
+        if usuario and usuario == responsable and nuevo != 'VENCIDA':
             return
         notificar(responsable, texto.format(cliente=factura.cliente.nombre, numero=factura.numero_completo),
                   categoria=categoria, prioridad=prioridad,

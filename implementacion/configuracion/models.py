@@ -219,9 +219,11 @@ class RegistroAuditoria(models.Model):
     def delete(self, *args, **kwargs):
         raise PermissionDenied('La auditoría no se puede borrar.')
 
-    # Patrón Observer (Bloque 4): la auditoría observa los cambios de estado de las facturas
+    # Patrón Observer (Bloque 4): la auditoría observa los cambios de estado de las facturas.
+    # Observa como clase: cada aviso crea un registro nuevo y nunca modifica uno existente.
     @staticmethod
     def al_cambiar_estado(factura, anterior, nuevo, usuario=None, causa=''):
+        anterior, nuevo = factura.Estado(anterior).label, factura.Estado(nuevo).label
         RegistroAuditoria.objects.create(
             usuario=usuario, tipo_operacion='Cambio de estado de factura',
             entidad_afectada=f'Factura {factura.numero_completo}',
@@ -240,6 +242,11 @@ class ConexionPasarela(models.Model):
 
     def __str__(self):
         return self.get_proveedor_display()
+
+    def obtener_adaptador(self):
+        """Adaptador IPasarela de este proveedor, que usa las credenciales de esta conexión."""
+        from cobros.pasarelas import obtener_pasarela
+        return obtener_pasarela(self.proveedor, self)
 
 
 class EjecucionProceso(models.Model):

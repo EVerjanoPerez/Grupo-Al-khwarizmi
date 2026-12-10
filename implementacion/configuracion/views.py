@@ -16,7 +16,6 @@ from django.views.decorators.http import require_POST
 
 from clientes.models import Cliente, ContactoCliente
 from clientes.servicios import OperacionCliente, cancelar_delegacion, crear_delegacion
-from cobros.pasarelas import obtener_pasarela
 from cobros.servicios import consultar_pasarelas, enviar_recordatorios
 from facturacion.generacion import generar_mensual
 from facturacion.models import Envio, Factura, Presupuesto
@@ -346,7 +345,7 @@ def cobros(request):
             auditar(request.user, 'Configuración', f'Pasarela {c.get_proveedor_display()}', '', 'Claves actualizadas (cifradas)')
             messages.success(request, 'Conexión guardada. Las claves se guardan cifradas.')
         elif accion == 'probar':
-            ok, texto = obtener_pasarela(c.proveedor, c).probar_conexion()
+            ok, texto = c.obtener_adaptador().probar_conexion()
             (messages.success if ok else messages.error)(request, texto)
         return redirect('configuracion:cobros')
     info = {}

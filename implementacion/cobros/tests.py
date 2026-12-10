@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.test import TestCase
 
 from cobros import servicios as srv
-from cobros.pasarelas import Movimiento
+from cobros.pasarelas import StripeAdapter
 from configuracion.models import Festivo
 from facturacion import servicios as fsrv
 from facturacion.models import Envio
@@ -21,7 +21,7 @@ class CobrosTests(TestCase):
         self.f.refresh_from_db()
 
     def mov(self, ref, importe, concepto='', pagador=''):
-        return Movimiento(ref, Decimal(importe), hoy(), 'EUR', concepto, pagador, 'STRIPE')
+        return StripeAdapter().nuevo_cobro(ref, Decimal(importe), hoy(), 'EUR', concepto, pagador)
 
     def test_conciliacion_por_referencia_marca_pagada(self):
         cobro, nuevo = srv.registrar_movimiento(self.mov('pi_1', '121.00', f'Pago {self.f.numero_completo}'))
@@ -75,3 +75,19 @@ class CobrosTests(TestCase):
         self.assertEqual(calendario[0], date(2026, 12, 3))
         self.assertEqual(calendario[1], date(2026, 12, 7))   # lunes
         self.assertEqual(calendario[2], date(2026, 12, 9))   # el 8 es festivo
+
+
+class PasarelaAdapterTests(TestCase):
+    def test_el_adaptador_traduce_el_evento_a_un_cobro(self):
+        import json
+        from cobros.models import Cobro
+        cuerpo = json.dumps({'data': {'object': {'id': 'pi_evt', 'amount': 12100, 'currency': 'eur', 'created': 1767225600,
+                                                 'description': 'Pago F-1'}}}).encode()
+        pasarela = StripeAdapter()
+        self.assertTrue(pasarela.verificar_firma_webhook(cuerpo, pasarela.firmar(cuerpo)))
+        self.assertFalse(pasarela.verificar_firma_webhook(cuerpo, 'firma-falsa'))
+        cobro = pasarela.cobro_desde_evento(cuerpo)
+        self.assertIsInstance(cobro, Cobro)
+        self.assertIsNone(cobro.pk)
+        self.assertEqual((cobro.referencia_externa, cobro.importe, cobro.origen, cobro.medio),
+                         ('pi_evt', Decimal('121.00'), 'STRIPE', 'Tarjeta'))

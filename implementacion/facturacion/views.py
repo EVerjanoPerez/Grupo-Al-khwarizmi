@@ -87,7 +87,7 @@ def _datos_cabecera(post):
 
 def nueva(request, pk=None):
     factura = factura_o_404(request.user, pk) if pk else None
-    if factura and not factura.estado_actual.editable:
+    if factura and not factura.editable:
         messages.warning(request, 'Solo se pueden editar las facturas en borrador.')
         return redirect('facturacion:detalle', pk=factura.pk)
     cliente = None
@@ -130,7 +130,7 @@ def _emitir(request, factura):
         return render(request, 'facturacion/error_emitir.html', {'f': factura, 'faltan': e.faltan, 'c': factura.cliente})
     except ERRORES as e:
         messages.error(request, str(e))
-        return redirect('facturacion:editar' if factura.estado_actual.editable else 'facturacion:detalle', pk=factura.pk)
+        return redirect('facturacion:editar' if factura.editable else 'facturacion:detalle', pk=factura.pk)
     factura.refresh_from_db()
     if r == 'PENDIENTE':
         messages.info(request, 'La factura necesita aprobación. Te avisaremos cuando se resuelva.')
@@ -163,7 +163,7 @@ def borrar(request, pk):
 # ------------------------------------------------------------------ 3.3 Detalle de factura
 def detalle(request, pk):
     f = factura_o_404(request.user, pk)
-    if f.estado_actual.editable and not request.GET.get('ver'):
+    if f.editable and not request.GET.get('ver'):
         return redirect('facturacion:editar', pk=pk)
     historial = []
     for e in f.envios.select_related('envio_original'):
@@ -218,7 +218,7 @@ def rectificar(request, pk):
     if not request.user.es_admin:
         messages.error(request, 'Solo administración puede rectificar facturas.')
         return redirect('facturacion:detalle', pk=pk)
-    if not f.estado_actual.rectificable:
+    if not f.rectificable:
         messages.warning(request, 'Esta factura no se puede rectificar en su estado actual.')
         return redirect('facturacion:detalle', pk=pk)
     error = None

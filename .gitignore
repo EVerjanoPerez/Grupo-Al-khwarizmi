@@ -1,0 +1,4 @@
+# Entornos virtuales de Python (cada uno crea el suyo: Linux, Windows o macOS)
+.venv/
+venv/
+env/

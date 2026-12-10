@@ -9,8 +9,8 @@
   </div>
   <div class="acciones">
     {% if f.numero %}<a class="btn btn-secundario" href="{% descarga 'factura' f.pk %}">{% icono 'descarga' 18 %} Descargar PDF</a>{% else %}<a class="btn btn-secundario" href="{% url 'facturacion:pdf' f.pk %}">Vista previa</a>{% endif %}
-    {% if f.estado_actual.cobrable and f.importe_total > 0 %}<a class="btn btn-primario" href="{% url 'cobros:registrar' %}?factura={{ f.pk }}">Registrar pago</a>{% endif %}
-    {% if f.estado_actual.editable %}<a class="btn btn-primario" href="{% url 'facturacion:editar' f.pk %}">Editar borrador</a>{% endif %}
+    {% if f.admite_cobros and f.importe_total > 0 %}<a class="btn btn-primario" href="{% url 'cobros:registrar' %}?factura={{ f.pk }}">Registrar pago</a>{% endif %}
+    {% if f.editable %}<a class="btn btn-primario" href="{% url 'facturacion:editar' f.pk %}">Editar borrador</a>{% endif %}
   </div>
 </div>
 {% if f.estado == 'PENDIENTE_APROBACION' %}<div class="aviso azul" style="margin-bottom:16px">{% icono 'reloj' 18 %}<span>Esperando aprobación. {% for s in solicitudes %}{% if s.estado == 'PENDIENTE' %}{{ s.motivo }} <a href="{% url 'facturacion:aprobaciones' %}?id={{ s.pk }}">Ver solicitud {{ s.codigo }}</a>{% endif %}{% endfor %}</span></div>{% endif %}
@@ -48,17 +48,17 @@
     <section class="tarjeta" style="flex:0 0 auto">
       <div class="titulo-tarjeta"><h2>Acciones</h2></div>
       <div class="apilado" style="gap:10px">
-      {% if f.estado_actual.editable %}
+      {% if f.editable %}
         <form method="post" action="{% url 'facturacion:emitir' f.pk %}">{% csrf_token %}<button class="btn btn-primario btn-bloque">Emitir factura</button></form>
         <form method="post" action="{% url 'facturacion:borrar' f.pk %}" data-confirmar="¿Seguro que quieres borrar este borrador? Quedará registrado.">{% csrf_token %}<button class="btn btn-peligro btn-bloque">{% icono 'papelera' 18 %} Borrar borrador</button></form>
       {% endif %}
       {% if f.numero %}
         <form method="post" action="{% url 'facturacion:reenviar' f.pk %}">{% csrf_token %}<button class="btn btn-secundario btn-bloque">{% icono 'mail' 18 %} Reenviar al cliente</button></form>
       {% endif %}
-      {% if f.estado_actual.cobrable and not disputa and f.importe_total > 0 %}<a class="btn btn-secundario btn-bloque" href="{% url 'cobros:disputa' f.pk %}">Poner en disputa</a>{% endif %}
-      {% if user.es_admin and f.estado_actual.rectificable and f.tipo != 'RECTIFICATIVA' %}<a class="btn btn-secundario btn-bloque" href="{% url 'facturacion:rectificar' f.pk %}">Rectificar</a>{% endif %}
-      {% if user.es_admin and f.estado_actual.anulable %}<a class="btn btn-peligro btn-bloque" href="{% url 'facturacion:anular' f.pk %}">Anular o declarar incobrable</a>{% endif %}
-      {% if not f.estado_actual.editable and not f.numero and f.estado != 'PENDIENTE_APROBACION' %}<p class="texto-suave">No hay acciones disponibles.</p>{% endif %}
+      {% if f.admite_cobros and not disputa and f.importe_total > 0 %}<a class="btn btn-secundario btn-bloque" href="{% url 'cobros:disputa' f.pk %}">Poner en disputa</a>{% endif %}
+      {% if user.es_admin and f.rectificable and f.tipo != 'RECTIFICATIVA' %}<a class="btn btn-secundario btn-bloque" href="{% url 'facturacion:rectificar' f.pk %}">Rectificar</a>{% endif %}
+      {% if user.es_admin and f.anulable %}<a class="btn btn-peligro btn-bloque" href="{% url 'facturacion:anular' f.pk %}">Anular o declarar incobrable</a>{% endif %}
+      {% if not f.editable and not f.numero and f.estado != 'PENDIENTE_APROBACION' %}<p class="texto-suave">No hay acciones disponibles.</p>{% endif %}
       </div>
     </section>
     <section class="tarjeta" style="flex:0 0 auto">

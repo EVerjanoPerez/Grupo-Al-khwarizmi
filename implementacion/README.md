@@ -54,10 +54,10 @@ Son los seis del documento `Documentacion/Patrones/patrones_y_cambios_diagrama_c
 | Singleton | `configuracion/models.py` · `ConfiguracionSistema.obtener_instancia()` |
 | Factory Method | `facturacion/fabricas.py` · `FabricaFacturaPuntual`, `FabricaFacturaRecurrente`, `FabricaFacturaRectificativa` |
 | Adapter (mensajería) | `nucleo/mensajeria.py` · `IMensajeria`, `EmailAdapter`, `WhatsAppAdapter` |
-| Adapter (cobros) | `cobros/pasarelas.py` · `IPasarela`, `StripeAdapter`, `RevolutAdapter` |
-| State | `facturacion/estados.py` · un estado por cada estado de la factura |
-| Observer | `facturacion/observadores.py` y `RegistroAuditoria.al_cambiar_estado` |
-| Command | `informes/comandos.py` · comandos de las acciones masivas y el invocador `AccionMasiva` |
+| Adapter (cobros) | `cobros/pasarelas.py` · `IPasarela`, `StripeAdapter`, `RevolutAdapter`; traducen los pagos a `Cobro` y se obtienen con `ConexionPasarela.obtener_adaptador()` |
+| State | `facturacion/estados.py` · un estado por cada estado de la factura; cada uno decide qué operaciones admite y hace la transición con `Factura.cambiar_estado()` |
+| Observer | `facturacion/observadores.py` y `RegistroAuditoria.al_cambiar_estado`; se suscriben con `Factura.suscribir_observador()` en `facturacion/apps.py` |
+| Command | `informes/comandos.py` · comandos de las acciones masivas y el invocador `AccionMasiva`, que no ejecuta nada sin confirmación |
 
 ## Procesos automáticos
 

@@ -333,7 +333,7 @@ class Command(BaseCommand):
     def extras(self):
         from clientes.models import ExcepcionComercial, RevisionRango
         from clientes.servicios import crear_delegacion, registrar_revision, solicitar_excepcion
-        from cobros.pasarelas import Movimiento
+        from cobros.pasarelas import obtener_pasarela
         from cobros.servicios import abrir_incidencia, registrar_movimiento
         from configuracion.servicios import auditar
         from facturacion.aprobaciones import crear_solicitud, resolver
@@ -454,10 +454,11 @@ class Command(BaseCommand):
         p4.save()
         crear_presupuesto(c['academia'], self.ana, [{'concepto': 'Formación (hora)', 'cantidad': D(4), 'precio_unitario': D(60), 'porcentaje_descuento': D(0), 'porcentaje_impuesto': D(21)}])
         # Cobros que llegan por la pasarela y no se pueden conciliar solos
-        for mov in [Movimiento('pi_3QX9aKdemo01', D('145.20'), hoy - timedelta(days=1), 'EUR', 'Pago facturas', 'Gestoria Ortega SL', 'STRIPE'),
-                    Movimiento('TRF-88213', D('300.00'), hoy - timedelta(days=2), 'EUR', 'Transferencia', 'J. Martínez', 'REVOLUT'),
-                    Movimiento('pi_3QW1bTdemo02', D('59.00'), hoy - timedelta(days=2), 'EUR', 'Pago cuota', '', 'STRIPE')]:
-            registrar_movimiento(mov)
+        stripe, revolut = obtener_pasarela('STRIPE'), obtener_pasarela('REVOLUT')
+        for cobro in [stripe.nuevo_cobro('pi_3QX9aKdemo01', D('145.20'), hoy - timedelta(days=1), 'EUR', 'Pago facturas', 'Gestoria Ortega SL'),
+                      revolut.nuevo_cobro('TRF-88213', D('300.00'), hoy - timedelta(days=2), 'EUR', 'Transferencia', 'J. Martínez'),
+                      stripe.nuevo_cobro('pi_3QW1bTdemo02', D('59.00'), hoy - timedelta(days=2), 'EUR', 'Pago cuota', '')]:
+            registrar_movimiento(cobro)
         # Delegación temporal: Ana López está de vacaciones
         crear_delegacion(self.ana, self.laura, hoy - timedelta(days=8), hoy + timedelta(days=3),
                          list(c_ for c_ in self.c.values() if c_.responsable == self.ana), self.laura)

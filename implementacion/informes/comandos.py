@@ -1,13 +1,16 @@
 """
-Patrón Command (Bloque 6, IComandoMasivo): cada acción en bloque de CU-33 es un objeto con
-`ejecutar()` y `obtener_resultado()`. AccionMasiva es el invocador: cuenta cuántos elementos afecta,
-ejecuta el comando tras la confirmación y devuelve éxitos y errores (FR51).
+Patrón Command (Bloque 6, IComandoMasivo): cada acción en bloque de CU-33 es un objeto que guarda
+sus elementos y parámetros y ofrece `contar_afectados()`, `es_sensible()`, `ejecutar()` y
+`obtener_resultado()`. AccionMasiva es el invocador: muestra cuántos elementos afecta, exige la
+confirmación y solo entonces ejecuta el comando y devuelve éxitos y errores (FR51).
 
 No hay `deshacer()`: algunas acciones (envíos al cliente) son irreversibles. Tampoco existe un
 «marcar como pagadas» masivo: los cobros siempre se validan uno a uno con su justificante.
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+
+from django.utils import timezone
 
 from configuracion.servicios import auditar
 
@@ -23,12 +26,18 @@ class ResultadoMasivo:
 
 class IComandoMasivo(ABC):
     descripcion = ''
-    sensible = False
+    sensible = False        # las acciones sensibles piden una confirmación adicional (CU-33 4a)
 
     def __init__(self, elementos, usuario):
         self.elementos = list(elementos)
         self.usuario = usuario
         self.resultado = ResultadoMasivo(total=len(self.elementos))
+
+    def contar_afectados(self):
+        return len(self.elementos)
+
+    def es_sensible(self):
+        return self.sensible
 
     @abstractmethod
     def ejecutar(self):
@@ -119,12 +128,38 @@ class EnvioMasivoFacturasCommand(IComandoMasivo):
                 self.resultado.errores.append(f'{f.numero_completo}: {e}')
 
 
-class AccionMasiva:
-    """Invocador de los comandos masivos."""
+class AccionNoConfirmada(Exception):
+    pass
 
-    def ejecutar_comando(self, comando: IComandoMasivo):
-        comando.ejecutar()
-        r = comando.obtener_resultado()
-        auditar(comando.usuario, 'Acción masiva', comando.descripcion, f'{r.total} elementos',
+
+class AccionMasiva:
+    """Invocador de los comandos masivos: nada se ejecuta sin confirmación (CU-33)."""
+
+    def __init__(self, comando: IComandoMasivo):
+        self.comando = comando
+        self.confirmada = False
+        self.fecha_ejecucion = None
+
+    def previsualizar_afectados(self):
+        return self.comando.contar_afectados()
+
+    def es_sensible(self):
+        return self.comando.es_sensible()
+
+    def confirmar(self):
+        self.confirmada = True
+
+    def ejecutar_comando(self) -> ResultadoMasivo:
+        if not self.confirmada:
+            raise AccionNoConfirmada('Confirma la acción antes de ejecutarla.')
+        self.comando.ejecutar()
+        self.fecha_ejecucion = timezone.now()
+        r = self.comando.obtener_resultado()
+        auditar(self.comando.usuario, 'Acción masiva', self.comando.descripcion, f'{r.total} elementos',
                 f'{r.exitos} correctos · {len(r.errores)} errores')
         return r
+
+    def obtener_informe_resultados(self):
+        r = self.comando.obtener_resultado()
+        texto = f'{self.comando.descripcion}: {r.exitos} de {r.total} correctos'
+        return texto + (f'. Errores: {"; ".join(r.errores)}' if r.errores else '')

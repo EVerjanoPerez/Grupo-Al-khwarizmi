@@ -160,3 +160,52 @@ class GeneracionMensualTests(TestCase):
         self.assertFalse(Factura.objects.filter(cliente=c3).exists())
         self.assertEqual(Factura.objects.get(cliente=c2).importe_total, Decimal('71.20'))
         self.assertIsNotNone(s1)
+
+
+class PatronesFacturaTests(TestCase):
+    """State y Observer tal y como están en el diagrama de clases con patrones."""
+
+    def setUp(self):
+        self.tarifas, self.u = pruebas.preparar()
+        self.c = pruebas.cliente(self.tarifas['B'], self.u['usuario'])
+
+    def test_cada_estado_admite_solo_sus_operaciones(self):
+        from facturacion.estados import ESTADOS
+        self.assertTrue(ESTADOS['BORRADOR'].editar(None))
+        self.assertTrue(ESTADOS['BORRADOR'].eliminar(None))
+        for codigo in ('PENDIENTE_APROBACION', 'EMITIDA', 'VENCIDA', 'PAGADA', 'INCOBRABLE', 'RECTIFICADA', 'ANULADA'):
+            self.assertFalse(ESTADOS[codigo].editar(None), codigo)
+            self.assertFalse(ESTADOS[codigo].eliminar(None), codigo)
+        self.assertFalse(ESTADOS['INCOBRABLE'].puede_pasar_a('PAGADA'))
+        for codigo in ('RECTIFICADA', 'ANULADA'):
+            self.assertFalse(any(ESTADOS[codigo].puede_pasar_a(e) for e in Factura.Estado.values), codigo)
+
+    def test_el_estado_hace_la_transicion(self):
+        f = srv.crear_borrador(self.c, self.u['usuario'], pruebas.lineas(100))
+        srv.emitir(f, enviar=False)
+        f.refresh_from_db()
+        self.assertEqual(f.obtener_estado(), 'EMITIDA')
+        self.assertTrue(f.admite_cobros and f.rectificable and f.anulable and not f.editable)
+        self.assertTrue(f.estado_actual.anular(f, 'Error de cliente', self.u['admin']))
+        f.refresh_from_db()
+        self.assertEqual(f.estado, 'ANULADA')
+        self.assertFalse(f.estado_actual.anular(f, 'Otra vez', self.u['admin']))
+
+    def test_observadores_suscritos_y_avisados(self):
+        from facturacion.observadores import ObservadorNotificaciones
+        self.assertIn(RegistroAuditoria, Factura._observadores)
+        self.assertIn(ObservadorNotificaciones, Factura._observadores)
+        avisos = []
+
+        class Espia:
+            @staticmethod
+            def al_cambiar_estado(factura, anterior, nuevo, usuario=None, causa=''):
+                avisos.append((anterior, nuevo))
+
+        Factura.suscribir_observador(Espia)
+        try:
+            f = srv.crear_borrador(self.c, self.u['usuario'], pruebas.lineas(100))
+            srv.emitir(f, enviar=False)
+        finally:
+            Factura._observadores.remove(Espia)
+        self.assertEqual(avisos, [('BORRADOR', 'EMITIDA')])
