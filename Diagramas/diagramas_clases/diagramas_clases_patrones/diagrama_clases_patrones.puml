@@ -1,4 +1,9 @@
 @startuml
+' Tamaño: el diagrama se dibuja de izquierda a derecha y con poco espacio entre clases
+' para que quepa en 4096 x 4096 px, el límite por defecto de PlantUML y de otros motores.
+' "scale max" es una red de seguridad: si el diagrama crece, se reduce en vez de cortarse.
+left to right direction
+scale max 4000*4000
 ' =====================================================
 '  DIAGRAMA DE CLASES · Sistema de facturación y cobros de Turbine
 '  Versión con patrones, alineada con Componentes, ER, CUs
@@ -11,7 +16,7 @@ title Sistema de facturación y cobros de Turbine · Diagrama de clases
 skinparam shadowing false
 skinparam roundCorner 10
 skinparam defaultFontName Arial
-skinparam defaultFontSize 12
+skinparam defaultFontSize 10
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam packageBorderColor #BBBBBB
@@ -26,8 +31,8 @@ hide stereotype
 
 ' ---------- Líneas más ordenadas ----------
 skinparam linetype ortho
-skinparam nodesep 60
-skinparam ranksep 90
+skinparam nodesep 6
+skinparam ranksep 30
 skinparam ArrowThickness 1.2
 skinparam ArrowFontSize 10
 skinparam ArrowFontColor #333333
@@ -150,6 +155,8 @@ package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
     - bool restringidoSoloAdmin
     + void publicar()
     + void notificarMencionados()
+    -- {xor} --
+    sobre un cliente, una factura o una incidencia
   }
 
   class DocumentoAdjunto <<B1>> {
@@ -161,6 +168,8 @@ package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
     - DateTime fechaSubida
     + bool validarFormatoYTamano()
     + File descargar()
+    -- {xor} --
+    cada documento pertenece a un único elemento
   }
 }
 
@@ -564,6 +573,8 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
     - double porcentajeDescuento
     - double porcentajeImpuesto
     + double calcularSubtotal()
+    -- {xor} --
+    cada línea pertenece a una Factura o a un Presupuesto
   }
 
   class EnvioFactura <<B4>> {
@@ -590,6 +601,8 @@ package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
     + bool aprobar(Usuario aprobador, String comentario)
     + void rechazar(Usuario aprobador, String comentario)
     + void reasignar(Usuario suplente)
+    -- {xor} --
+    objeto pendiente de aprobar: RevisionRango, Excepcion, Factura o Suscripcion
   }
 }
 
@@ -651,6 +664,8 @@ package "5 · Cobros, impagos e incidencias" #FEF6F6 {
     + void pausarSeguimientoImpago(String motivo, Date fechaRevision)
     + void reanudarSeguimientoImpago()
     + void resolverYCerrar(String resolucion)
+    -- {xor} --
+    sobre un cliente o sobre una factura
   }
 }
 
@@ -927,12 +942,10 @@ Comentario "0..*" -[#2F6DB5]-> "0..*" Usuario : -mencionados
 Comentario "0..*" -[#2F6DB5]-> "0..1" Cliente
 Comentario "0..*" -[#2F6DB5]-> "0..1" Factura
 Comentario "0..*" -[#2F6DB5]-> "0..1" Incidencia
-note bottom of Comentario : {xor} sobre un cliente,\nuna factura o una incidencia
 DocumentoAdjunto "0..*" -[#2F6DB5]-> "1" Usuario : -subidoPor
 Cliente "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
 Factura "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
 Incidencia "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
-note bottom of DocumentoAdjunto : {xor} cada documento pertenece\na un único elemento
 
 ' ---------- Bloque 2 (morado): configuración, auditoría y datos ----------
 ConfiguracionSistema "1" -[#6A4FB0]-> "0..*" ConexionPasarelaCobro : -pasarelasConfiguradas
@@ -963,7 +976,6 @@ Cliente "1" -[#2E8B57]-> "0..*" Factura : -facturas
 ' ---------- Bloque 4 (naranja): facturación, presupuestos y aprobaciones ----------
 Presupuesto "0..1" *-[#D9822B]- "1..*" LineaFactura
 Factura "0..1" *-[#D9822B]- "1..*" LineaFactura
-note bottom of LineaFactura : {xor} cada línea pertenece\na una Factura o a un Presupuesto
 Presupuesto "0..1" -[#D9822B]-> "0..1" DocumentoAdjunto : -evidencia
 Presupuesto "0..1" -[#D9822B]-> "0..1" Factura : -facturaGenerada
 LineaFactura "0..*" -[#D9822B]-> "0..1" ProductoCatalogo : -productoOrigen
@@ -981,7 +993,6 @@ RevisionRango "0..1" -[#D9822B]-> "0..1" SolicitudAprobacion
 ExcepcionComercial "0..1" -[#D9822B]-> "0..1" SolicitudAprobacion
 Factura "0..1" -[#D9822B]-> "0..*" SolicitudAprobacion
 Suscripcion "0..1" -[#D9822B]-> "0..*" SolicitudAprobacion
-note bottom of SolicitudAprobacion : {xor} objeto pendiente de aprobar:\nRevisionRango, Excepcion, Factura o Suscripcion
 
 ' ---------- Bloque 5 (rojo): cobros, impagos e incidencias ----------
 Factura "0..1" -[#D9822B]-> "0..*" Cobro : -cobros
@@ -991,7 +1002,6 @@ RecordatorioImpago "0..*" -[#C0392B]-> "1" PlantillaMensaje : -plantillaUsada
 Incidencia "0..*" -[#C0392B]-> "0..1" Cliente
 Incidencia "0..*" -[#C0392B]-> "0..1" Factura
 Incidencia "0..*" -[#C0392B]-> "1" Usuario : -responsable
-note bottom of Incidencia : {xor} sobre un cliente\no sobre una factura
 
 ' ---------- Bloque 6 (amarillo): informes, paquetes y operaciones masivas ----------
 Informe "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
@@ -1027,4 +1037,28 @@ Presupuesto .[#D9822B].> IMensajeria : <<uses>>
 SolicitudAprobacion .[#D9822B].> ConfiguracionSistema : <<uses>>
 RevisionRango .[#2E8B57].> ConfiguracionSistema : <<uses>>
 
+' ---------- Colocación compacta de las enumeraciones (enlaces invisibles) ----------
+' Solo sirven para colocar las enumeraciones en una rejilla de 3 columnas al lado del
+' bloque 3, en lugar de en una franja aparte. No son relaciones del modelo.
+RolUsuario -[hidden]-> CanalNotificacion
+CanalNotificacion -[hidden]-> EstadoNotificacion
+FormatoArchivo -[hidden]-> ProveedorPasarela
+ProveedorPasarela -[hidden]-> EntornoPasarela
+TipoEvento -[hidden]-> TipoSerie
+TipoSerie -[hidden]-> TipoPeriodo
+TipoProceso -[hidden]-> EstadoCliente
+EstadoCliente -[hidden]-> EstadoSuscripcion
+TipoExcepcion -[hidden]-> EstadoPresupuesto
+EstadoPresupuesto -[hidden]-> TipoFactura
+EstadoFactura -[hidden]-> TipoAprobacion
+TipoAprobacion -[hidden]-> EstadoAprobacion
+OrigenCobro -[hidden]-> Prioridad
+Prioridad -[hidden]-> EstadoInforme
+EstadoNotificacion -[hidden]-> Cliente
+EntornoPasarela -[hidden]-> Cliente
+TipoPeriodo -[hidden]-> Cliente
+EstadoSuscripcion -[hidden]-> Cliente
+TipoFactura -[hidden]-> Cliente
+OrigenCobro -[hidden]-> Cliente
+EstadoInforme -[hidden]-> Cliente
 @enduml
