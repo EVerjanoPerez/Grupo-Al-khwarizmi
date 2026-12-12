@@ -164,7 +164,7 @@ def emitir_prorrateo_pendiente(s, usuario=None):
         if s.fecha_inicio <= hoy():
             from facturacion.fabricas import FabricaFacturaRecurrente
             from facturacion.generacion import facturar_mes
-            facturar_mes(s, s.fecha_inicio, FabricaFacturaRecurrente(), usuario)
+            facturar_mes(s, s.fecha_inicio, FabricaFacturaRecurrente(s, s.fecha_inicio, usuario=usuario), usuario)
         return None
     pendiente = s.excepciones.filter(tipo='NO_PRORRATEAR', solicitud__estado='PENDIENTE').exists()
     if pendiente or s.no_prorratear():
@@ -176,8 +176,7 @@ def emitir_prorrateo_pendiente(s, usuario=None):
         s.prorrata_emitida = True
         s.save(update_fields=['prorrata_emitida'])
         return None
-    f = FabricaFacturaRecurrente().crear_factura(s.cliente, usuario, suscripcion=s, mes=primer_dia(s.fecha_inicio),
-                                                 desde=s.fecha_inicio)
+    f = FabricaFacturaRecurrente(s, primer_dia(s.fecha_inicio), desde=s.fecha_inicio, usuario=usuario).crear_factura(s.cliente)
     s.prorrata_emitida = True
     s.save(update_fields=['prorrata_emitida'])
     return emitir(f, usuario, fecha=max(s.fecha_inicio, f.fecha))

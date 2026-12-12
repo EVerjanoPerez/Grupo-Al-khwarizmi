@@ -64,19 +64,9 @@
   <span class="serif" id="contador-seleccion">0 seleccionados</span>
   {% if user.es_admin %}
   <form method="post" action="{% url 'clientes:masivas' %}">{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="reasignar">Reasignar</button></form>
-  <button class="btn btn-secundario" type="button" data-abrir="dialogo-sector">Cambiar sector</button>
   {% endif %}
   <form method="post" action="{% url 'clientes:masivas' %}" data-repetible>{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="exportar">Exportar</button></form>
   <form method="post" action="{% url 'clientes:masivas' %}" data-repetible>{% csrf_token %}<input type="hidden" name="ids" data-ids><button class="btn btn-secundario" name="accion" value="informe">Informes</button></form>
   <button class="btn-enlace suave" type="button" data-cancelar-seleccion style="margin-left:12px;font-size:14px">Cancelar</button>
 </div>
-<dialog class="modal" id="dialogo-sector">
-  <form method="post" action="{% url 'clientes:masivas' %}">{% csrf_token %}<input type="hidden" name="ids" data-ids><input type="hidden" name="accion" value="sector">
-    <div class="modal-cuerpo"><h2>Cambiar el sector</h2>
-      <p class="suave">Se cambiará el sector de los clientes seleccionados. Queda registrado en la auditoría.</p>
-      <div class="campo"><label for="nuevo-sector">Nuevo sector</label><select id="nuevo-sector" name="sector">{% for s in sectores %}<option>{{ s }}</option>{% endfor %}</select></div>
-    </div>
-    <div class="modal-pie"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" type="submit">Cambiar sector</button></div>
-  </form>
-</dialog>
 {% endblock %}

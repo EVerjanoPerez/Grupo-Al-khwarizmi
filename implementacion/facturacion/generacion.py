@@ -15,8 +15,9 @@ from .models import Factura
 from .servicios import DatosIncompletos, emitir
 
 
-def facturar_mes(suscripcion, mes, fabrica, usuario=None, enviar=True):
-    """Devuelve ('creada', factura) o ('omitida', motivo). Lanza excepción si hay un error."""
+def facturar_mes(suscripcion, mes, fabrica=None, usuario=None, enviar=True):
+    """Devuelve ('creada', factura) o ('omitida', motivo). Lanza excepción si hay un error. La
+    fábrica se inyecta (Factory Method); si no se indica, se usa la de facturas recurrentes."""
     s, cliente = suscripcion, suscripcion.cliente
     clave = mes_clave(mes)
     if Factura.objects.filter(suscripcion=s, mes_facturado=clave, tipo=Factura.Tipo.RECURRENTE).exists():
@@ -39,7 +40,7 @@ def facturar_mes(suscripcion, mes, fabrica, usuario=None, enviar=True):
         return 'omitida', 'mes gratuito'
     try:
         with transaction.atomic():
-            factura = fabrica.crear_factura(cliente, usuario, suscripcion=s, mes=mes)
+            factura = (fabrica or FabricaFacturaRecurrente(s, mes, usuario=usuario)).crear_factura(cliente)
     except IntegrityError:
         return 'omitida', 'ya estaba generada'
     emitir(factura, usuario, enviar=enviar, fecha=factura.fecha)
@@ -50,14 +51,13 @@ def generar_mensual(mes, usuario=None, enviar=True):
     from clientes.models import Suscripcion
     from usuarios.servicios import notificar, notificar_admins
     mes = primer_dia(mes)
-    fabrica = FabricaFacturaRecurrente()
     with registrar_proceso(EjecucionProceso.Tipo.GENERACION_MENSUAL, mes_clave(mes), usuario) as ej:
         omitidas, errores = [], []
         subs = (Suscripcion.objects.select_related('cliente', 'cliente__responsable')
                 .exclude(estado=Suscripcion.Estado.CANCELADA).filter(fecha_inicio__lte=ultimo_dia(mes)))
         for s in subs:
             try:
-                resultado, dato = facturar_mes(s, mes, fabrica, usuario, enviar)
+                resultado, dato = facturar_mes(s, mes, FabricaFacturaRecurrente(s, mes, usuario=usuario), usuario, enviar)
             except Exception as e:  # noqa: BLE001 - el fallo de un cliente no detiene al resto
                 ej.total_errores += 1
                 errores.append(f'{s.cliente.nombre}: {e}')

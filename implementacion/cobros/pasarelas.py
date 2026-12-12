@@ -35,10 +35,6 @@ class IPasarela(ABC):
     def consultar_movimientos(self, desde=None):
         """Devuelve los cobros (sin guardar) recibidos desde una fecha."""
 
-    @abstractmethod
-    def probar_conexion(self):
-        """Devuelve (correcto, mensaje)."""
-
     def secreto_webhook(self):
         if self.conexion and self.conexion.webhook_secret_cifrado:
             return descifrar(self.conexion.webhook_secret_cifrado)
@@ -95,14 +91,6 @@ class StripeAdapter(IPasarela):
         # desde la aplicación. Un adaptador real llamaría aquí a la API de Stripe.
         return []
 
-    def probar_conexion(self):
-        if not self.conexion or not self.conexion.api_key_cifrada:
-            return False, 'Falta la clave secreta.'
-        clave = descifrar(self.conexion.api_key_cifrada)
-        if not clave.startswith(('sk_test_', 'sk_live_')):
-            return False, 'La clave secreta de Stripe debe empezar por sk_test_ o sk_live_.'
-        return True, 'Conexión correcta con Stripe (entorno de pruebas simulado).'
-
 
 class RevolutAdapter(IPasarela):
     proveedor = 'REVOLUT'
@@ -114,19 +102,12 @@ class RevolutAdapter(IPasarela):
     def consultar_movimientos(self, desde=None):
         return []
 
-    def probar_conexion(self):
-        if not self.conexion or not self.conexion.api_key_cifrada:
-            return False, 'Falta el token de acceso.'
-        if len(descifrar(self.conexion.api_key_cifrada)) < 12:
-            return False, 'El token de acceso de Revolut no es válido.'
-        return True, 'Conexión correcta con Revolut (simulado).'
-
 
 _ADAPTADORES = {'STRIPE': StripeAdapter, 'REVOLUT': RevolutAdapter}
 
 
 def obtener_pasarela(proveedor, conexion=None) -> IPasarela:
-    """Adaptador del proveedor con sus credenciales. Desde una conexión: conexion.obtener_adaptador()."""
+    """Adaptador del proveedor con sus credenciales. Desde una conexión: conexion.obtener_cliente_api()."""
     if conexion is None:
         from configuracion.models import ConexionPasarela
         conexion = ConexionPasarela.objects.filter(proveedor=proveedor).first()

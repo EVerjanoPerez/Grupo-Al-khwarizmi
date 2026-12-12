@@ -89,17 +89,19 @@ def resolver(s, usuario, aprobar, comentario=''):
 
 def _aplicar(s, usuario):
     from clientes.servicios import aplicar_revision, emitir_prorrateo_pendiente
-    from .servicios import emitir
+    from .servicios import avisar_responsable, emitir
     if s.tipo in TIPOS_FACTURA and s.factura:
         emitir(s.factura, usuario)
     elif s.tipo == 'INCOBRABLE' and s.factura:
         s.factura.motivo = s.motivo
         s.factura.save(update_fields=['motivo'])
         exigir(s.factura.estado_actual.declarar_incobrable(s.factura, s.motivo, usuario), 'declarar incobrable', s.factura)
+        avisar_responsable(s.factura, usuario)
     elif s.tipo == 'ANULACION' and s.factura:
         s.factura.motivo = s.motivo
         s.factura.save(update_fields=['motivo'])
         exigir(s.factura.estado_actual.anular(s.factura, s.motivo, usuario), 'anular', s.factura)
+        avisar_responsable(s.factura, usuario)
     elif s.tipo == 'CAMBIO_RANGO' and s.revision:
         if s.revision.fecha_efecto <= hoy():
             aplicar_revision(s.revision)

@@ -7,12 +7,12 @@ from django.db.models import Avg, Max
 
 from configuracion.servicios import (auditar, comprobar_periodo_abierto, config, obtener_plantilla, pie_soporte,
                                      renderizar, valores_soporte)
-from nucleo.dinero import CERO, a_decimal, formato_importe, porcentaje
+from nucleo.dinero import CERO, a_decimal, formato_importe, porcentaje, redondear
 from nucleo.fechas import hoy
 from nucleo.mensajeria import Adjunto, obtener_mensajeria
 
 from .estados import TransicionNoPermitida, exigir
-from .fabricas import FabricaFacturaPuntual, FabricaFacturaRectificativa
+from .fabricas import FabricaFacturaPuntual, base_desde_total
 from .models import Envio, Factura, LineaFactura, Presupuesto, ProductoCatalogo, SolicitudAprobacion
 from .pdf import generar_pdf
 
@@ -71,7 +71,7 @@ def guardar_lineas(documento, lineas):
 
 def crear_borrador(cliente, usuario, lineas, **datos):
     """Factura puntual en borrador (CU-28). Los borradores no consumen número (FR25)."""
-    return FabricaFacturaPuntual().crear_factura(cliente, usuario, lineas=lineas, **datos)
+    return FabricaFacturaPuntual(lineas, usuario, **datos).crear_factura(cliente)
 
 
 def actualizar_borrador(factura, usuario, lineas, **datos):
@@ -285,7 +285,49 @@ def leer_pdf(factura):
     return generar_pdf(factura)
 
 
+# ------------------------------------------------------------------ avisos al responsable (FR44, FR46)
+
+AVISOS_ESTADO = {
+    'PAGADA': ('PAGO', 'MEDIA', '{cliente} ha pagado {numero}'),
+    'VENCIDA': ('VENCIMIENTO', 'ALTA', 'Ha vencido la factura {numero}'),
+    'INCOBRABLE': ('SISTEMA', 'MEDIA', 'Declarada incobrable la factura {numero}'),
+    'ANULADA': ('SISTEMA', 'MEDIA', 'Anulada la factura {numero}'),
+}
+
+
+def avisar_responsable(factura, usuario=None):
+    """Avisa al responsable del cliente cuando su factura queda pagada, vencida, incobrable o
+    anulada. No se avisa a quien hizo el cambio, salvo de un vencimiento."""
+    from usuarios.servicios import notificar
+    responsable = factura.cliente.responsable
+    if factura.estado not in AVISOS_ESTADO or not responsable:
+        return
+    if usuario and usuario == responsable and factura.estado != Factura.Estado.VENCIDA:
+        return
+    categoria, prioridad, texto = AVISOS_ESTADO[factura.estado]
+    notificar(responsable, texto.format(cliente=factura.cliente.nombre, numero=factura.numero_completo),
+              categoria=categoria, prioridad=prioridad,
+              detalle=f'{factura.cliente.nombre} · {formato_importe(factura.importe_total, factura.moneda)}',
+              elemento=('FACTURA', factura.pk))
+
+
 # ------------------------------------------------------------------ rectificativas, anulación e incobrables
+
+def fijar_importe_rectificativa(rect, importe_correcto, concepto=''):
+    """Cambio indicado sobre el borrador de la rectificativa (CU-21, pasos 4 y 5): una sola línea
+    por la diferencia entre el importe correcto y el de la original (negativa si es a favor del
+    cliente)."""
+    original = rect.factura_original
+    diferencia = redondear(a_decimal(importe_correcto) - original.importe_total)
+    lineas_orig = original.lineas_ordenadas()
+    tasa = lineas_orig[0].porcentaje_impuesto if lineas_orig else config().impuesto_defecto
+    texto = f'Rectificación de {original.numero_completo}' + (f' · {concepto}' if concepto else '')
+    guardar_lineas(rect, [{'concepto': texto, 'cantidad': 1, 'precio_unitario': base_desde_total(diferencia, tasa),
+                           'porcentaje_descuento': CERO, 'porcentaje_impuesto': tasa}])
+    rect.recalcular_totales()
+    rect.save()
+    return rect
+
 
 def crear_rectificativa(original, usuario, importe_correcto, concepto, motivo):
     """Crea la rectificativa vinculada y la envía a aprobación (FR29)."""
@@ -297,8 +339,8 @@ def crear_rectificativa(original, usuario, importe_correcto, concepto, motivo):
         raise OperacionNoPermitida('Indica el importe correcto de la factura.')
     if importe_correcto == original.importe_total:
         raise OperacionNoPermitida('El importe correcto es igual al original: no hay nada que rectificar.')
-    rect = FabricaFacturaRectificativa().crear_factura(original.cliente, usuario, original=original,
-                                                       importe_correcto=importe_correcto, concepto=concepto, motivo=motivo)
+    rect = original.crear_rectificativa(motivo, usuario)
+    fijar_importe_rectificativa(rect, importe_correcto, concepto)
     from .aprobaciones import crear_solicitud
     crear_solicitud(SolicitudAprobacion.Tipo.RECTIFICATIVA, usuario, motivo, cliente=original.cliente, factura=rect,
                     importe=rect.importe_total, valor_texto=formato_importe(rect.importe_total, rect.moneda),

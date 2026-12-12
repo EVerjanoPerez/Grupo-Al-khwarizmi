@@ -23,7 +23,7 @@ class FacturacionTests(TestCase):
 
     def test_cuota_con_iva_incluido_sin_perder_centimos(self):
         self.assertEqual(base_desde_total(Decimal('89'), 21), Decimal('73.55'))
-        f = FabricaFacturaRecurrente().crear_factura(self.c, suscripcion=pruebas.suscripcion(self.c), mes=date(2026, 3, 1))
+        f = FabricaFacturaRecurrente(pruebas.suscripcion(self.c), date(2026, 3, 1)).crear_factura(self.c)
         self.assertEqual(f.importe_total, Decimal('89.00'))
         self.assertEqual((f.base_imponible, f.total_impuestos), (Decimal('73.55'), Decimal('15.45')))
 
@@ -192,15 +192,13 @@ class PatronesFacturaTests(TestCase):
         self.assertFalse(f.estado_actual.anular(f, 'Otra vez', self.u['admin']))
 
     def test_observadores_suscritos_y_avisados(self):
-        from facturacion.observadores import ObservadorNotificaciones
-        self.assertIn(RegistroAuditoria, Factura._observadores)
-        self.assertIn(ObservadorNotificaciones, Factura._observadores)
+        self.assertEqual(Factura._observadores, [RegistroAuditoria])
         avisos = []
 
         class Espia:
             @staticmethod
-            def al_cambiar_estado(factura, anterior, nuevo, usuario=None, causa=''):
-                avisos.append((anterior, nuevo))
+            def al_cambiar_estado(factura):
+                avisos.append((factura.estado_anterior, factura.estado))
 
         Factura.suscribir_observador(Espia)
         try:

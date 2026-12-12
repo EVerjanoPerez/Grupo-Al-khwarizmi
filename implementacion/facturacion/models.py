@@ -183,10 +183,18 @@ class Factura(DocumentoConLineas):
         if not self.estado_actual.puede_pasar_a(nuevo):
             raise TransicionNoPermitida(
                 f'Una factura {self.get_estado_display().lower()} no puede pasar a {self.Estado(nuevo).label.lower()}.')
-        anterior = self.estado
+        self.estado_anterior, self.causa_cambio, self.usuario_cambio = self.estado, causa, usuario
         self.estado = nuevo
         self.save(update_fields=['estado'])
-        self._notificar_observadores(anterior, nuevo, usuario, causa)
+        self.notificar_observadores()
+
+    def crear_rectificativa(self, motivo, usuario=None):
+        """Crea en borrador la rectificativa vinculada a esta factura, copiando sus líneas (CU-21,
+        FR29). Los cambios se indican después sobre el borrador."""
+        from .estados import exigir
+        from .fabricas import FabricaFacturaRectificativa
+        exigir(self.rectificable, 'rectificar', self)
+        return FabricaFacturaRectificativa(self, motivo, usuario).crear_factura(self.cliente)
 
     # ------------------------------------------------------------------ patrón Observer
     _observadores = []
@@ -197,9 +205,10 @@ class Factura(DocumentoConLineas):
         if observador not in cls._observadores:
             cls._observadores.append(observador)
 
-    def _notificar_observadores(self, anterior, nuevo, usuario, causa):
+    def notificar_observadores(self):
+        """Avisa a cada observador del último cambio de estado (estado_anterior → estado)."""
         for observador in self._observadores:
-            observador.al_cambiar_estado(self, anterior, nuevo, usuario, causa)
+            observador.al_cambiar_estado(self)
 
     # ------------------------------------------------------------------ datos derivados
     @property

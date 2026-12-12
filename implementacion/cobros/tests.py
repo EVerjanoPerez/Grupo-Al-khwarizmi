@@ -30,6 +30,16 @@ class CobrosTests(TestCase):
         self.assertEqual(self.f.estado, 'PAGADA')
         self.assertEqual(cobro.factura, self.f)
 
+    def test_pago_y_vencimiento_avisan_al_responsable(self):
+        from usuarios.models import Notificacion
+        avisos = Notificacion.objects.filter(usuario=self.u['usuario'], tipo_elemento='FACTURA', id_elemento=self.f.pk)
+        self.f.fecha_vencimiento = hoy() - timedelta(days=1)
+        self.f.save(update_fields=['fecha_vencimiento'])
+        srv.marcar_vencidas(hoy())
+        self.assertTrue(avisos.filter(categoria='VENCIMIENTO').exists())
+        srv.registrar_movimiento(self.mov('pi_9', '121.00', f'Pago {self.f.numero_completo}'))
+        self.assertTrue(avisos.filter(categoria='PAGO').exists())
+
     def test_evento_duplicado_cuenta_una_vez(self):
         srv.registrar_movimiento(self.mov('pi_2', '121.00', f'Pago {self.f.numero_completo}'))
         _, nuevo = srv.registrar_movimiento(self.mov('pi_2', '121.00', f'Pago {self.f.numero_completo}'))

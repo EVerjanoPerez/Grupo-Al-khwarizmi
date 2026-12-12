@@ -222,10 +222,11 @@ class RegistroAuditoria(models.Model):
     # Patrón Observer (Bloque 4): la auditoría observa los cambios de estado de las facturas.
     # Observa como clase: cada aviso crea un registro nuevo y nunca modifica uno existente.
     @staticmethod
-    def al_cambiar_estado(factura, anterior, nuevo, usuario=None, causa=''):
-        anterior, nuevo = factura.Estado(anterior).label, factura.Estado(nuevo).label
+    def al_cambiar_estado(factura):
+        anterior, nuevo = factura.Estado(factura.estado_anterior).label, factura.Estado(factura.estado).label
+        causa = factura.causa_cambio
         RegistroAuditoria.objects.create(
-            usuario=usuario, tipo_operacion='Cambio de estado de factura',
+            usuario=factura.usuario_cambio, tipo_operacion='Cambio de estado de factura',
             entidad_afectada=f'Factura {factura.numero_completo}',
             valor_anterior=anterior, valor_nuevo=f'{nuevo}{" · " + causa if causa and causa != nuevo else ""}')
 
@@ -243,8 +244,38 @@ class ConexionPasarela(models.Model):
     def __str__(self):
         return self.get_proveedor_display()
 
-    def obtener_adaptador(self):
-        """Adaptador IPasarela de este proveedor, que usa las credenciales de esta conexión."""
+    def guardar_credenciales_cifradas(self, api_key, secret):
+        """Guarda la clave y el secreto del webhook cifrados (CU-04, NFR17). Un valor vacío deja el
+        que ya estaba guardado."""
+        from nucleo.cifrado import cifrar
+        if api_key and api_key.strip():
+            self.api_key_cifrada = cifrar(api_key.strip())
+        if secret and secret.strip():
+            self.webhook_secret_cifrado = cifrar(secret.strip())
+        self.save()
+        return True
+
+    def probar_conexion(self):
+        """Comprueba las credenciales guardadas (CU-04, paso 3). Devuelve si son correctas; el motivo
+        queda en `mensaje_prueba` para mostrarlo en pantalla."""
+        from nucleo.cifrado import descifrar
+        if not self.api_key_cifrada:
+            self.mensaje_prueba = 'Falta la clave secreta.' if self.proveedor == 'STRIPE' else 'Falta el token de acceso.'
+            return False
+        clave = descifrar(self.api_key_cifrada)
+        if self.proveedor == 'STRIPE' and not clave.startswith(('sk_test_', 'sk_live_')):
+            self.mensaje_prueba = 'La clave secreta de Stripe debe empezar por sk_test_ o sk_live_.'
+            return False
+        if self.proveedor == 'REVOLUT' and len(clave) < 12:
+            self.mensaje_prueba = 'El token de acceso de Revolut no es válido.'
+            return False
+        simulado = 'entorno de pruebas simulado' if self.proveedor == 'STRIPE' else 'simulado'
+        self.mensaje_prueba = f'Conexión correcta con {self.get_proveedor_display()} ({simulado}).'
+        return True
+
+    def obtener_cliente_api(self):
+        """Cliente de la API del proveedor: su adaptador IPasarela, que usa las credenciales de esta
+        conexión (CU-04, CU-11)."""
         from cobros.pasarelas import obtener_pasarela
         return obtener_pasarela(self.proveedor, self)
 

@@ -137,12 +137,16 @@ def conciliar(cobro, facturas, usuario, regla='Conciliación manual'):
 
 def actualizar_estado_pago(factura, usuario=None):
     """Solo pasa a «pagada» cuando lo cobrado coincide con el total (FR43.2, FR44)."""
+    from facturacion.servicios import avisar_responsable
     factura = Factura.objects.get(pk=factura.pk)
+    antes = factura.estado
     # Patrón State: si el estado admite cobros, él mismo la pasa a pagada cuando ya está cubierta.
     admite_cobros = factura.estado_actual.registrar_cobro(factura, usuario=usuario)
     if not admite_cobros and factura.estado == Factura.Estado.PAGADA and factura.cobrado != factura.importe_total:
         vencida = factura.fecha_vencimiento and factura.fecha_vencimiento < hoy()
         factura.cambiar_estado(Factura.Estado.VENCIDA if vencida else Factura.Estado.EMITIDA, usuario, 'Conciliación deshecha')
+    if factura.estado != antes:
+        avisar_responsable(factura, usuario)
     return factura
 
 
@@ -197,7 +201,7 @@ def consultar_pasarelas(usuario=None, simular=0):
     with registrar_proceso(EjecucionProceso.Tipo.CONSULTA_COBROS, hoy().isoformat(), usuario) as ej:
         nuevos = conciliados = 0
         for conexion in ConexionPasarela.objects.filter(activa=True):
-            pasarela = conexion.obtener_adaptador()
+            pasarela = conexion.obtener_cliente_api()
             movimientos = pasarela.consultar_movimientos(conexion.ultima_consulta)
             if simular and conexion.entorno == 'SANDBOX':
                 movimientos += pasarela.simular_movimientos(facturas_abiertas(), simular)
@@ -358,10 +362,12 @@ def enviar_recordatorios(dia=None, usuario=None):
 
 
 def marcar_vencidas(dia=None, usuario=None):
+    from facturacion.servicios import avisar_responsable
     dia = dia or hoy()
     total = 0
     for f in Factura.objects.filter(estado=Factura.Estado.EMITIDA, fecha_vencimiento__lt=dia, importe_total__gt=0):
         f.cambiar_estado(Factura.Estado.VENCIDA, usuario, 'Ha pasado la fecha de vencimiento')
+        avisar_responsable(f, usuario)
         total += 1
     return total
 

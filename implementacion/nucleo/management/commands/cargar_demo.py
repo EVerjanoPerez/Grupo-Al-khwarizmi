@@ -337,10 +337,9 @@ class Command(BaseCommand):
         from cobros.servicios import abrir_incidencia, registrar_movimiento
         from configuracion.servicios import auditar
         from facturacion.aprobaciones import crear_solicitud, resolver
-        from facturacion.fabricas import FabricaFacturaRectificativa
         from facturacion.models import Factura, SolicitudAprobacion
         from facturacion.servicios import (crear_borrador, crear_presupuesto, crear_rectificativa, emitir, enviar_factura,
-                                           responder_presupuesto, solicitar_cierre_deuda)
+                                           fijar_importe_rectificativa, responder_presupuesto, solicitar_cierre_deuda)
         from usuarios.models import AlertaCorporativa, Comentario, DocumentoAdjunto
         from nucleo.fechas import primer_dia, sumar_meses
         hoy = timezone.localdate()
@@ -394,8 +393,8 @@ class Command(BaseCommand):
         solicitar_emision(alta, self.ana)
         # Rectificativa ya emitida (Hotel Mirador) y otra pendiente (Talleres Norte)
         pagada_hotel = Factura.objects.filter(cliente=c['hotel'], tipo='RECURRENTE', estado='PAGADA').order_by('fecha').first()
-        rect = FabricaFacturaRectificativa().crear_factura(c['hotel'], self.ana, original=pagada_hotel, importe_correcto=pagada_hotel.importe_total - 45,
-                                                           motivo='Se aplicó mal el descuento pactado del primer trimestre.')
+        rect = pagada_hotel.crear_rectificativa('Se aplicó mal el descuento pactado del primer trimestre.', self.ana)
+        fijar_importe_rectificativa(rect, pagada_hotel.importe_total - 45)
         s = crear_solicitud('RECTIFICATIVA', self.ana, rect.motivo, cliente=c['hotel'], factura=rect, importe=rect.importe_total,
                             valor_texto='−45,00 €', datos={'original': pagada_hotel.numero_completo})
         rect.cambiar_estado('PENDIENTE_APROBACION', self.ana)

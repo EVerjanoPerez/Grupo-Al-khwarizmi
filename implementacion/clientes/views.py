@@ -89,19 +89,21 @@ def lista(request):
         'sel_sectores': request.GET.getlist('sector'), 'sel_estados': request.GET.getlist('estado')})
 
 
-def _ejecutar_confirmada(comando):
+def _ejecutar_confirmada(tipo_accion, comando, elementos, usuario):
     """La pantalla ya mostró cuántos clientes se ven afectados y el envío del formulario es la
-    confirmación del usuario (CU-33)."""
+    confirmación del usuario (CU-33). Devuelve el invocador con el resultado de cada elemento."""
     from informes.comandos import AccionMasiva
-    accion = AccionMasiva(comando)
+    accion = AccionMasiva(tipo_accion, usuario)
+    accion.previsualizar_afectados(elementos)
     accion.confirmar()
-    return accion.ejecutar_comando()
+    accion.ejecutar_comando(comando)
+    return accion
 
 
 @require_POST
 def masivas(request):
     """Acciones masivas con el patrón Command (CU-33, FR51)."""
-    from informes.comandos import CambiarSectorCommand, ExportarSeleccionCommand, InformeSeleccionCommand
+    from informes.comandos import ExportarSeleccionCommand, TipoAccionMasiva
     ids = [int(i) for i in (request.POST.get('ids') or '').split(',') if i.isdigit()]
     clientes = list(clientes_visibles(request.user).filter(pk__in=ids))
     accion = request.POST.get('accion')
@@ -112,19 +114,13 @@ def masivas(request):
         if not request.user.es_admin:
             raise PermissionDenied
         return redirect(reverse('clientes:asignar') + '?ids=' + ','.join(str(c.pk) for c in clientes))
-    if accion == 'sector':
-        if not request.user.es_admin:
-            raise PermissionDenied
-        r = _ejecutar_confirmada(CambiarSectorCommand(clientes, request.user, request.POST.get('sector', '')))
-        if r.errores:
-            messages.warning(request, f'{r.exitos} de {r.total} clientes actualizados. Errores: ' + '; '.join(r.errores))
-        else:
-            messages.success(request, f'Sector cambiado en {r.exitos} cliente{"s" if r.exitos != 1 else ""}.')
-        return redirect('clientes:lista')
-    comando = ExportarSeleccionCommand(clientes, request.user) if accion == 'exportar' else InformeSeleccionCommand(clientes, request.user)
-    r = _ejecutar_confirmada(comando)
-    respuesta = HttpResponse(r.archivo, content_type='text/csv; charset=utf-8')
-    respuesta['Content-Disposition'] = f'attachment; filename="{r.nombre_archivo}"'
+    if accion == 'exportar':
+        tipo, comando = TipoAccionMasiva.EXPORTAR_SELECCION, ExportarSeleccionCommand(clientes, request.user)
+    else:
+        tipo, comando = TipoAccionMasiva.GENERAR_INFORMES, ExportarSeleccionCommand(clientes, request.user, 'facturas')
+    _ejecutar_confirmada(tipo, comando, clientes, request.user)
+    respuesta = HttpResponse(comando.archivo, content_type='text/csv; charset=utf-8')
+    respuesta['Content-Disposition'] = f'attachment; filename="{comando.nombre_archivo}"'
     return respuesta
 
 
@@ -483,9 +479,11 @@ def asignar(request):
         elif not nuevo:
             messages.error(request, 'Elige el nuevo responsable.')
             return redirect(request.get_full_path())
-        from informes.comandos import ReasignarClientesCommand
-        r = _ejecutar_confirmada(ReasignarClientesCommand(clientes, request.user, nuevo))
-        messages.success(request, f'{r.exitos} cliente{"s" if r.exitos != 1 else ""} asignado{"s" if r.exitos != 1 else ""}'
+        from informes.comandos import ReasignarClientesCommand, TipoAccionMasiva
+        r = _ejecutar_confirmada(TipoAccionMasiva.REASIGNAR_CLIENTES, ReasignarClientesCommand(clientes, request.user, nuevo),
+                                 clientes, request.user)
+        n = r.total_exitosos
+        messages.success(request, f'{n} cliente{"s" if n != 1 else ""} asignado{"s" if n != 1 else ""}'
                                   f'{" a " + nuevo.nombre if nuevo else " sin responsable"}.')
         return redirect('clientes:lista')
     from cobros.models import Incidencia

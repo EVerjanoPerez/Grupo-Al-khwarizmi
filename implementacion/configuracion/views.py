@@ -19,7 +19,7 @@ from clientes.servicios import OperacionCliente, cancelar_delegacion, crear_dele
 from cobros.servicios import consultar_pasarelas, enviar_recordatorios
 from facturacion.generacion import generar_mensual
 from facturacion.models import Envio, Factura, Presupuesto
-from nucleo.cifrado import cifrar, descifrar, enmascarar
+from nucleo.cifrado import descifrar, enmascarar
 from nucleo.dinero import a_decimal, porcentaje
 from nucleo.fechas import hoy
 from nucleo.mensajeria import obtener_mensajeria
@@ -334,19 +334,15 @@ def cobros(request):
         if not c:
             return redirect('configuracion:cobros')
         if accion == 'guardar':
-            if request.POST.get('clave_secreta'):
-                c.api_key_cifrada = cifrar(request.POST['clave_secreta'].strip())
-            if request.POST.get('webhook_secret'):
-                c.webhook_secret_cifrado = cifrar(request.POST['webhook_secret'].strip())
             c.clave_publicable = request.POST.get('clave_publicable', c.clave_publicable).strip()
             c.cuenta = request.POST.get('cuenta', c.cuenta).strip()
             c.activa = bool(request.POST.get('activa'))
-            c.save()
+            c.guardar_credenciales_cifradas(request.POST.get('clave_secreta', ''), request.POST.get('webhook_secret', ''))
             auditar(request.user, 'Configuración', f'Pasarela {c.get_proveedor_display()}', '', 'Claves actualizadas (cifradas)')
             messages.success(request, 'Conexión guardada. Las claves se guardan cifradas.')
         elif accion == 'probar':
-            ok, texto = c.obtener_adaptador().probar_conexion()
-            (messages.success if ok else messages.error)(request, texto)
+            ok = c.probar_conexion()
+            (messages.success if ok else messages.error)(request, c.mensaje_prueba)
         return redirect('configuracion:cobros')
     info = {}
     for p, c in conexiones.items():
