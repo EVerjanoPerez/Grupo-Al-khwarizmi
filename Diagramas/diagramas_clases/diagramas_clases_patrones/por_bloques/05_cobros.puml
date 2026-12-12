@@ -1,0 +1,168 @@
+@startuml
+title Diagrama de clases · Bloque 5 · Cobros, impagos e incidencias
+
+' ---------- Aspecto (colores y espacios) ----------
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #BBBBBB
+skinparam packageFontSize 15
+skinparam packageFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #C9B458
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #BBBBBB
+hide circle
+hide stereotype
+
+' ---------- Líneas más ordenadas ----------
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #333333
+
+skinparam class {
+  BorderThickness 1.3
+  BackgroundColor<<B1>> #DCEBFA
+  BorderColor<<B1>>     #2F6DB5
+  BackgroundColor<<B2>> #E9E4F5
+  BorderColor<<B2>>     #6A4FB0
+  BackgroundColor<<B3>> #DFF2E1
+  BorderColor<<B3>>     #2E8B57
+  BackgroundColor<<B4>> #FDE9D3
+  BorderColor<<B4>>     #D9822B
+  BackgroundColor<<B5>> #FBE0E0
+  BorderColor<<B5>>     #C0392B
+  BackgroundColor<<B6>> #FFF4C9
+  BorderColor<<B6>>     #B8960C
+  BackgroundColor<<EN>> #ECECEC
+  BorderColor<<EN>>     #7F7F7F
+}
+hide empty members
+
+legend left
+  |= Color |= Bloque (y color de sus líneas) |
+  |<#DCEBFA>     | 1 · Usuarios, accesos y trabajo diario |
+  |<#E9E4F5>     | 2 · Configuración, auditoría y datos |
+  |<#DFF2E1>     | 3 · Clientes y suscripciones |
+  |<#FDE9D3>     | 4 · Facturación, presupuestos y aprobaciones |
+  |<#FBE0E0>     | 5 · Cobros, impagos e incidencias |
+  |<#FFF4C9>     | 6 · Informes, paquetes y operaciones masivas |
+  |<#ECECEC>     | Enumeraciones (22 listas de valores posibles) |
+endlegend
+
+package "5 · Cobros, impagos e incidencias" #FEF6F6 {
+
+  interface IPasarela <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+  note top of IPasarela : <<Adapter>>\nAlineado con Componentes (NFR6)
+
+  class StripeAdapter <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+
+  class RevolutAdapter <<B5>> {
+    + List<Cobro> consultarMovimientos(Date desde)
+    + bool verificarFirmaWebhook(String payload, String firma)
+  }
+
+  class Cobro <<B5>> {
+    - int idCobro
+    - String referenciaExterna
+    - Date fechaCobro
+    - double importe
+    - OrigenCobro origen
+    - bool conciliado
+    + bool procesarCobroAutomatico()
+    + bool conciliarManualmente(Factura f, DocumentoAdjunto justificante)
+    + void deshacerConciliacion(String motivo)
+  }
+
+  class RecordatorioImpago <<B5>> {
+    - int idRecordatorio
+    - DateTime fechaEnvio
+    - int numeroIntento
+    - CanalNotificacion canal
+    - bool enviadoConExito
+    + bool enviarRecordatorio(IMensajeria servicio)
+  }
+
+  class Incidencia <<B5>> {
+    - int idIncidencia
+    - String descripcion
+    - Prioridad prioridad
+    - DateTime fechaApertura
+    - bool esDisputaFactura
+    - Date fechaRevision
+    - String resolucion
+    - bool resuelta
+    + void abrirIncidencia()
+    + void pausarSeguimientoImpago(String motivo, Date fechaRevision)
+    + void reanudarSeguimientoImpago()
+    + void resolverYCerrar(String resolucion)
+    -- {xor} --
+    sobre un cliente o sobre una factura
+  }
+}
+
+package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
+  class Comentario <<B1>>
+  class DocumentoAdjunto <<B1>>
+  interface IMensajeria <<B1>>
+  class Usuario <<B1>>
+}
+
+package "2 · Configuración, auditoría y datos" #F7F4FC {
+  class CalendarioLaboral <<B2>>
+  class PlantillaMensaje <<B2>>
+}
+
+package "3 · Clientes y suscripciones" #F4FBF5 {
+  class Cliente <<B3>>
+}
+
+package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
+  class Factura <<B4>>
+}
+
+package "Enumeraciones · Valores posibles" #F9F9F9 {
+  enum CanalNotificacion <<EN>> {
+    INTERNO
+    EMAIL
+    WHATSAPP
+  }
+  enum OrigenCobro <<EN>> {
+    STRIPE
+    REVOLUT
+    MANUAL
+  }
+  enum Prioridad <<EN>> {
+    BAJA
+    MEDIA
+    ALTA
+  }
+}
+
+StripeAdapter ..|> IPasarela
+RevolutAdapter ..|> IPasarela
+Comentario "0..*" -[#2F6DB5]-> "0..1" Incidencia
+Incidencia "0..1" -[#2F6DB5]-> "0..*" DocumentoAdjunto
+Factura "0..1" -[#D9822B]-> "0..*" Cobro : -cobros
+Cobro "0..*" -[#C0392B]-> "0..1" IPasarela : -pasarelaOrigen
+Cobro "0..1" -[#C0392B]-> "0..1" DocumentoAdjunto : -justificante
+Factura "1" -[#D9822B]-> "0..*" RecordatorioImpago : -recordatorios
+RecordatorioImpago "0..*" -[#C0392B]-> "1" PlantillaMensaje : -plantillaUsada
+Incidencia "0..*" -[#C0392B]-> "0..1" Cliente
+Incidencia "0..*" -[#C0392B]-> "0..1" Factura
+Incidencia "0..*" -[#C0392B]-> "1" Usuario : -responsable
+RecordatorioImpago .[#C0392B].> IMensajeria : <<uses>>
+RecordatorioImpago .[#C0392B].> CalendarioLaboral : <<uses>>
+@enduml

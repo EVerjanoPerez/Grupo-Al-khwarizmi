@@ -1,0 +1,186 @@
+@startuml
+title Diagrama de clases · Bloque 6 · Informes, paquetes y operaciones masivas
+
+' ---------- Aspecto (colores y espacios) ----------
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #BBBBBB
+skinparam packageFontSize 15
+skinparam packageFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #C9B458
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #BBBBBB
+hide circle
+hide stereotype
+
+' ---------- Líneas más ordenadas ----------
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #333333
+
+skinparam class {
+  BorderThickness 1.3
+  BackgroundColor<<B1>> #DCEBFA
+  BorderColor<<B1>>     #2F6DB5
+  BackgroundColor<<B2>> #E9E4F5
+  BorderColor<<B2>>     #6A4FB0
+  BackgroundColor<<B3>> #DFF2E1
+  BorderColor<<B3>>     #2E8B57
+  BackgroundColor<<B4>> #FDE9D3
+  BorderColor<<B4>>     #D9822B
+  BackgroundColor<<B5>> #FBE0E0
+  BorderColor<<B5>>     #C0392B
+  BackgroundColor<<B6>> #FFF4C9
+  BorderColor<<B6>>     #B8960C
+  BackgroundColor<<EN>> #ECECEC
+  BorderColor<<EN>>     #7F7F7F
+}
+hide empty members
+
+legend left
+  |= Color |= Bloque (y color de sus líneas) |
+  |<#DCEBFA>     | 1 · Usuarios, accesos y trabajo diario |
+  |<#E9E4F5>     | 2 · Configuración, auditoría y datos |
+  |<#DFF2E1>     | 3 · Clientes y suscripciones |
+  |<#FDE9D3>     | 4 · Facturación, presupuestos y aprobaciones |
+  |<#FBE0E0>     | 5 · Cobros, impagos e incidencias |
+  |<#FFF4C9>     | 6 · Informes, paquetes y operaciones masivas |
+  |<#ECECEC>     | Enumeraciones (22 listas de valores posibles) |
+endlegend
+
+package "6 · Informes, paquetes y operaciones masivas" #FFFDF0 {
+
+  interface IComandoMasivo <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+  note top of IComandoMasivo : <<Command>>\nSin undo(): envío externo irreversible
+
+  class ReasignarClientesCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class EnvioMasivoFacturasCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class ExportarSeleccionCommand <<B6>> {
+    + void ejecutar()
+    + String obtenerResultado()
+  }
+
+  class Informe <<B6>> {
+    - int idInforme
+    - Date fechaDesde
+    - Date fechaHasta
+    - EstadoFactura filtroEstado
+    - TipoFactura filtroTipo
+    - String filtroPais
+    - String filtroMoneda
+    - FormatoArchivo formatoExportacion
+    - EstadoInforme estado
+    - DateTime fechaGeneracion
+    + DocumentoAdjunto generar()
+    + void notificarListo()
+  }
+
+  class PaqueteGestoria <<B6>> {
+    - int idPaquete
+    - DateTime fechaGeneracion
+    - int totalFacturasIncluidas
+    + DocumentoAdjunto compilarPaquete()
+    + File descargarZip()
+  }
+
+  class AccionMasiva <<B6>> {
+    - int idAccionMasiva
+    - TipoAccionMasiva tipoAccion
+    - bool confirmada
+    - DateTime fechaEjecucion
+    - int totalProcesados
+    - int totalExitosos
+    - int totalFallidos
+    - Map<String, bool> resultadosPorElemento
+    - Map<String, String> erroresDetalle
+    + int previsualizarAfectados(List<Object> elementos)
+    + bool esSensible()
+    + void confirmar()
+    + void ejecutarComando(IComandoMasivo comando)
+    + String obtenerInformeResultados()
+  }
+}
+
+package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
+  class DocumentoAdjunto <<B1>>
+  class Usuario <<B1>>
+}
+
+package "2 · Configuración, auditoría y datos" #F7F4FC {
+  class PeriodoContable <<B2>>
+}
+
+package "3 · Clientes y suscripciones" #F4FBF5 {
+  class Cliente <<B3>>
+}
+
+package "Enumeraciones · Valores posibles" #F9F9F9 {
+  enum FormatoArchivo <<EN>> {
+    PDF
+    CSV
+    PNG
+    JPG
+    ZIP
+  }
+  enum TipoFactura <<EN>> {
+    PUNTUAL
+    RECURRENTE
+    RECTIFICATIVA
+  }
+  enum EstadoFactura <<EN>> {
+    BORRADOR
+    PENDIENTE_APROBACION
+    EMITIDA
+    PAGADA
+    VENCIDA
+    RECTIFICADA
+    ANULADA
+    INCOBRABLE
+  }
+  enum EstadoInforme <<EN>> {
+    EN_PROCESO
+    LISTO
+    ERROR
+  }
+  enum TipoAccionMasiva <<EN>> {
+    REASIGNAR_CLIENTES
+    EXPORTAR_SELECCION
+    CAMBIAR_SECTOR
+    GENERAR_INFORMES
+    ENVIO_MASIVO_FACTURAS
+  }
+}
+
+ReasignarClientesCommand ..|> IComandoMasivo
+EnvioMasivoFacturasCommand ..|> IComandoMasivo
+ExportarSeleccionCommand ..|> IComandoMasivo
+Informe "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
+Informe "0..*" -[#B8960C]-> "0..1" Cliente : -filtroCliente
+Informe "0..*" -[#B8960C]-> "0..1" Usuario : -filtroResponsable
+Informe "0..1" -[#B8960C]-> "0..1" DocumentoAdjunto : -archivoGenerado
+PaqueteGestoria "0..*" -[#B8960C]-> "1" PeriodoContable : -periodoAsociado
+PaqueteGestoria "0..1" -[#B8960C]-> "0..1" DocumentoAdjunto : -archivoZip
+PaqueteGestoria "0..*" -[#B8960C]-> "1" Usuario : -generadoPor
+AccionMasiva "0..*" -[#B8960C]-> "1" Usuario : -ejecutadoPor
+AccionMasiva "0..1" -[#B8960C]-> "0..*" Informe : -informesGenerados
+AccionMasiva "1" o-[#B8960C]- "1..*" IComandoMasivo : -comandos
+@enduml

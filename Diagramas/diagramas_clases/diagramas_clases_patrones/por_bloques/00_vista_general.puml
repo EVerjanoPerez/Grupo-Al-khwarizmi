@@ -1,0 +1,193 @@
+@startuml
+title Diagrama de clases · Vista general (clases de cada bloque)
+
+' ---------- Aspecto (colores y espacios) ----------
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #BBBBBB
+skinparam packageFontSize 15
+skinparam packageFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #C9B458
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #BBBBBB
+hide circle
+hide stereotype
+
+' ---------- Líneas más ordenadas ----------
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #333333
+
+skinparam class {
+  BorderThickness 1.3
+  BackgroundColor<<B1>> #DCEBFA
+  BorderColor<<B1>>     #2F6DB5
+  BackgroundColor<<B2>> #E9E4F5
+  BorderColor<<B2>>     #6A4FB0
+  BackgroundColor<<B3>> #DFF2E1
+  BorderColor<<B3>>     #2E8B57
+  BackgroundColor<<B4>> #FDE9D3
+  BorderColor<<B4>>     #D9822B
+  BackgroundColor<<B5>> #FBE0E0
+  BorderColor<<B5>>     #C0392B
+  BackgroundColor<<B6>> #FFF4C9
+  BorderColor<<B6>>     #B8960C
+  BackgroundColor<<EN>> #ECECEC
+  BorderColor<<EN>>     #7F7F7F
+}
+hide empty members
+
+legend left
+  |= Color |= Bloque (y color de sus líneas) |
+  |<#DCEBFA>     | 1 · Usuarios, accesos y trabajo diario |
+  |<#E9E4F5>     | 2 · Configuración, auditoría y datos |
+  |<#DFF2E1>     | 3 · Clientes y suscripciones |
+  |<#FDE9D3>     | 4 · Facturación, presupuestos y aprobaciones |
+  |<#FBE0E0>     | 5 · Cobros, impagos e incidencias |
+  |<#FFF4C9>     | 6 · Informes, paquetes y operaciones masivas |
+  |<#ECECEC>     | Enumeraciones (22 listas de valores posibles) |
+endlegend
+
+package "1 · Usuarios, accesos y trabajo diario" #F4F8FD {
+  interface IMensajeria <<B1>>
+  class EmailAdapter <<B1>>
+  class WhatsAppAdapter <<B1>>
+  class Usuario <<B1>>
+  class Sesion <<B1>>
+  class DelegacionTemporal <<B1>>
+  class Notificacion <<B1>>
+  class AlertaCorporativa <<B1>>
+  class Comentario <<B1>>
+  class DocumentoAdjunto <<B1>>
+}
+
+package "2 · Configuración, auditoría y datos" #F7F4FC {
+  class ConfiguracionSistema <<B2>>
+  class ConexionPasarelaCobro <<B2>>
+  class PlantillaMensaje <<B2>>
+  class CalendarioLaboral <<B2>>
+  class DiaFestivo <<B2>>
+  class TarifaRango <<B2>>
+  class SerieFacturacion <<B2>>
+  class RegistroAuditoria <<B2>>
+  class PeriodoContable <<B2>>
+  class EjecucionProceso <<B2>>
+  class CopiaSeguridad <<B2>>
+}
+
+package "3 · Clientes y suscripciones" #F4FBF5 {
+  class Cliente <<B3>>
+  class RevisionRango <<B3>>
+  class ContactoCliente <<B3>>
+  class ImportacionClientes <<B3>>
+  class Suscripcion <<B3>>
+  class ExcepcionComercial <<B3>>
+}
+
+package "4 · Facturación, presupuestos y aprobaciones" #FFF8F0 {
+  interface IFabricaFactura <<B4>>
+  class FabricaFacturaPuntual <<B4>>
+  class FabricaFacturaRecurrente <<B4>>
+  class FabricaFacturaRectificativa <<B4>>
+  interface IObservadorFactura <<B4>>
+  interface IEstadoFactura <<B4>>
+  class EstadoBorrador <<B4>>
+  class EstadoEmitida <<B4>>
+  class EstadoPagada <<B4>>
+  class ProductoCatalogo <<B4>>
+  class Presupuesto <<B4>>
+  class Factura <<B4>>
+  class LineaFactura <<B4>>
+  class EnvioFactura <<B4>>
+  class SolicitudAprobacion <<B4>>
+}
+
+package "5 · Cobros, impagos e incidencias" #FEF6F6 {
+  interface IPasarela <<B5>>
+  class StripeAdapter <<B5>>
+  class RevolutAdapter <<B5>>
+  class Cobro <<B5>>
+  class RecordatorioImpago <<B5>>
+  class Incidencia <<B5>>
+}
+
+package "6 · Informes, paquetes y operaciones masivas" #FFFDF0 {
+  interface IComandoMasivo <<B6>>
+  class ReasignarClientesCommand <<B6>>
+  class EnvioMasivoFacturasCommand <<B6>>
+  class ExportarSeleccionCommand <<B6>>
+  class Informe <<B6>>
+  class PaqueteGestoria <<B6>>
+  class AccionMasiva <<B6>>
+}
+
+' Enlaces invisibles: solo colocan los bloques en dos filas de tres y las clases de
+' cada bloque en columnas de 4. No son relaciones del modelo.
+IMensajeria -[hidden]down- EmailAdapter
+EmailAdapter -[hidden]down- WhatsAppAdapter
+WhatsAppAdapter -[hidden]down- Usuario
+Sesion -[hidden]down- DelegacionTemporal
+DelegacionTemporal -[hidden]down- Notificacion
+Notificacion -[hidden]down- AlertaCorporativa
+Comentario -[hidden]down- DocumentoAdjunto
+IMensajeria -[hidden]right- Sesion
+Sesion -[hidden]right- Comentario
+ConfiguracionSistema -[hidden]down- ConexionPasarelaCobro
+ConexionPasarelaCobro -[hidden]down- PlantillaMensaje
+PlantillaMensaje -[hidden]down- CalendarioLaboral
+DiaFestivo -[hidden]down- TarifaRango
+TarifaRango -[hidden]down- SerieFacturacion
+SerieFacturacion -[hidden]down- RegistroAuditoria
+PeriodoContable -[hidden]down- EjecucionProceso
+EjecucionProceso -[hidden]down- CopiaSeguridad
+ConfiguracionSistema -[hidden]right- DiaFestivo
+DiaFestivo -[hidden]right- PeriodoContable
+Cliente -[hidden]down- RevisionRango
+RevisionRango -[hidden]down- ContactoCliente
+ContactoCliente -[hidden]down- ImportacionClientes
+Suscripcion -[hidden]down- ExcepcionComercial
+Cliente -[hidden]right- Suscripcion
+IFabricaFactura -[hidden]down- FabricaFacturaPuntual
+FabricaFacturaPuntual -[hidden]down- FabricaFacturaRecurrente
+FabricaFacturaRecurrente -[hidden]down- FabricaFacturaRectificativa
+IObservadorFactura -[hidden]down- IEstadoFactura
+IEstadoFactura -[hidden]down- EstadoBorrador
+EstadoBorrador -[hidden]down- EstadoEmitida
+EstadoPagada -[hidden]down- ProductoCatalogo
+ProductoCatalogo -[hidden]down- Presupuesto
+Presupuesto -[hidden]down- Factura
+LineaFactura -[hidden]down- EnvioFactura
+EnvioFactura -[hidden]down- SolicitudAprobacion
+IFabricaFactura -[hidden]right- IObservadorFactura
+IObservadorFactura -[hidden]right- EstadoPagada
+EstadoPagada -[hidden]right- LineaFactura
+IPasarela -[hidden]down- StripeAdapter
+StripeAdapter -[hidden]down- RevolutAdapter
+RevolutAdapter -[hidden]down- Cobro
+RecordatorioImpago -[hidden]down- Incidencia
+IPasarela -[hidden]right- RecordatorioImpago
+IComandoMasivo -[hidden]down- ReasignarClientesCommand
+ReasignarClientesCommand -[hidden]down- EnvioMasivoFacturasCommand
+EnvioMasivoFacturasCommand -[hidden]down- ExportarSeleccionCommand
+Informe -[hidden]down- PaqueteGestoria
+PaqueteGestoria -[hidden]down- AccionMasiva
+IComandoMasivo -[hidden]right- Informe
+IMensajeria -[hidden]right- ConfiguracionSistema
+ConfiguracionSistema -[hidden]right- Cliente
+IFabricaFactura -[hidden]right- IPasarela
+IPasarela -[hidden]right- IComandoMasivo
+DocumentoAdjunto -[hidden]down- IFabricaFactura
+note as Leyenda
+  Mapa de las clases de cada bloque. Los atributos, métodos y relaciones
+  están en el diagrama de cada bloque (01 a 06) y los valores de las
+  enumeraciones en 07_enumeraciones.
+end note
+@enduml
