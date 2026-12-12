@@ -400,7 +400,7 @@ Cuando se apruebe, se aplicará en la facturación mensual hasta la fecha de fin
 ### 4.10 Acciones sobre varios clientes y cambio de responsable *(administrador)*
 
 1. En *Clientes* pulsa **Seleccionar** y marca los clientes.
-2. En la barra inferior elige la acción: **Reasignar**, **Cambiar sector**, **Exportar** o **Informes**.
+2. En la barra inferior elige la acción: **Reasignar**, **Exportar** o **Informes**.
 3. Para reasignar, elige el nuevo responsable y revisa las tareas que se le traspasarán. Pulsa **Asignar**.
 
 ![Acciones masivas](capturas/2-6_clientes_acciones_masivas.png)
@@ -413,6 +413,7 @@ Cuando se apruebe, se aplicará en la facturación mensual hasta la fecha de fin
 > - El nuevo responsable **hereda las tareas pendientes** y recibe un aviso. El histórico sigue mostrando quién hizo cada acción antes del cambio.
 > - Si dejas un cliente **sin responsable**, aparecerá en la bandeja global de los administradores hasta que se le asigne uno.
 > - No existe una acción masiva para marcar facturas como pagadas: cada pago se registra con su justificante.
+> - El sector no se cambia en bloque: se cambia en cada cliente, editando sus datos (ver [4.6](#46-editar-los-datos-de-un-cliente)).
 
 ### 4.11 Revisión anual del rango *(administrador)*
 
