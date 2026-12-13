@@ -37,7 +37,7 @@ El estado de cada tarea en las tablas de planificación corresponde a la columna
 | Sprint 6 | 18/11/2026 | Revisión de secuencia, diagrama de componentes y presentación de la segunda entrega |
 | Sprint 7 | 25/11/2026 | Planificación de la tercera entrega: interfaz y patrones de diseño |
 | Sprint 8 | 04/12/2026 | Replanificación de la tercera entrega: interfaz, patrones, diagrama de clases y manual de usuario |
-| Sprint 9 | 09/12/2026 | Pulido de la interfaz y manual de usuario |
+| Sprint 9 | 09/12/2026 | Pulido de la interfaz, manual de usuario e implementación del proyecto con IA |
 
 ## Sprint 1 (30/09/2026)
 
@@ -287,7 +287,16 @@ Se mantiene la planificación actual: todas las tareas de la tercera entrega deb
 |---|---|---|---|
 | Pulido de la interfaz gráfica en Penpot (pantalla de carga y pantalla de errores) | Marcondes y Francis | 13/12/2026 | Revisado |
 | Manual de usuario con capturas de la interfaz gráfica del sistema | Francis y Marcondes | 13/12/2026 | Revisado |
+| Implementación del proyecto con IA (extra opcional) | Todo el equipo | 13/12/2026 | Revisado |
 
 ### Sprint retrospective
 
 El equipo ha recuperado el ritmo tras el sprint anterior y el trabajo avanza según lo previsto. Solo quedan las tareas anteriores para cerrar la entrega en la fecha acordada.
+
+## Cierre de la tercera entrega (13/12/2026)
+
+Todas las tareas de la tercera entrega se han terminado y revisado en la fecha acordada. Además de lo planificado, el equipo ha realizado el extra opcional: **la implementación del proyecto con IA**.
+
+- **Cómo se ha hecho:** con ayuda de IA, partiendo de la documentación y los diagramas de las tres entregas.
+- **Fechas:** se empezó el 09/12/2026 con la web, el 10/12/2026 se completó el backend con los últimos cambios del diagrama de clases y el 12/12/2026 se ajustó tras la revisión final del diagrama de clases.
+- **Dónde está:** en la carpeta [implementacion](../implementacion), con las instrucciones de puesta en marcha en su [README.md](../implementacion/README.md).
