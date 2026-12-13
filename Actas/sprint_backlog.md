@@ -21,6 +21,9 @@ Los roles se decidieron por votación grupal en la reunión del 07/10/2026:
 
 - **GitHub**: seguimiento y almacenamiento de todos los documentos técnicos.
 - **Trello**: seguimiento ágil de las tareas mediante un tablero con 4 columnas: `asignado`, `en proceso`, `hecho` y `revisado`. En cada columna se encuentran las tarjetas, que son las tareas asignadas. Enlace a [Trello](https://trello.com/invite/b/6abcdb9757542798302ba753/ATTIfca1171ba0fcaf145af4d6232693cb5261C5DF8E/adap).
+- **Penpot**: herramienta de diseño incorporada en la tercera entrega para realizar la interfaz gráfica (UI) de la aplicación. En ella se encuentran las pantallas del sistema y el prototipo navegable.
+
+El estado de cada tarea en las tablas de planificación corresponde a la columna del tablero de Trello en la que se encuentra. A fecha de cierre de la tercera entrega (13/12/2026), todas las tareas están en `revisado`.
 
 ## Resumen de sprints
 
@@ -32,6 +35,9 @@ Los roles se decidieron por votación grupal en la reunión del 07/10/2026:
 | Sprint 4 | 28/10/2026 | Diagrama de clases y diagrama de entidad-relación |
 | Sprint 5 | 04/11/2026 | Revisión de clases y ER, diagrama de secuencia |
 | Sprint 6 | 18/11/2026 | Revisión de secuencia, diagrama de componentes y presentación de la segunda entrega |
+| Sprint 7 | 25/11/2026 | Planificación de la tercera entrega: interfaz y patrones de diseño |
+| Sprint 8 | 04/12/2026 | Replanificación de la tercera entrega: interfaz, patrones, diagrama de clases y manual de usuario |
+| Sprint 9 | 09/12/2026 | Pulido de la interfaz y manual de usuario |
 
 ## Sprint 1 (30/09/2026)
 
@@ -41,12 +47,12 @@ Primera toma de contacto con el proyecto. Se establece la forma de trabajo en sp
 
 ### Sprint planning
 
-| Tarea | Responsables | Fecha límite |
-|---|---|---|
-| Revisar, corregir y ampliar (si es necesario) los requisitos funcionales | Francis, Álvaro y Juan | 07/10/2026 10:45 |
-| Revisar, corregir y ampliar (si es necesario) los requisitos no funcionales | Marcondes y Esperanza | 07/10/2026 10:45 |
-| Realización de los casos de uso | Francis, Álvaro, Juan, Marcondes y Esperanza | 07/10/2026 10:45 |
-| Diagrama de casos de uso con [PlantUML](https://plantuml.com/es/) | Por asignar | 14/10/2026 10:45 |
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Revisar, corregir y ampliar (si es necesario) los requisitos funcionales | Francis, Álvaro y Juan | 07/10/2026 10:45 | Revisado |
+| Revisar, corregir y ampliar (si es necesario) los requisitos no funcionales | Marcondes y Esperanza | 07/10/2026 10:45 | Revisado |
+| Realización de los casos de uso | Francis, Álvaro, Juan, Marcondes y Esperanza | 07/10/2026 10:45 | Revisado |
+| Diagrama de casos de uso con [PlantUML](https://plantuml.com/es/) | Asignado en el sprint 2 | 14/10/2026 10:45 | Revisado |
 
 ## Sprint 2 (07/10/2026)
 
@@ -60,10 +66,10 @@ En la semana anterior se comenzaron las tareas de definir los requisitos tanto f
 
 ### Sprint planning
 
-| Tarea | Responsables | Fecha límite |
-|---|---|---|
-| Diagrama UML de casos de uso | Según la división por bloques del readme.md del apartado diagramas | 14/10/2026 |
-| Inicio de la documentación del diagrama de clases | - | - |
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Diagrama UML de casos de uso | Según la división por bloques del readme.md del apartado diagramas | 14/10/2026 | Revisado |
+| Inicio de la documentación del diagrama de clases | Francis, Álvaro, Juan, Marcondes y Esperanza | Continúa en el sprint 4 | Revisado |
 
 ### Sprint retrospective
 
@@ -87,13 +93,13 @@ Los casos de uso se realizaron anteriormente, por lo que simplemente se ampliar�
 
 Se acuerdan nuevas fechas de entrega: el día 20/10/2026 se ha de entregar el trabajo completo.
 
-| Tarea | Fecha límite |
-|---|---|
-| Entrega de los requisitos completos | 16/10/2026 |
-| Ampliación de los casos de uso | 16/10/2026 - 17/10/2026 |
-| Diagrama de casos de uso | 17/10/2026 |
-| Contenido completo de la entrega y realización de la presentación | 18/10/2026 |
-| Entrega del trabajo completo | 20/10/2026 |
+| Tarea | Fecha límite | Estado |
+|---|---|---|
+| Entrega de los requisitos completos | 16/10/2026 | Revisado |
+| Ampliación de los casos de uso | 16/10/2026 - 17/10/2026 | Revisado |
+| Diagrama de casos de uso | 17/10/2026 | Revisado |
+| Contenido completo de la entrega y realización de la presentación | 18/10/2026 | Revisado |
+| Entrega del trabajo completo | 20/10/2026 | Revisado |
 
 ### Sprint retrospective
 
@@ -123,13 +129,13 @@ No se pudo trabajar plenamente debido a diferentes causas personales entre los i
 
 ### Sprint planning
 
-| Tarea | Inicio | Fecha límite |
-|---|---|---|
-| Diagrama de clases | - | 01/11/2026 |
-| Diagrama de entidad-relación (fecha no vinculante) | - | 01/11/2026 |
-| Diagrama de secuencia | 02/11/2026 | 08/11/2026 |
-| Diagrama de componentes | 09/11/2026 | 15/11/2026 |
-| Cierre de la segunda entrega | - | 16/11/2026 |
+| Tarea | Inicio | Fecha límite | Estado |
+|---|---|---|---|
+| Diagrama de clases | 28/10/2026 | 01/11/2026 | Revisado |
+| Diagrama de entidad-relación (fecha no vinculante) | 28/10/2026 | 01/11/2026 | Revisado |
+| Diagrama de secuencia | 02/11/2026 | 08/11/2026 | Revisado |
+| Diagrama de componentes | 09/11/2026 | 15/11/2026 | Revisado |
+| Cierre de la segunda entrega | - | 16/11/2026 | Revisado |
 
 La semana del 16/11/2026 al 22/11/2026 el equipo la tiene comprometida, por lo que se decide por unanimidad cerrar la segunda entrega el 16/11/2026.
 
@@ -158,12 +164,12 @@ El diagrama de secuencia se debe realizar durante esta semana para cumplir con l
 
 ### Sprint planning
 
-| Tarea | Fecha límite |
-|---|---|
-| Últimas actualizaciones y revisión del diagrama de clases | 08/11/2026 |
-| Revisión del diagrama de entidad-relación | 08/11/2026 |
-| Diagrama de secuencia | 11/11/2026 |
-| Diagrama de componentes | Pospuesto a la espera del feedback del stakeholder |
+| Tarea | Fecha límite | Estado |
+|---|---|---|
+| Últimas actualizaciones y revisión del diagrama de clases | 08/11/2026 | Revisado |
+| Revisión del diagrama de entidad-relación | 08/11/2026 | Revisado |
+| Diagrama de secuencia | 11/11/2026 | Revisado |
+| Diagrama de componentes | Pospuesto a la espera del feedback del stakeholder (realizado en el sprint 6, 22/11/2026) | Revisado |
 
 ### Sprint retrospective
 
@@ -193,13 +199,95 @@ El equipo ha estado ocupado con otros asuntos, por lo que no se pudo cumplir el 
 
 Último tramo de la segunda entrega, del 18/11/2026 al domingo 22/11/2026:
 
-| Tarea | Responsables | Fecha límite |
-|---|---|---|
-| Revisión del diagrama de secuencia | Francis, Esperanza y Álvaro | 22/11/2026 |
-| Diagrama de componentes | Juan y Marcondes | 22/11/2026 |
-| Revisión del diagrama de componentes | Francis, Esperanza y Álvaro | 22/11/2026 |
-| Presentación para la exposición | Juan y Marcondes | 22/11/2026 |
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Revisión del diagrama de secuencia | Francis, Esperanza y Álvaro | 22/11/2026 | Revisado |
+| Diagrama de componentes | Juan y Marcondes | 22/11/2026 | Revisado |
+| Revisión del diagrama de componentes | Francis, Esperanza y Álvaro | 22/11/2026 | Revisado |
+| Presentación para la exposición | Juan y Marcondes | 22/11/2026 | Revisado |
 
 ### Sprint retrospective
 
 El equipo ha trabajado bien a pesar de la falta de tiempo y no se han encontrado discrepancias. Se prevé un desenlace satisfactorio para la entrega del 22/11/2026.
+
+## Sprint 7 (25/11/2026)
+
+Acta de referencia: [acta_25_11_2026.md](acta_25_11_2026.md)
+
+- **Duración del sprint:** 1 semana (25/11/2026 – 02/12/2026).
+- **Duración de la reunión:** 1 hora.
+- **Participantes:** Francis, Juan y Esperanza.
+
+Primer sprint de la tercera entrega de la aplicación de facturación para TurbineH.
+
+### Sprint review
+
+No hay nada que revisar, ya que el trabajo está por empezar. Se comentaron las calificaciones de otros grupos.
+
+### Sprint planning
+
+El trabajo se divide en dos bloques sin dependencia entre ellos, para ser más eficientes:
+
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Diseño de la interfaz en Penpot | Francis y Marcondes | 02/12/2026 (aplazada al 13/12/2026 en el sprint 8) | Revisado |
+| Patrones de diseño, code smells y código | Esperanza, Juan y Álvaro | 02/12/2026 (aplazada al 13/12/2026 en el sprint 8) | Revisado |
+
+Para el diseño de la interfaz se incorpora **Penpot** como herramienta del equipo.
+
+### Sprint retrospective
+
+Hasta ahora el equipo había trabajado de forma conjunta, haciendo todos de todo. Para esta entrega se ha decidido entre todos repartir las tareas en dos bloques, ya que esta vez no se dispone de tanto tiempo.
+
+## Sprint 8 (04/12/2026)
+
+Acta de referencia: [acta_04_12_2026.md](acta_04_12_2026.md)
+
+- **Duración del sprint:** 1 semana y media (25/11/2026 – 04/12/2026).
+- **Duración de la reunión:** 30 minutos.
+- **Participantes:** Francis y Juan.
+
+### Sprint review
+
+Durante este sprint no se ha trabajado nada de lo planificado en la reunión del 25/11/2026. Ninguno de los dos bloques (diseño de la interfaz y patrones de diseño) ha avanzado.
+
+### Sprint planning
+
+Se avisa al resto de compañeros (Álvaro, Marcondes y Esperanza) de la situación y de las nuevas fechas. Todas las tareas de la tercera entrega deben estar terminadas el domingo 13/12/2026:
+
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Diseño de la interfaz gráfica en Penpot | Marcondes y Francis | 13/12/2026 | Revisado |
+| Documento con los patrones de diseño aplicados al sistema y nuevo diagrama de clases con los patrones incorporados | Juan, Esperanza y Álvaro | 13/12/2026 | Revisado |
+| Manual de usuario con capturas de la interfaz gráfica del sistema | Francis y Marcondes | 13/12/2026 | Revisado |
+| Posible implementación con IA (extra opcional) | Todo el equipo | 13/12/2026 | Revisado |
+
+### Sprint retrospective
+
+Al no haberse trabajado durante el sprint y solo haber asistido dos integrantes, el trabajo se ha retrasado y el tiempo restante es menor. Es necesario mejorar la comunicación y la asistencia a las reuniones para cumplir los nuevos plazos.
+
+## Sprint 9 (09/12/2026)
+
+Acta de referencia: [acta_09_12_2026.md](acta_09_12_2026.md)
+
+- **Duración del sprint:** 5 días (04/12/2026 – 09/12/2026).
+- **Participantes:** Francis, Álvaro y Esperanza.
+
+Última reunión de la tercera entrega.
+
+### Sprint review
+
+En general, el trabajo realizado ha ido bien. Solo queda pulir la interfaz, añadiendo una pantalla de carga y otra de errores, y realizar el manual de usuario.
+
+### Sprint planning
+
+Se mantiene la planificación actual: todas las tareas de la tercera entrega deben estar terminadas el domingo 13/12/2026.
+
+| Tarea | Responsables | Fecha límite | Estado |
+|---|---|---|---|
+| Pulido de la interfaz gráfica en Penpot (pantalla de carga y pantalla de errores) | Marcondes y Francis | 13/12/2026 | Revisado |
+| Manual de usuario con capturas de la interfaz gráfica del sistema | Francis y Marcondes | 13/12/2026 | Revisado |
+
+### Sprint retrospective
+
+El equipo ha recuperado el ritmo tras el sprint anterior y el trabajo avanza según lo previsto. Solo quedan las tareas anteriores para cerrar la entrega en la fecha acordada.
