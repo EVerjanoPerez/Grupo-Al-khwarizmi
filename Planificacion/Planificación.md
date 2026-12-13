@@ -11,6 +11,12 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 | Developers | Francis, Álvaro, Juan, Marcondes y Esperanza |
 | Stakeholders | TurbineH, José Jesús de Benito Picazo (profesor) |
 
+## Herramientas
+
+- **GitHub**: seguimiento y almacenamiento de todos los documentos técnicos.
+- **Trello**: seguimiento ágil de las tareas con 4 columnas: `asignado`, `en proceso`, `hecho` y `revisado`. El estado de cada tarea en esta planificación corresponde a su columna en el tablero.
+- **Penpot**: herramienta de diseño que se incorpora en la tercera entrega para hacer la interfaz gráfica (UI) de la aplicación: pantallas del sistema y prototipo navegable. El archivo exportado está en [Documentacion/diseño_penpot](../Documentacion/diseño_penpot).
+
 ## Tareas
 
 | # | Tarea | Responsables | Inicio | Fin | Estado |
@@ -34,21 +40,24 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 | 17 | Revisión del diagrama de componentes | Francis, Esperanza y Álvaro | 18/11/2026 | 22/11/2026 | Revisado |
 | 18 | Presentación para la exposición | Juan y Marcondes | 18/11/2026 | 22/11/2026 | Revisado |
 | 19 | Cierre de la segunda entrega | Francis, Álvaro, Juan, Marcondes y Esperanza | 22/11/2026 | 22/11/2026 | Revisado |
-| 20 | Diseño de la interfaz gráfica | Marcondes y Francis | 25/11/2026 | 13/12/2026 | En progreso |
-| 21 | Documento de patrones de diseño y nuevo diagrama de clases con los patrones incorporados | Esperanza, Juan y Álvaro | 25/11/2026 | 13/12/2026 | Hecho |
-| 22 | Manual de usuario con capturas de la interfaz gráfica | Francis y Marcondes | 25/11/2026 | 13/12/2026 | Asignado |
-| 23 | Extra (opcional): posible implementación con IA | Francis, Álvaro, Juan, Marcondes y Esperanza | 25/11/2026 | 13/12/2026 | Opcional |
-| 24 | Cierre de la tercera entrega | Francis, Álvaro, Juan, Marcondes y Esperanza | 13/12/2026 | 13/12/2026 | Asignado |
+| 20 | Diseño de la interfaz gráfica en Penpot | Marcondes y Francis | 04/12/2026 | 09/12/2026 | Revisado |
+| 21 | Pulido de la interfaz gráfica en Penpot (pantalla de carga y pantalla de errores) | Marcondes y Francis | 09/12/2026 | 13/12/2026 | Revisado |
+| 22 | Documento de patrones de diseño y nuevo diagrama de clases con los patrones incorporados | Esperanza, Juan y Álvaro | 04/12/2026 | 12/12/2026 | Revisado |
+| 23 | Manual de usuario con capturas de la interfaz gráfica | Francis y Marcondes | 09/12/2026 | 13/12/2026 | Revisado |
+| 24 | Extra (opcional): implementación con IA | Francis, Álvaro, Juan, Marcondes y Esperanza | 09/12/2026 | 12/12/2026 | Revisado |
+| 25 | Cierre de la tercera entrega | Francis, Álvaro, Juan, Marcondes y Esperanza | 13/12/2026 | 13/12/2026 | Revisado |
 
 > Los requisitos y casos de uso quedan abiertos a posibles cambios por modificaciones o requisitos adicionales.
 >
 > Fechas acordadas en la reunión del 28/10/2026 ([acta_28_10_2026.md](../Actas/acta_28_10_2026.md)) y actualizadas en la reunión del 04/11/2026 ([acta_04_11_2026.md](../Actas/acta_04_11_2026.md)): la revisión del diagrama de clases y del ER físico se pospone al 08/11/2026, la entrega del diagrama de secuencia al 11/11/2026 y el diagrama de componentes se retrasa a la espera del feedback del stakeholder. La semana del 16/11 al 22/11 el equipo la tuvo comprometida, por lo que en la reunión del 18/11/2026 ([acta_18_11_2026.md](../Actas/acta_18_11_2026.md)) se fijó el domingo 22/11/2026 como fecha límite para la revisión del diagrama de secuencia, el diagrama de componentes y su revisión, y la presentación de la exposición; la segunda entrega se cerró ese día y todas sus tareas están completadas.
 >
-> Tercera entrega: en la reunión del 25/11/2026 ([acta_25_11_2026.md](../Actas/acta_25_11_2026.md)) el equipo se divide en dos bloques independientes para ahorrar tiempo: diseño de la interfaz (Francis y Marcondes) y patrones de diseño (Esperanza, Juan y Álvaro). Todas las tareas de la tercera entrega están planificadas para terminar el 13/12/2026.
+> Tercera entrega: en la reunión del 25/11/2026 ([acta_25_11_2026.md](../Actas/acta_25_11_2026.md)) el equipo se divide en dos bloques independientes para ahorrar tiempo: diseño de la interfaz (Francis y Marcondes) y patrones de diseño (Esperanza, Juan y Álvaro). Para el diseño de la interfaz se incorpora Penpot como herramienta.
 >
-> Estado a 09/12/2026 ([acta_09_12_2026.md](../Actas/acta_09_12_2026.md)): el documento de patrones de diseño y el nuevo diagrama de clases están hechos; la interfaz gráfica solo necesita pulirse (pantalla de carga y pantalla de errores) y falta el manual de usuario. Se mantiene la planificación actual.
+> En la reunión del 04/12/2026 ([acta_04_12_2026.md](../Actas/acta_04_12_2026.md)) se constata que durante la semana del 25/11 al 02/12 no se avanzó en ninguno de los dos bloques, por lo que el trabajo de la tercera entrega empieza el 04/12/2026. Se replanifica todo con fecha límite el domingo 13/12/2026 y se añade el manual de usuario y, como extra opcional, una implementación con IA.
 >
-> Entregables de la tercera entrega: diseño de la interfaz gráfica; documento con los patrones de diseño aplicados y nuevo diagrama de clases con los patrones incorporados; manual de usuario con capturas de la interfaz; y, como extra, una posible implementación con IA (todo el equipo).
+> En la reunión del 09/12/2026 ([acta_09_12_2026.md](../Actas/acta_09_12_2026.md)) el documento de patrones de diseño y el nuevo diagrama de clases están hechos y la interfaz gráfica está terminada a falta de pulirla (pantalla de carga y pantalla de errores). Se mantiene la planificación y quedan el pulido de la interfaz y el manual de usuario.
+>
+> La tercera entrega se cerró el 13/12/2026 y todas sus tareas están completadas y revisadas: diseño de la interfaz gráfica en Penpot; documento con los patrones de diseño aplicados y nuevo diagrama de clases con los patrones incorporados; manual de usuario con capturas de la interfaz; y, como extra, la implementación con IA.
 
 ## Cronograma
 
@@ -73,13 +82,16 @@ Cronograma de las tareas del proyecto, sincronizado con el tablero de Trello. La
 | 17 | Revisión del diagrama de componentes | | | | | | | | 🟩🟩 | | | |
 | 18 | Presentación para la exposición | | | | | | | | 🟩🟩 | | | |
 | 19 | Cierre de la segunda entrega | | | | | | | | 🟩 | | | |
-| 20 | Diseño de la interfaz gráfica | | | | | | | | | 🟨🟨🟨 | 🟨🟨 | 🟨🟨 |
-| 21 | Patrones de diseño y nuevo diagrama de clases | | | | | | | | | 🟪🟪🟪 | 🟪🟪 | 🟪 |
-| 22 | Manual de usuario con capturas | | | | | | | | | 🟦🟦🟦 | 🟦🟦 | 🟦🟦 |
-| 23 | Extra (opcional): implementación con IA | | | | | | | | | ⬜⬜⬜ | ⬜⬜ | ⬜⬜ |
-| 24 | Cierre de la tercera entrega | | | | | | | | | | | 🟦 |
+| 20 | Diseño de la interfaz gráfica en Penpot | | | | | | | | | | 🟩🟩 | |
+| 21 | Pulido de la interfaz gráfica en Penpot | | | | | | | | | | | 🟩🟩 |
+| 22 | Patrones de diseño y nuevo diagrama de clases | | | | | | | | | | 🟩🟩 | 🟩🟩 |
+| 23 | Manual de usuario con capturas | | | | | | | | | | | 🟩🟩🟩 |
+| 24 | Extra (opcional): implementación con IA | | | | | | | | | | | 🟩🟩 |
+| 25 | Cierre de la tercera entrega | | | | | | | | | | | 🟩 |
 
-🟩 Revisado · 🟪 Hecho · 🟨 En progreso · 🟦 Asignado · ⬜ Opcional
+🟩 Revisado
+
+La semana 9 (25/11 – 02/12) aparece vacía porque no se avanzó en las tareas planificadas (ver [acta_04_12_2026.md](../Actas/acta_04_12_2026.md)).
 
 ```mermaid
 gantt
@@ -108,10 +120,11 @@ gantt
     Revisión diagrama de componentes :done, rco, 2026-11-18, 2026-11-22
     Presentación de la exposición    :done, pres, 2026-11-18, 2026-11-22
     section Tercera entrega
-    Diseño de la interfaz gráfica    :active, ui, 2026-11-25, 2026-12-13
-    Patrones de diseño y nuevo diagrama de clases :done, pd, 2026-11-25, 2026-12-13
-    Manual de usuario con capturas   :mu, 2026-11-25, 2026-12-13
-    Extra opcional: implementación con IA :opt, 2026-11-25, 2026-12-13
+    Diseño de la interfaz en Penpot  :done, ui, 2026-12-04, 2026-12-09
+    Pulido de la interfaz en Penpot  :done, pui, 2026-12-09, 2026-12-13
+    Patrones de diseño y nuevo diagrama de clases :done, pd, 2026-12-04, 2026-12-12
+    Manual de usuario con capturas   :done, mu, 2026-12-09, 2026-12-13
+    Extra opcional - implementación con IA :done, ia, 2026-12-09, 2026-12-12
     section Entregas
     Cierre segunda entrega           :milestone, e2, 2026-11-22, 0d
     Evaluación segunda entrega       :milestone, ev2, 2026-11-23, 0d
