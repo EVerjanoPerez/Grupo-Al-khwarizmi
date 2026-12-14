@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Datos del emisor{% endblock %}
-{% block h1 %}Datos del emisor{% endblock %}{% block sub %}Aparecen en todas las facturas y mensajes{% endblock %}
+{% block h1 %}Datos del emisor{% endblock %}{% block sub %}Cabecera de las facturas y firma de los mensajes{% endblock %}
 {% block acciones %}{% if user.es_superadmin %}<button class="btn btn-primario" form="form-emisor">Guardar cambios</button>{% endif %}{% endblock %}
 {% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
 {% block ajustes %}

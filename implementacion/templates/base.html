@@ -12,42 +12,35 @@
 <body>
 {% block cuerpo %}
 <div class="app">
-  <aside class="sidebar" aria-label="Menú principal">
+  <header class="navegacion">
     <a class="logo" href="{% url 'usuarios:inicio' %}">{% simbolo 30 %} TurbineH</a>
-    <nav class="nav">
+    <button class="boton-icono menu-movil" type="button" aria-label="Abrir menú" aria-expanded="false">{% icono 'menu' %}</button>
+    <nav class="nav" aria-label="Menú principal">
       {% for m in menu %}
       <a href="{{ m.url }}" class="{% if m.clave == seccion %}activo{% endif %}" {% if m.clave == seccion %}aria-current="page"{% endif %}>
-        {% icono m.icono %} {{ m.texto }}{% if m.badge %}<span class="badge" aria-label="{{ m.badge }} pendientes">{{ m.badge }}</span>{% endif %}
+        {{ m.texto }}{% if m.badge %}<span class="badge" aria-label="{{ m.badge }} pendientes">{{ m.badge }}</span>{% endif %}
       </a>
       {% endfor %}
     </nav>
-    <div class="sidebar-pie">© {% now "Y" %} TurbineH</div>
-  </aside>
-  <div class="principal">
-    <header class="topbar">
-      <button class="boton-icono menu-movil" type="button" aria-label="Abrir menú">{% icono 'menu' %}</button>
+    <div class="nav-der">
       <form class="buscador" action="{% url 'usuarios:buscar' %}" method="get" role="search">
-        {% icono 'buscar' %}
-        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar cliente, NIF o nº de factura" aria-label="Buscar">
+        {% icono 'buscar' 18 %}
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar" aria-label="Buscar cliente, NIF o nº de factura" title="Buscar cliente, NIF o nº de factura">
       </form>
-      <div class="topbar-der">
-        <a class="campana" href="{% url 'usuarios:notificaciones' %}" aria-label="Notificaciones{% if notis_sin_leer %}: {{ notis_sin_leer }} sin leer{% endif %}">
-          {% icono 'campana' %}{% if notis_sin_leer %}<span class="punto">{{ notis_sin_leer }}</span>{% endif %}
-        </a>
-        <a class="usuario" href="{% url 'usuarios:cuenta' %}">
-          {% avatar user.nombre 32 %}
-          <span class="textos"><b>{{ user.nombre }}</b><small>{{ user.get_rol_display }}</small></span>
-        </a>
-        <span class="separador-v"></span>
-        <form method="post" action="{% url 'usuarios:salir' %}" class="en-linea">{% csrf_token %}
-          <button class="boton-icono" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión">{% icono 'salir' %}</button>
-        </form>
-      </div>
-    </header>
-    <main class="contenido" id="contenido">
-      {% block contenido %}{% endblock %}
-    </main>
-  </div>
+      <a class="campana" href="{% url 'usuarios:notificaciones' %}" aria-label="Notificaciones{% if notis_sin_leer %}: {{ notis_sin_leer }} sin leer{% endif %}">
+        {% icono 'campana' %}{% if notis_sin_leer %}<span class="punto">{{ notis_sin_leer }}</span>{% endif %}
+      </a>
+      <a class="usuario" href="{% url 'usuarios:cuenta' %}" title="{{ user.nombre }} · {{ user.get_rol_display }}">
+        {% avatar user.nombre 32 %}<span class="sr">Mi cuenta: {{ user.nombre }}, {{ user.get_rol_display }}</span>
+      </a>
+      <form method="post" action="{% url 'usuarios:salir' %}" class="en-linea">{% csrf_token %}
+        <button class="boton-icono" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión">{% icono 'salir' %}</button>
+      </form>
+    </div>
+  </header>
+  <main class="contenido" id="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
 </div>
 {% block capa %}{% endblock %}
 {% endblock %}

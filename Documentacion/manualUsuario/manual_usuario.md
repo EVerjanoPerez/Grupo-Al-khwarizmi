@@ -4,7 +4,7 @@
 
 Este manual explica cómo usar la aplicación de facturación y cobros de TurbineH en el día a día: entrar, gestionar clientes, emitir facturas y presupuestos, aprobar operaciones, controlar los cobros, consultar informes y configurar el sistema.
 
-Las capturas corresponden al diseño de la interfaz. Los clientes, importes y personas que aparecen en ellas son datos de ejemplo.
+Las capturas corresponden al diseño de la interfaz. Los clientes y los importes que aparecen en ellas son datos de ejemplo, y las cuentas de usuario llevan los nombres de los miembros del equipo.
 
 En cada apartado encontrarás, además de los pasos, dos tipos de notas:
 
@@ -52,15 +52,17 @@ Si una opción de este manual no aparece en tu pantalla, es porque tu rol no tie
 
 Todas las pantallas comparten la misma estructura:
 
-- **Menú lateral (izquierda):** las siete secciones de la aplicación (Inicio, Clientes, Facturas y presupuestos, Aprobaciones, Cobros e incidencias, Informes y Configuración). El número azul junto a *Aprobaciones* indica cuántas solicitudes esperan tu decisión.
-- **Barra superior:** el **buscador** (clientes, NIF o número de factura), la **campana** de notificaciones (el número rojo indica las que no has leído), tu **nombre y rol** (lleva a *Mi cuenta*) y el botón para **cerrar sesión**.
+- **Barra superior:** a la izquierda, las siete secciones de la aplicación (Inicio, Clientes, Facturas y presupuestos, Aprobaciones, Cobros e incidencias, Informes y Configuración); la sección en la que estás aparece subrayada en azul y el número azul junto a *Aprobaciones* indica cuántas solicitudes esperan tu decisión. A la derecha, el **buscador** (clientes, NIF o número de factura), la **campana** de notificaciones (el número rojo indica las que no has leído), tu **avatar** con tus iniciales (lleva a *Mi cuenta*) y el botón para **cerrar sesión**.
 - **Cabecera de la página:** el título, una línea de contexto y, a la derecha, los botones de las acciones principales. El botón azul es siempre la acción principal; el botón rojo indica una acción que no se puede deshacer fácilmente (por ejemplo, *Confirmar baja*).
+- **Contenido:** ocupa todo el ancho de la pantalla y se organiza en columnas. Cada bloque empieza con su título sobre una línea fina, como en un libro de registro.
 
 > **A tener en cuenta**
 > - La aplicación funciona en el navegador de un ordenador, una tablet o un móvil, y se puede usar con teclado, ratón o pantalla táctil.
 > - Los paneles de **Comprobaciones** que aparecen en muchos formularios te avisan antes de guardar: una marca verde indica que todo está bien, un triángulo amarillo es un **aviso** (puedes seguir, pero revísalo) y una cruz roja es un **dato que falta o es incorrecto** (no podrás continuar hasta corregirlo).
 
 ### 1.3 Estados que verás
+
+Cada estado aparece como un texto con una barra de color a su izquierda: **verde** cuando todo está en orden (pagada, activa, aprobada…), **ámbar** cuando falta algo por hacer (pendiente, pausada…), **rojo** cuando hay un problema (vencida, rechazada…), **azul** cuando está en curso (emitida, en disputa…) y **gris** cuando no requiere atención (borrador, anulada…).
 
 **Facturas**
 
@@ -160,16 +162,16 @@ Pulsa el icono de salida en la esquina superior derecha. También puedes hacerlo
 
 ## 3. Inicio: el trabajo del día
 
-Es la primera pantalla tras entrar. Arriba tienes un resumen tuyo (clientes asignados, delegaciones) y tres cifras del mes. Debajo:
+Es la primera pantalla tras entrar. Arriba tienes la fecha de hoy, un resumen tuyo (rol, clientes asignados y delegaciones) y tres cifras del mes. Debajo:
 
-- **Pendiente para hoy:** lo que requiere tu atención (facturas que vencen, cobros por conciliar, envíos fallidos, aprobaciones, disputas que toca revisar, revisiones de rango, pausas que terminan y, si eres administrador, clientes sin responsable). Cada tarea tiene un botón que te lleva directamente a resolverla.
+- **Trabajo del día:** lo que requiere tu atención (facturas que vencen, cobros por conciliar, envíos fallidos, aprobaciones, disputas que toca revisar, revisiones de rango, pausas que terminan y, si eres administrador, clientes sin responsable). Cada tarea tiene un botón que te lleva directamente a resolverla.
 - **Notificaciones:** los últimos avisos. Pulsa uno para ir al elemento al que se refiere.
 
 ![Inicio](capturas/1-3_inicio.png)
 
 > **A tener en cuenta**
 > - Como usuario solo ves las tareas y avisos de tus clientes asignados o delegados. El administrador ve además la **bandeja global**, con lo que no tiene responsable (por ejemplo, clientes sin asignar).
-> - Una tarea desaparece de *Pendiente para hoy* cuando se resuelve (por ejemplo, cuando concilias el cobro o corriges el contacto y reenvías la factura), no por abrirla.
+> - Una tarea desaparece de *Trabajo del día* cuando se resuelve (por ejemplo, cuando concilias el cobro o corriges el contacto y reenvías la factura), no por abrirla.
 
 ### 3.1 Notificaciones
 
@@ -184,7 +186,7 @@ Pulsa la **campana** o **Ver todas** para abrir la lista completa. Puedes filtra
 
 ### 3.2 Mi cuenta y canales de aviso
 
-Pulsa tu nombre en la barra superior. Aquí puedes cambiar tu nombre, idioma y contraseña, y elegir **por qué canales** recibes cada tipo de aviso (en la aplicación, por email o por WhatsApp). Pulsa **Guardar** para aplicar los cambios.
+Pulsa tu avatar (tus iniciales) en la barra superior. Aquí puedes cambiar tu nombre, idioma y contraseña, y en **Canales de aviso** elegir cómo recibes cada tipo de aviso (en la aplicación, por email o por WhatsApp). Pulsa **Guardar** para aplicar los cambios.
 
 ![Mi cuenta y avisos](capturas/1-7_mi_cuenta_y_avisos.png)
 
@@ -208,7 +210,7 @@ Escribe en el buscador de la barra superior un nombre, una razón social, un NIF
 
 ### 4.1 Consultar la lista de clientes
 
-En el menú lateral pulsa **Clientes**. Verás cada cliente con su NIF, su responsable, el estado de su suscripción y lo que tiene pendiente de pago.
+En la barra superior pulsa **Clientes**. Verás cada cliente con su NIF, su responsable, el estado de su suscripción y lo que tiene pendiente de pago.
 
 - Usa el **buscador** para encontrar un cliente por nombre, NIF o email.
 - Pulsa **Filtros** para filtrar por ubicación, responsable, sector, estado o etiquetas.
@@ -219,7 +221,7 @@ En el menú lateral pulsa **Clientes**. Verás cada cliente con su NIF, su respo
 
 > **A tener en cuenta**
 > - Los clientes eliminados no aparecen en la lista ordinaria, aunque su histórico se conserva.
-> - Las etiquetas son manuales (*estratégico*, *beta*, *partner*…). Situaciones como "impagado" no son etiquetas: salen del estado de sus facturas.
+> - Las etiquetas son manuales y las define la empresa (por ejemplo, *multisede*, *estacional* o *piloto Brain OS*). Situaciones como "impagado" no son etiquetas: salen del estado de sus facturas.
 
 ### 4.2 La ficha del cliente
 
@@ -417,7 +419,7 @@ Cuando se apruebe, se aplicará en la facturación mensual hasta la fecha de fin
 
 ### 4.11 Revisión anual del rango *(administrador)*
 
-Cada año (o en la fecha configurada) la aplicación propone los clientes cuya facturación anual hay que revisar. Aparecen en *Pendiente para hoy* como **Revisión anual de rango**.
+Cada año (o en la fecha configurada) la aplicación propone los clientes cuya facturación anual hay que revisar. Aparecen en *Trabajo del día* como **Revisión anual de rango**.
 
 1. Pulsa **Revisar** en la tarea (o abre la lista de clientes pendientes de revisión).
 2. Elige el cliente: verás su rango actual y su facturación anual registrada.
@@ -445,7 +447,7 @@ En la ficha, abre el menú de acciones y elige **Eliminar cliente**. Indica el m
 
 ### 5.1 Consultar facturas
 
-En el menú lateral pulsa **Facturas y presupuestos**. Verás las facturas con su cliente, vencimiento, tipo, importe y estado.
+En la barra superior pulsa **Facturas y presupuestos**. Verás las facturas con su cliente, vencimiento, tipo, importe y estado.
 
 - Usa el **buscador** y **Filtros** (fechas, estado, tipo, responsable, país, moneda).
 - Pulsa **Exportar** para descargar el listado filtrado en CSV o PDF.
@@ -564,7 +566,7 @@ Con **Anular o declarar incobrable** puedes anular una factura cuando legalmente
 
 Las operaciones sensibles no se aplican hasta que alguien las aprueba: descuentos y condiciones especiales (incluido no prorratear el primer mes), cambios de rango, facturas de importe alto, importes manuales, vencimientos especiales, rectificativas y deudas incobrables.
 
-1. En el menú lateral pulsa **Aprobaciones**. A la izquierda tienes la **lista de solicitudes** pendientes (desplázate para ver todas).
+1. En la barra superior pulsa **Aprobaciones**. A la izquierda tienes la **lista de solicitudes** pendientes (desplázate para ver todas).
 2. Pulsa una solicitud para ver su detalle: quién la pide, el valor, el motivo y el impacto.
 3. Escribe un **comentario** (obligatorio si la rechazas) y pulsa **Aprobar** o **Rechazar**. El solicitante recibirá un aviso.
 4. Si no puedes resolverla, pulsa **Pasar a un suplente**.
@@ -594,7 +596,7 @@ En la pestaña **Resueltas** consultas las decisiones de los últimos 30 días.
 
 ## 7. Cobros e incidencias
 
-Los cobros de Stripe (y de Revolut, si está conectado) se detectan solos: cuando coinciden por referencia, cliente e importe, la factura se marca como pagada, se detienen sus recordatorios y se avisa al responsable. Esta sección recoge lo que el sistema **no** ha podido resolver solo.
+Los cobros de Stripe (y de Revolut, si está conectado) se detectan solos: cuando coinciden por referencia, cliente e importe, la factura se marca como pagada, se detienen sus recordatorios y se avisa al responsable. Esta sección recoge los cobros que **no** se han podido asignar automáticamente y las incidencias abiertas.
 
 ![Cobros e incidencias](capturas/5-1_cobros_e_incidencias.png)
 
@@ -630,7 +632,7 @@ Las facturas pendientes reciben recordatorios amistosos (por defecto los días 3
 
 ### 7.3 Registrar un pago a mano
 
-Para pagos que el sistema no detecta solo (por ejemplo, una transferencia a otra cuenta):
+Para pagos que no llegan por la pasarela y que, por tanto, no se detectan automáticamente (por ejemplo, una transferencia a otra cuenta o un pago en efectivo):
 
 1. Pulsa **Registrar pago**.
 2. Elige la factura e indica la fecha, el importe y el medio de pago.
@@ -668,7 +670,7 @@ En el detalle de la incidencia los implicados pueden comentar (con @menciones) y
 
 > **A tener en cuenta**
 > - Una factura en disputa **sigue contando como no cobrada**.
-> - El día de la fecha de revisión te aparecerá la tarea *Hoy toca revisar una disputa* en el Inicio. Los recordatorios no se reanudan solos ese día: se reanudan cuando **cierras la incidencia**.
+> - El día de la fecha de revisión te aparecerá la tarea *Disputa con revisión hoy* en el Inicio. Los recordatorios no se reanudan solos ese día: se reanudan cuando **cierras la incidencia**.
 > - El responsable que elijas recibe un aviso al abrirse la incidencia.
 > - Para cerrar una incidencia es obligatorio escribir la resolución.
 
@@ -718,7 +720,7 @@ Pulsa **Exportar** (o uno de los *Informes rápidos*), elige el informe, el peri
 
 *(Administrador y superadministrador. Las opciones con candado solo las cambia un superadministrador.)*
 
-La pantalla principal de **Configuración** muestra en tres columnas el **equipo**, **cómo se factura** (los valores actuales de cada ajuste) y el **estado del sistema** (copias, procesos automáticos, periodos…). Pulsa cualquier fila para ir a su ajuste. Dentro de cada ajuste, el menú de la izquierda te permite saltar entre ellos.
+La pantalla principal de **Configuración** muestra en tres columnas el **equipo**, los **parámetros** (los valores actuales de cada ajuste) y el **estado del sistema** (copias, procesos automáticos, periodos…). Pulsa cualquier fila para ir a su ajuste. Dentro de cada ajuste, el menú de la izquierda te permite saltar entre ellos.
 
 ![Configuración](capturas/7-1_configuracion.png)
 
@@ -769,7 +771,7 @@ Los cambios se aplican desde ese momento y nunca modifican facturas ya emitidas.
 > **A tener en cuenta**
 > - Pulsa **Guardar cambios** para aplicarlos. Si sales sin guardar, sigue vigente la configuración anterior.
 > - Cada cambio queda en la **auditoría** con quién lo hizo, cuándo y los valores anterior y nuevo.
-> - En *Plazos y recordatorios*, el bloque *Así queda una factura…* te muestra el calendario resultante antes de guardar.
+> - En *Plazos y recordatorios*, el bloque *Ejemplo: factura que vence el día 5* te muestra el calendario resultante antes de guardar.
 > - Al añadir un **festivo**, los envíos de ese día pasan al siguiente día laborable.
 > - Las plantillas existen al menos en **español e inglés**; cada cliente recibe la de su idioma. La vista previa te avisa si falta alguna variable (por ejemplo, el importe o el número de factura). Usa el **envío de prueba** antes de activarla: se envía a un correo interno, nunca a clientes.
 > - Al cambiar la tarifa de un rango, indica su **fecha de efecto**: las facturas anteriores mantienen el precio antiguo.

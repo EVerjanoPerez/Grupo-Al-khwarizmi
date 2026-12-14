@@ -4,7 +4,7 @@
 <div class="cabecera">
   <div>
     <div class="miga">{% if es_presupuesto %}<a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a><span>/</span><a href="{% url 'facturacion:presupuesto' f.pk %}">{{ f.numero_completo }}</a>{% else %}<a href="{% url 'facturacion:lista' %}">Facturas</a><span>/</span><a href="{% url 'facturacion:detalle' f.pk %}?ver=1">{{ f.numero_completo }}</a>{% endif %}</div>
-    <h1>Vista previa del PDF</h1><p class="sub">Es el mismo documento que recibe el cliente</p>
+    <h1>Vista previa del PDF</h1><p class="sub">Formato A4, tal como se envía al cliente</p>
   </div>
   <div class="acciones">
     <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuesto' f.pk %}{% elif f.editable %}{% url 'facturacion:editar' f.pk %}{% else %}{% url 'facturacion:detalle' f.pk %}{% endif %}">Cerrar</a>

@@ -1,4 +1,6 @@
 """Etiquetas y filtros de plantilla comunes (formato de importes, iconos, estados…)."""
+import unicodedata
+
 from django import template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -146,8 +148,9 @@ def simbolo(tam=30, color='#1976fe', clase=''):
 
 @register.simple_tag
 def avatar(nombre, tam=28, clase=''):
-    partes = [p for p in str(nombre).split() if p[:1].isalpha()]
-    ini = ''.join(p[0] for p in partes[:2]).upper() or '?'
+    # Sin partículas ni tildes: «Francisco de la Torre» -> FT, «Álvaro Nieto» -> AN
+    partes = [p for p in str(nombre).split() if p[:1].isalpha() and p.lower() not in ('de', 'del', 'la', 'las', 'los', 'y')]
+    ini = unicodedata.normalize('NFKD', ''.join(p[0] for p in partes[:2])).encode('ascii', 'ignore').decode().upper() or '?'
     tono = sum(ord(c) for c in ini) % 4
     return format_html('<span class="avatar tono{} {}" style="--tam:{}px" aria-hidden="true">{}</span>', tono, clase, tam, ini)
 

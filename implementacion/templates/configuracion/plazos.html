@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Plazos y recordatorios{% endblock %}
-{% block h1 %}Plazos y recordatorios{% endblock %}{% block sub %}Cuándo vencen las facturas y cuándo se recuerda{% endblock %}
+{% block h1 %}Plazos y recordatorios{% endblock %}{% block sub %}Vencimientos, avisos y festivos{% endblock %}
 {% block acciones %}{% if user.es_superadmin %}<button class="btn btn-primario" form="form-plazos" name="accion" value="plazos">Guardar cambios</button>{% endif %}{% endblock %}
 {% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
 {% block ajustes %}

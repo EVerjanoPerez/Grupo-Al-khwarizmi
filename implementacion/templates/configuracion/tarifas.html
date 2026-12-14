@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Tarifas y umbrales{% endblock %}
-{% block h1 %}Tarifas y umbrales{% endblock %}{% block sub %}Cuánto paga cada cliente y qué necesita aprobación{% endblock %}
+{% block h1 %}Tarifas y umbrales{% endblock %}{% block sub %}Cuotas por rango y límites de aprobación{% endblock %}
 {% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
 {% block ajustes %}
 <form method="post" class="tabla-marco" style="flex-shrink:0">{% csrf_token %}<input type="hidden" name="accion" value="tarifas">

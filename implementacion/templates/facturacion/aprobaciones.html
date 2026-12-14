@@ -2,7 +2,7 @@
 {% block titulo %}Aprobaciones{% endblock %}
 {% block contenido %}
 <div class="cabecera">
-  <div><h1>Aprobaciones</h1><p class="sub">{% if user.es_admin %}Operaciones sensibles que esperan tu decisión{% else %}El estado de las solicitudes que has hecho{% endif %}</p></div>
+  <div><h1>Aprobaciones</h1><p class="sub">{% if user.es_admin %}Descuentos, rangos, importes y rectificativas{% else %}El estado de las solicitudes que has hecho{% endif %}</p></div>
   <div class="segmentado"><a class="activo" href="{% url 'facturacion:aprobaciones' %}">Pendientes · {{ pendientes|length }}</a><a href="{% url 'facturacion:resueltas' %}">Resueltas</a></div>
 </div>
 <div class="relleno cols-420">

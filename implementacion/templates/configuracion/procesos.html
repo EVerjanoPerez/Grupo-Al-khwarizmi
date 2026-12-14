@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Copias y procesos{% endblock %}
-{% block h1 %}Copias y procesos{% endblock %}{% block sub %}Salud del sistema{% endblock %}
+{% block h1 %}Copias y procesos{% endblock %}{% block sub %}Procesos programados y copias diarias{% endblock %}
 {% block acciones %}{% if user.es_superadmin %}<form method="post">{% csrf_token %}<button class="btn btn-primario" name="accion" value="copia">{% icono 'escudo' 18 %} Hacer copia ahora</button></form>{% endif %}{% endblock %}
 {% block ajustes %}
 <div class="relleno cols-2">

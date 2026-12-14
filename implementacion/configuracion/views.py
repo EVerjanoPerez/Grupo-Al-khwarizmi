@@ -276,9 +276,9 @@ def plazos(request):
 
 
 # ------------------------------------------------------------------ 7.9 Plantillas de mensajes (FR36)
-EJEMPLO = {'empresa': 'Panadería Lucía S.L.', 'contacto': 'María Lucía', 'numero': 'F-2026-0412', 'importe': '89,00 €',
-           'vencimiento': '08/12/2026', 'responsable': 'Laura Martín', 'soporte': 'soporte@turbineh.com',
-           'telefono_soporte': '900 000 000', 'enlace': 'https://facturacion.turbineh.com/…', 'nombre': 'Marta', 'validez': '28/12/2026'}
+EJEMPLO = {'empresa': 'Obrador Ugarte S.L.', 'contacto': 'Edurne', 'numero': 'F-2026-0412', 'importe': '89,00 €',
+           'vencimiento': '08/12/2026', 'responsable': 'Francisco de la Torre', 'soporte': 'soporte@turbineh.com',
+           'telefono_soporte': '900 000 000', 'enlace': 'https://facturacion.turbineh.com/…', 'nombre': 'Itziar', 'validez': '28/12/2026'}
 
 
 @requiere_admin

@@ -3,7 +3,7 @@
 {% block contenido %}
 <form method="post" enctype="multipart/form-data" style="display:contents">{% csrf_token %}
 <div class="cabecera">
-  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Registrar pago</h1><p class="sub">Para pagos que el sistema no detecta solo</p></div>
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Registrar pago</h1><p class="sub">Transferencias, efectivo y otros medios</p></div>
   <div class="acciones"><a class="btn btn-secundario" href="{% if f %}{% url 'facturacion:detalle' f.pk %}{% else %}{% url 'cobros:panel' %}{% endif %}">Cancelar</a><button class="btn btn-primario" type="submit">Marcar como pagada</button></div>
 </div>
 {% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}

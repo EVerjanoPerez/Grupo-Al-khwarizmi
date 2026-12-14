@@ -127,7 +127,7 @@ def generar_pdf(documento, es_presupuesto=False):
     else:
         y += pdf.parrafo(m, y, t['pago'].format(iban=cfg.emisor_iban, vence=_f(documento.fecha_vencimiento)), W - 2 * m, 9, color=NEGRO)
     if not es_presupuesto and not documento.numero:
-        pdf.texto(W / 2, 780, t['borrador'], 10, True, '#dc2626', 'centro')
+        pdf.texto(W / 2, 780, t['borrador'], 10, True, '#c9443a', 'centro')
     # Pie con los datos de soporte (FR37)
     pdf.linea(m, 800, W - m, 800, CLARO)
     pdf.texto(m, 815, t['soporte'].format(email=cfg.soporte_email, tel=cfg.soporte_telefono, horario=cfg.soporte_horario), 7.5, False, GRIS)

@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_str
+from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.views.decorators.http import require_POST
 
@@ -128,7 +129,7 @@ def tareas_del_dia(u):
     vencidas = facturas.filter(estado='VENCIDA').count()
     if vencidas:
         t.append(('alerta', 'rojo', f'Tienes {vencidas} factura{"s" if vencidas > 1 else ""} vencida{"s" if vencidas > 1 else ""}',
-                  'Los recordatorios siguen saliendo solos', 'Ver', reverse('facturacion:lista') + '?estado=VENCIDA'))
+                  'Siguen recibiendo recordatorios', 'Ver', reverse('facturacion:lista') + '?estado=VENCIDA'))
     if u.es_admin:
         n = cobros_por_conciliar().count()
         if n:
@@ -146,13 +147,13 @@ def tareas_del_dia(u):
     if rechazadas:
         t.append(('cruz', 'rojo', 'Han rechazado una de tus solicitudes', rechazadas.titulo, 'Ver', reverse('facturacion:resueltas')))
     for inc in Incidencia.objects.filter(fecha_cierre__isnull=True, fecha_revision__lte=h).filter(Q(responsable=u) | Q(cliente__in=visibles_c)).distinct()[:3]:
-        t.append(('alerta', 'azul', 'Hoy toca revisar una disputa' if inc.es_disputa else 'Hoy toca revisar una incidencia',
+        t.append(('alerta', 'azul', 'Disputa con revisión hoy' if inc.es_disputa else 'Incidencia con revisión hoy',
                   f'{inc.cliente.nombre if inc.cliente else ""}{" · " + inc.factura.numero_completo if inc.factura else ""}', 'Abrir',
                   reverse('cobros:incidencia', args=[inc.pk])))
     mias = Incidencia.objects.filter(responsable=u, fecha_cierre__isnull=True).exclude(tipo='ENTREGA').exclude(fecha_revision__lte=h).count()
     if mias:
         t.append(('mensaje', 'suave', f'Tienes {mias} incidencia{"s" if mias > 1 else ""} asignada{"s" if mias > 1 else ""}',
-                  'Coordina su resolución con tus compañeros', 'Ver', reverse('cobros:panel')))
+                  'Pendientes de resolver', 'Ver', reverse('cobros:panel')))
     revision = pendientes_revision(u).count()
     if revision and h.month in (11, 12, 1):
         primero = pendientes_revision(u).first()
@@ -175,13 +176,11 @@ def inicio(request):
     u = request.user
     k = kpis(u, 'mes')
     delegacion = DelegacionTemporal.objects.filter(sustituto=u, fecha_inicio__lte=hoy(), fecha_fin__gte=hoy()).select_related('titular').first()
-    partes = [u.get_rol_display(), f'{Cliente.objects.vigentes().filter(responsable=u).count()} clientes asignados']
+    partes = [u.get_rol_display(), f'{Cliente.objects.vigentes().filter(responsable=u).count()} clientes']
     if delegacion:
         partes.append(f'cubres a {delegacion.titular} hasta el {delegacion.fecha_fin:%d/%m}')
-    hora = timezone.localtime().hour
-    saludo = 'Buenos días' if hora < 14 else ('Buenas tardes' if hora < 21 else 'Buenas noches')
     return render(request, 'usuarios/inicio.html', {
-        'saludo': saludo, 'subtitulo': ' · '.join(partes), 'k': k,
+        'fecha': date_format(hoy(), r'l, j \d\e F'), 'subtitulo': ' · '.join(partes), 'k': k,
         'aprobar': pendientes_para(u).count() if u.es_admin else 0,
         'tareas': tareas_del_dia(u),
         'notis': Notificacion.objects.filter(usuario=u).order_by('-fecha_creacion')[:12],

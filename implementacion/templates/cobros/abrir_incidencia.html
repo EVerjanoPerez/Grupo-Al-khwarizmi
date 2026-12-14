@@ -3,7 +3,7 @@
 {% block contenido %}
 <form method="post" style="display:contents">{% csrf_token %}
 <div class="cabecera">
-  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Abrir incidencia</h1><p class="sub">Para coordinar la resolución de un problema</p></div>
+  <div><div class="miga"><a href="{% url 'cobros:panel' %}">Cobros e incidencias</a></div><h1>Abrir incidencia</h1><p class="sub">Sobre una factura o sobre un cliente</p></div>
   <div class="acciones"><a class="btn btn-secundario" href="{% url 'cobros:panel' %}">Cancelar</a><button class="btn btn-primario" type="submit">Abrir incidencia</button></div>
 </div>
 {% if error %}<div class="aviso rojo" style="margin-bottom:16px">{% icono 'aviso' 18 %}<span>{{ error }}</span></div>{% endif %}
@@ -31,7 +31,7 @@
     </div>
   </section>
   <div class="columna">
-    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+    <section class="tarjeta" style="flex:0 0 auto"><div class="titulo-tarjeta"><h2>Al abrirla</h2></div>
       <div class="ok">{% icono 'check' 18 %} Se avisa al responsable</div>
       <div class="ok">{% icono 'check' 18 %} Los implicados pueden comentar y adjuntar</div>
       <div class="ok">{% icono 'check' 18 %} Sin recordatorios si lo indicas</div>

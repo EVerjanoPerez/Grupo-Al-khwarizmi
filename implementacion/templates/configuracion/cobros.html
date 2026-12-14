@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Cuenta de cobros{% endblock %}
-{% block h1 %}Cuenta de cobros{% endblock %}{% block sub %}De dónde lee el sistema los pagos{% endblock %}
+{% block h1 %}Cuenta de cobros{% endblock %}{% block sub %}Pasarelas de pago conectadas{% endblock %}
 {% block acciones %}<form method="post">{% csrf_token %}<input type="hidden" name="n" value="3"><button class="btn btn-secundario" name="accion" value="simular">{% icono 'play' 16 %} Simular 3 pagos</button></form>{% endblock %}
 {% block solo_super %}{% include "configuracion/_solo_super.html" %}{% endblock %}
 {% block ajustes %}

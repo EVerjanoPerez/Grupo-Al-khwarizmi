@@ -22,14 +22,14 @@
     </div>
   </section>
   <div class="columna">
-    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Cambios</h2></div>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Historial de cambios</h2></div>
       <p class="texto-suave">Cada cambio queda registrado en la auditoría con su autor y fecha.</p>
       <p class="texto-suave">El rango solo cambia con la revisión anual.</p>
       <a href="{% url 'clientes:revision' %}?cliente={{ c.pk }}" class="med">Abrir revisión de rango</a>
       <p class="texto-suave" style="margin-top:12px">Los contactos se editan en la pestaña <a href="{% url 'clientes:contactos' c.pk %}">Contactos</a>.</p>
     </section>
     {% if user.es_admin %}
-    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Zona de administración</h2></div>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Solo administración</h2></div>
       <p class="texto-suave">Eliminar oculta el cliente de los listados. Sus facturas se conservan.</p>
       <button class="btn btn-peligro btn-bloque" type="button" data-abrir="dialogo-eliminar">Eliminar cliente</button>
     </section>

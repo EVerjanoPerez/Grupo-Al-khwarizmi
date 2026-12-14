@@ -70,12 +70,13 @@
     if (fila && e.key === 'Enter') window.location = fila.dataset.href;
   });
 
-  // ------------------------------------------------------------ menú en el móvil
+  // ------------------------------------------------------------ menú desplegable (pantallas estrechas)
   const botonMenu = $('.menu-movil');
   if (botonMenu) {
-    botonMenu.addEventListener('click', () => $('.app').classList.toggle('menu-abierto'));
+    const abrir = (si) => { $('.app').classList.toggle('menu-abierto', si); botonMenu.setAttribute('aria-expanded', si ? 'true' : 'false'); };
+    botonMenu.addEventListener('click', () => abrir(!$('.app').classList.contains('menu-abierto')));
     document.addEventListener('click', (e) => {
-      if ($('.app').classList.contains('menu-abierto') && !e.target.closest('.sidebar, .menu-movil')) $('.app').classList.remove('menu-abierto');
+      if ($('.app').classList.contains('menu-abierto') && !e.target.closest('.nav, .menu-movil')) abrir(false);
     });
   }
 

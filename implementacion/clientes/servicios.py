@@ -99,7 +99,7 @@ def guardar_contacto(cliente, contacto, datos, usuario):
 def previsualizar_alta(cliente, fecha_inicio, no_prorratear=False):
     """Calcula lo que va a ocurrir antes de confirmar el alta (FR5.1, FR14.2)."""
     cuota = cliente.tarifa_rango.cuota_mensual
-    s = Suscripcion(cliente=cliente, cuota_mensual=cuota, fecha_inicio=fecha_inicio, plan='Pro')
+    s = Suscripcion(cliente=cliente, cuota_mensual=cuota, fecha_inicio=fecha_inicio, plan='Brain OS')
     calendario = []
     if fecha_inicio.day != 1 and not no_prorratear:
         dias = (ultimo_dia(fecha_inicio) - fecha_inicio).days + 1
@@ -115,7 +115,7 @@ def previsualizar_alta(cliente, fecha_inicio, no_prorratear=False):
 
 
 @transaction.atomic
-def activar_recurrente(cliente, usuario, fecha_inicio, plan='Pro', dia_vencimiento=None, no_prorratear=False):
+def activar_recurrente(cliente, usuario, fecha_inicio, plan='Brain OS', dia_vencimiento=None, no_prorratear=False):
     """Activa la facturación recurrente (CU-06). Impide hacerlo sin datos fiscales (FR14.4)."""
     faltan = cliente.datos_fiscales_faltantes()
     if faltan:

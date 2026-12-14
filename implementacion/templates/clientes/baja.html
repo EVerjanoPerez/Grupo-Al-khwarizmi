@@ -25,7 +25,7 @@
       <div class="cifra"><span class="serif">{{ saldo.pendiente|euros:c.moneda }}</span><small>{{ pendientes|length }} factura{{ pendientes|length|pluralize }} sin pagar</small></div>
       {% if pendientes %}<div class="aviso ambar">{% icono 'aviso' 18 %}<span>La baja no anula la deuda: las facturas pendientes seguirán su flujo de cobro.</span></div>{% endif %}
     </section>
-    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Qué pasará</h2></div>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Efectos de la baja</h2></div>
       <div class="ok">{% icono 'check' 18 %} Hasta la fecha figura como «baja solicitada»</div>
       <div class="ok">{% icono 'check' 18 %} Después no se emiten más mensualidades</div>
       <div class="ok">{% icono 'check' 18 %} El cliente sigue en el histórico</div>

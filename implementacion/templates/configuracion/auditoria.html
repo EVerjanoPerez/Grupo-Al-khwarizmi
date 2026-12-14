@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Auditoría{% endblock %}
-{% block h1 %}Auditoría{% endblock %}{% block sub %}Quién hizo qué, cuándo y qué cambió{% endblock %}
+{% block h1 %}Auditoría{% endblock %}{% block sub %}Registro de solo lectura{% endblock %}
 {% block ajustes %}
 <form class="barra" method="get" style="margin:0">
   <select name="usuario" data-autoenviar style="width:auto" aria-label="Usuario"><option value="">Usuario: todos</option><option value="sistema" {% if request.GET.usuario == 'sistema' %}selected{% endif %}>Sistema</option>{% for u in usuarios %}<option value="{{ u.pk }}" {% if request.GET.usuario == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>

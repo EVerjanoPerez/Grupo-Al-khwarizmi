@@ -1,6 +1,6 @@
 {% extends "configuracion/_base.html" %}
 {% block titulo %}Usuarios{% endblock %}
-{% block h1 %}Usuarios{% endblock %}{% block sub %}Quién puede entrar y qué puede hacer{% endblock %}
+{% block h1 %}Usuarios{% endblock %}{% block sub %}Cuentas, roles y permisos{% endblock %}
 {% block acciones %}<a class="btn btn-secundario" href="{% url 'configuracion:delegaciones' %}">Delegar clientes</a>{% if puede %}<a class="btn btn-primario" href="{% url 'configuracion:invitar' %}">{% icono 'usuario_mas' 18 %} Invitar usuario</a>{% endif %}{% endblock %}
 {% block ajustes %}
 <div class="tabla-marco" style="flex:1 1 0">

@@ -115,7 +115,7 @@ class BajaForm(FormularioBase):
 
 class RecurrenteForm(FormularioBase):
     fecha_inicio = forms.DateField(label='Fecha de inicio')
-    plan = forms.ChoiceField(label='Plan', choices=[('Pro', 'Pro mensual'), ('Básico', 'Básico mensual'), ('Empresa', 'Empresa mensual')])
+    plan = forms.ChoiceField(label='Plan', choices=[('Brain OS', 'Brain OS mensual')])
     dia_vencimiento = forms.IntegerField(label='Vencimiento pactado (día del mes)', min_value=1, max_value=28)
     no_prorratear = forms.BooleanField(label='No prorratear el primer mes (necesita aprobación)', required=False)
 

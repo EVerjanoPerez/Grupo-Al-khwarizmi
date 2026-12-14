@@ -19,7 +19,7 @@
     <div class="form-seccion"><h3>Contraseña</h3>
       <div class="fila-campos">{% include "parciales/campo.html" with campo=form.actual %}{% include "parciales/campo.html" with campo=form.nueva %}</div>
     </div>
-    <div class="form-seccion"><h3>Por dónde te avisamos</h3>
+    <div class="form-seccion"><h3>Canales de aviso</h3>
       <table class="tabla compacta" style="margin-top:-6px">
         <thead><tr><th style="background:none;padding-left:0">Aviso</th>{% for c, t in canales %}<th class="der" style="background:none;text-align:center">{{ t }}</th>{% endfor %}</tr></thead>
         <tbody>{% for cat, nombre, valores in matriz %}<tr><td style="padding-left:0">{{ nombre }}</td>{% for c, on in valores %}<td style="text-align:center"><input type="checkbox" name="{{ cat }}_{{ c }}" {% if on %}checked{% endif %} aria-label="{{ nombre }} por {{ c }}"></td>{% endfor %}</tr>{% endfor %}</tbody>

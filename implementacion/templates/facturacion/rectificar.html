@@ -32,7 +32,7 @@
       <div class="cifra"><span class="serif">{% if diferencia is not None %}{{ diferencia|euros:f.moneda }}{% else %}—{% endif %}</span><small>{% if diferencia is not None and diferencia < 0 %}a favor del cliente{% elif diferencia %}a favor de TurbineH{% else %}escribe el importe correcto y pulsa «Calcular»{% endif %}</small></div>
       <div class="kv"><span>Serie</span><span>{{ serie }}</span></div>
     </section>
-    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Antes de emitirla</h2></div>
+    <section class="tarjeta"><div class="titulo-tarjeta"><h2>Aprobación</h2></div>
       <div class="aviso azul">{% icono 'alerta' 18 %}<span>Necesita aprobación. La original conserva su número y el saldo del cliente tendrá en cuenta los dos documentos.</span></div>
     </section>
   </div>

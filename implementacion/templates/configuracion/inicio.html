@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}Configuración{% endblock %}
 {% block contenido %}
-<div class="cabecera"><div><h1>Configuración</h1><p class="sub">Cómo funciona la facturación de TurbineH</p></div></div>
+<div class="cabecera"><div><h1>Configuración</h1><p class="sub">Equipo, parámetros y estado del sistema</p></div></div>
 <section class="tarjeta bienvenida" style="padding:24px 28px">
   {% simbolo 56 %}
   <div><h1 style="font-size:26px">{{ cfg.emisor_razon_social }}</h1><p class="suave" style="margin-top:6px">{{ cfg.emisor_nif }} · {{ cfg.emisor_ciudad }} · {{ cfg.emisor_email }} · soporte {{ cfg.soporte_telefono }}</p></div>
@@ -18,7 +18,7 @@
     </div>
   </section>
   <section class="tarjeta">
-    <div class="titulo-tarjeta"><h2>Cómo se factura</h2></div>
+    <div class="titulo-tarjeta"><h2>Parámetros</h2></div>
     <div class="filas scroll">{% for k, v, url in ajustes %}<a class="fila" href="{% url url %}"><span class="suave">{{ k }}</span><span class="derecha"><span class="serif" style="font-size:19px">{{ v }}</span>{% icono 'derecha' 16 'tenue' %}</span></a>{% endfor %}</div>
   </section>
   <section class="tarjeta">

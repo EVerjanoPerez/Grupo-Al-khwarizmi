@@ -3,7 +3,7 @@
 {% block contenido %}
 <form method="post" style="display:contents">{% csrf_token %}
 <div class="cabecera">
-  <div><div class="miga"><a href="{% url 'informes:panel' %}">Informes</a></div><h1>Paquete para la gestoría</h1><p class="sub">Toda la documentación del periodo junta. La gestoría no tiene usuario en la aplicación.</p></div>
+  <div><div class="miga"><a href="{% url 'informes:panel' %}">Informes</a></div><h1>Paquete para la gestoría</h1><p class="sub">Documentación mensual o trimestral en un ZIP. La gestoría no tiene usuario en la aplicación.</p></div>
   <div class="acciones"><a class="btn btn-secundario" href="{% url 'informes:panel' %}">Cancelar</a><button class="btn btn-primario" type="submit" {% if not sel %}disabled{% endif %}>{% icono 'descarga' 18 %} Generar paquete</button></div>
 </div>
 <div class="relleno-libre cols-740">

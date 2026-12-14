@@ -376,7 +376,7 @@ def revisar_disputas(dia=None):
     """Avisa al responsable cuando llega la fecha de revisión de una disputa o pausa (FR39)."""
     dia = dia or hoy()
     for inc in Incidencia.objects.filter(fecha_cierre__isnull=True, fecha_revision=dia).select_related('factura'):
-        notificar(inc.responsable, f'Hoy toca revisar: {inc.titulo}', categoria='VENCIMIENTO', prioridad='ALTA',
+        notificar(inc.responsable, f'Revisión prevista hoy: {inc.titulo}', categoria='VENCIMIENTO', prioridad='ALTA',
                   detalle=inc.cliente.nombre if inc.cliente else '', elemento=('INCIDENCIA', inc.pk))
 
 

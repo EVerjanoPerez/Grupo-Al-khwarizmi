@@ -18,10 +18,10 @@ Abre <http://127.0.0.1:8000>. Usuarios de la demo (contraseña `TurbineH2026`):
 
 | Usuario | Rol | Para probar |
 |---|---|---|
-| `sara.gil@turbineh.com` | Superadministradora | Configuración global, auditoría, aprobaciones de importe alto, reabrir periodos |
-| `laura.martin@turbineh.com` | Administradora | Trabajo diario, aprobaciones, conciliación, informes, usuarios |
-| `jorge.perez@turbineh.com` | Administrador | Segundo aprobador (separación de funciones) |
-| `carlos.ruiz@turbineh.com` | Usuario | Solo ve sus clientes; solicita aprobaciones |
+| `esperanza.verjano@turbineh.com` | Superadministradora | Configuración global, auditoría, aprobaciones de importe alto, reabrir periodos |
+| `francisco.delatorre@turbineh.com` | Administrador | Trabajo diario, aprobaciones, conciliación, informes, usuarios |
+| `alvaro.nieto@turbineh.com` | Administrador | Segundo aprobador (separación de funciones) |
+| `juancarlos.aguilera@turbineh.com` | Usuario | Solo ve sus clientes; solicita aprobaciones |
 
 `python manage.py cargar_demo --reset` borra todo y vuelve a cargar la demo. La demo genera seis meses de facturación con los propios servicios de la aplicación (generación mensual, emisión, conciliación…), así que todo lo que se ve es coherente.
 
@@ -84,12 +84,12 @@ Antes de sobrescribir se guarda la base de datos actual junto a la original (`tu
 
 ## Integraciones simuladas (NFR6)
 
-- **Email**: cada correo se guarda como fichero en `var/correos/`. Los dominios `rebote.test` e `invalido.test` simulan un rebote. En la demo, Talleres Norte tiene ese email para ver la incidencia de entrega.
+- **Email**: cada correo se guarda como fichero en `var/correos/`. Los dominios `rebote.test` e `invalido.test` simulan un rebote. En la demo, Forjas Arrieta tiene ese email para ver la incidencia de entrega.
 - **WhatsApp**: los mensajes se guardan en `var/whatsapp/`.
 - **Stripe**: en *Cobros e incidencias › Consultar Stripe* (o *Configuración › Cuenta de cobros › Simular 3 pagos*) llegan pagos de prueba: uno que se concilia solo, uno con importe distinto y otro sin referencia. También hay un webhook firmado con HMAC-SHA256:
 
 ```bash
-BODY='{"data":{"object":{"id":"pi_prueba_1","amount":8900,"currency":"eur","created":1765270000,"description":"Pago F-2026-0001","payer":"Panadería Lucía S.L."}}}'
+BODY='{"data":{"object":{"id":"pi_prueba_1","amount":8900,"currency":"eur","created":1765270000,"description":"Pago F-2026-0001","payer":"Obrador Ugarte S.L."}}}'
 FIRMA=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac whsec_desarrollo | cut -d' ' -f2)
 curl -X POST http://127.0.0.1:8000/pasarela/stripe/webhook/ -H "Content-Type: application/json" -H "X-Firma: $FIRMA" -d "$BODY"
 ```

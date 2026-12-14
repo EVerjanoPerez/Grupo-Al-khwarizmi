@@ -2,7 +2,7 @@
 {% block titulo %}Cobros e incidencias{% endblock %}
 {% block contenido %}
 <div class="cabecera">
-  <div><h1>Cobros e incidencias</h1><p class="sub">Lo que el sistema no ha podido resolver solo</p></div>
+  <div><h1>Cobros e incidencias</h1><p class="sub">Cobros sin asignar e incidencias abiertas</p></div>
   <div class="acciones">
     <a class="btn btn-secundario" href="{% url 'cobros:recordatorios' %}">{% icono 'reloj' 18 %} Recordatorios</a>
     {% if user.es_admin %}<form method="post" action="{% url 'cobros:consultar' %}">{% csrf_token %}<button class="btn btn-secundario" title="En el entorno de pruebas genera pagos simulados">{% icono 'nube' 18 %} Consultar Stripe</button></form>{% endif %}

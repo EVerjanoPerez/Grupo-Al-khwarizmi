@@ -6,7 +6,7 @@
   <div>
     <div class="miga">{% if es_presupuesto %}<a href="{% url 'facturacion:presupuestos' %}">Presupuestos</a>{% else %}<a href="{% url 'facturacion:lista' %}">Facturas</a>{% endif %}</div>
     <h1>{% if es_presupuesto %}Nuevo presupuesto{% else %}Nueva factura{% endif %} {% if f %}{% pill f.get_estado_display %}{% else %}{% pill 'Borrador' %}{% endif %}</h1>
-    <p class="sub">{% if es_presupuesto %}Se convierte en factura cuando el cliente lo acepta{% elif f %}Borrador guardado {{ f.fecha_creacion|hace }} · no consume número hasta emitirse{% else %}Se guarda como borrador hasta que la emitas{% endif %}</p>
+    <p class="sub">{% if es_presupuesto %}Validez por defecto de 30 días{% elif f %}Borrador guardado {{ f.fecha_creacion|hace }} · no consume número hasta emitirse{% else %}Se guarda como borrador hasta que la emitas{% endif %}</p>
   </div>
   <div class="acciones">
     <a class="btn btn-secundario" href="{% if es_presupuesto %}{% url 'facturacion:presupuestos' %}{% else %}{% url 'facturacion:lista' %}{% endif %}">Cancelar</a>
