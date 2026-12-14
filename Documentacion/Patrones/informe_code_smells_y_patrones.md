@@ -1,4 +1,4 @@
-# Informe de Prevención de Code Smells mediante Patrones de Diseño (Sistema Turbine)
+# Informe de Prevención de Code Smells mediante Patrones de Diseño (Sistema de facturación para Turbine)
 
 ## 1. Marco Teórico: Deuda Técnica y Síntomas de Degradación del Diseño
 

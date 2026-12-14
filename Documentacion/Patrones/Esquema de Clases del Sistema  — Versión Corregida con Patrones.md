@@ -1,4 +1,4 @@
-# Esquema de Clases del Sistema (Turbine) — Versión Definitiva con Patrones
+# Esquema de Clases (Sistema de facturación para Turbine) — Versión Aplicando los Patrones
 
 * **Orientado a Objetos (no Modelo ER):** Cada clase incluye estado (atributos privados `-`), comportamiento (métodos públicos `+` extraídos de los Casos de Uso) y patrones de diseño aplicados.
 * **Sin claves foráneas (FK):** Las relaciones entre clases se modelan mediante referencias de objetos, interfaces, listas y multiplicidades UML  .
